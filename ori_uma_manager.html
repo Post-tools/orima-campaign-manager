@@ -115,7 +115,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <label>対象外・海外レース名（自由入力）</label><input id="otherRace" placeholder="対象外・海外の場合に入力">
 <label>備考（PL申請内容）</label><textarea id="entryNote" placeholder="絆スキル使用申請など"></textarea>
 <label>参考URL（任意）</label><input id="entrySourceUrl" type="url" placeholder="https://...">
-<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button></div><div id="entryList"></div></details>
+<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div id="entryList"></div></details>
 </section>
 <section id="bonds" class="panel hidden">
 <div class="campaign-toolbar"><h2>絆スキル管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('bonds')">絆スキル状況を画像出力</button></div></div>
@@ -369,7 +369,23 @@ function characterListText(){
 function entryListText(){
  const rows=currentEntryRows(),filter=document.getElementById('entryFilterChar')?.value||'',sortLabel=document.getElementById('entrySort')?.selectedOptions?.[0]?.textContent||'';
  const active=rows.filter(e=>!e.cancelled).length;
- return [`【出走予定一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`表示対象：${filter?nameOf(filter):'全キャラクター'}`,`並び替え：${sortLabel}`,`表示件数：${rows.length}件（有効 ${active}件／取消済 ${rows.length-active}件）`,'',...rows.flatMap((e,i)=>{const t=turns()[e.turn-1];return [`${i+1}. ${plainText(nameOf(e.charId))}｜${plainText(e.type)}｜${plainText(e.race)}`,`   時期：${plainText(t?.name||`第${e.turn}ターン`)}（${plainText(t?.date||'日付未設定')}）`,`   状態：${e.cancelled?'取消済':'出走予定'}`,...(e.note?[`   備考：${plainText(e.note)}`]:[]),...(e.cancelReason?[`   取消理由：${plainText(e.cancelReason)}`]:[]),...(e.sourceUrl?[`   参考URL：${plainText(e.sourceUrl)}`]:[]),'']})].join('\n').trim();
+ return [`【出走予定一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`表示対象：${filter?nameOf(filter):'全キャラクター'}`,`並び替え：${sortLabel}`,`表示件数：${rows.length}件（有効 ${active}件／取消済 ${rows.length-active}件）`,'',...rows.flatMap((e,i)=>{const t=turns()[e.turn-1];return [`${i+1}. ${filter?'':plainText(nameOf(e.charId))+'｜'}${plainText(e.type)}｜${plainText(e.race)}`,`   時期：${plainText(t?.name||`第${e.turn}ターン`)}（${plainText(t?.date||'日付未設定')}）`,`   状態：${e.cancelled?'取消済':'出走予定'}`,...(e.note?[`   備考：${plainText(e.note)}`]:[]),...(e.cancelReason?[`   取消理由：${plainText(e.cancelReason)}`]:[]),...(e.sourceUrl?[`   参考URL：${plainText(e.sourceUrl)}`]:[]),'']})].join('\n').trim();
+}
+function entryListCompactText(){
+ // 簡潔形式：開催時期ごとにグループ化。行の順序は currentEntryRows()（既存の並び替え設定）に従う
+ const rows=currentEntryRows(),filter=document.getElementById('entryFilterChar')?.value||'',sort=document.getElementById('entrySort')?.value||'turnAsc';
+ const groups=new Map();
+ rows.forEach(e=>{const k=Number(e.turn);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)});
+ const keys=[...groups.keys()].sort((a,b)=>sort==='turnDesc'?b-a:a-b);
+ const body=keys.flatMap(k=>{
+  const t=turns()[k-1];
+  return [`■ ${plainText(t?.name||`第${k}ターン`)}（${plainText(t?.date||'日付未設定')}）`,
+   ...groups.get(k).flatMap(e=>[
+    `- ${filter?'':plainText(nameOf(e.charId))+'｜'}${plainText(e.type)}｜${plainText(e.race)}${e.cancelled?'【取消済】':''}`,
+    ...(e.note?[`  備考：${plainText(e.note)}`]:[]),
+    ...(e.cancelReason?[`  取消理由：${plainText(e.cancelReason)}`]:[])]),''];
+ });
+ return [`【出走予定一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`表示対象：${filter?plainText(nameOf(filter)):'全キャラクター'}`,'',...body].join('\n').trim();
 }
 function bondListText(){
  const rows=currentBondRows(),limit=Math.max(1,Number(db.campaign.bondUseLimit)||1),sortLabel=document.getElementById('bondSort')?.selectedOptions?.[0]?.textContent||'',query=document.getElementById('bondSearch')?.value||'';
@@ -734,7 +750,8 @@ document.getElementById('bondSearch').addEventListener('input',drawBondList);
 document.getElementById('bondSort').addEventListener('change',drawBondList);
 document.getElementById('charListSort').addEventListener('change',render);
 document.getElementById('copyCharacterList').addEventListener('click',()=>copyListText(characterListText(),'出走者一覧'));
-document.getElementById('copyEntryList').addEventListener('click',()=>copyListText(entryListText(),'出走予定一覧'));
+document.getElementById('copyEntryList').addEventListener('click',()=>copyListText(entryListCompactText(),'出走予定一覧（簡潔形式）'));
+document.getElementById('copyEntryListDetail').addEventListener('click',()=>copyListText(entryListText(),'出走予定一覧（詳細形式）'));
 document.getElementById('copyBondList').addEventListener('click',()=>copyListText(bondListText(),'絆スキル取得状況一覧'));
 syncTargetRaceDates();
 refreshTemplateSelect();
