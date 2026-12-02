@@ -5,7 +5,7 @@
 <title>オリウマ・シナリオマネージャー</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#242424;background:#f5f6f8}
-*{box-sizing:border-box}body{margin:0}header{background:#202b3b;color:white;padding:18px 16px}
+*{box-sizing:border-box}body{margin:0}header{background:#202b3b;color:white;padding:18px max(16px,calc(50% - 525px)) 18px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
 header h1{font-size:20px;margin:0 0 5px}header p{margin:0;color:#d7deea;font-size:13px}
 main{max-width:1050px;margin:auto;padding:16px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 button,.tab{border:0;border-radius:9px;padding:10px 12px;background:#e4e8ef;color:#263244;font-weight:600;cursor:pointer}
@@ -21,9 +21,9 @@ textarea{min-height:70px;resize:vertical}.grid{display:grid;grid-template-column
 .char-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.char-info{min-width:0;flex:1}.char-export{flex:0 0 auto}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px;border-bottom:1px solid #e7eaf0;vertical-align:top}
 .notice{padding:10px;border-radius:9px;background:#fff6df;color:#664d12;font-size:13px}
-.history-toolbar{display:flex;gap:5px;align-items:flex-start;justify-content:flex-start;flex-wrap:wrap;margin:0;padding:0;background:transparent}.history-toolbar button{flex:0 0 auto;padding:3px 8px;font-size:11px;border-radius:6px;min-height:25px}
-.top-layout{position:relative;display:block;max-width:1600px;margin:0 auto;padding:10px 16px 0}.history-toolbar{position:absolute;left:16px;top:10px}.top-menu{width:100%;max-width:1050px;margin:0 auto;min-width:0}.top-menu .notice{margin:0 0 8px}.top-menu .tabs{margin:0 0 14px}
-@media(max-width:700px){.top-layout{padding:8px 10px 0}.history-toolbar{position:static;margin:0 0 8px}.top-menu{width:100%}}
+.history-toolbar{display:flex;gap:6px;align-items:center;flex:0 0 auto;margin:0 0 0 auto;padding:0;background:transparent}.history-toolbar button{flex:0 0 auto;padding:6px 12px;font-size:12px;border-radius:7px;min-height:30px;background:#e4e8ef;color:#263244;border:1px solid rgba(255,255,255,.6);box-shadow:0 1px 3px rgba(0,0,0,.45)}.history-toolbar button:not(:disabled):hover{background:#fff}.history-toolbar button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.top-layout{position:relative;display:block;max-width:1600px;margin:0 auto;padding:10px 16px 0}.top-menu{width:100%;max-width:1050px;margin:0 auto;min-width:0}.top-menu .notice{margin:0 0 8px}.top-menu .tabs{margin:0 0 14px}
+@media(max-width:700px){.top-layout{padding:8px 10px 0}.top-menu{width:100%}}
 .campaign-toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
 .campaign-toolbar h2{margin:5px 0 0;flex:0 0 auto}
 .campaign-toolbar-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
@@ -47,12 +47,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 .template-choice-overlay{position:fixed;inset:0;background:rgba(20,28,40,.48);display:flex;align-items:center;justify-content:center;padding:18px;z-index:10000}.template-choice-dialog{width:min(100%,520px);background:#fff;border-radius:14px;padding:22px;box-shadow:0 16px 48px rgba(0,0,0,.25)}.template-choice-dialog h3{margin:0 0 10px;font-size:18px}.template-choice-dialog p{line-height:1.65}.template-choice-actions{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 10px}.template-choice-actions button{flex:1 1 145px;min-height:44px}.template-choice-dialog .muted{margin-bottom:0}
 </style></head>
 <body>
-<header><h1>オリウマ・シナリオマネージャー</h1><p>このブラウザ内に自動保存</p></header>
-<div class="top-layout">
+<header><div><h1>オリウマ・シナリオマネージャー</h1><p>このブラウザ内に自動保存</p></div>
 <div class="history-toolbar">
 <button type="button" id="undoAction" class="small" disabled>元に戻す</button>
 <button type="button" id="redoAction" class="small" disabled>やり直し</button>
-</div>
+</div></header>
+<div class="top-layout">
 <div class="top-menu">
 <div class="notice">保存先はこの端末・このブラウザです。別端末やブラウザには自動同期されません。定期的に「JSONを書き出す」でバックアップしてください。</div>
 <nav class="tabs">
@@ -90,7 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="grid"><div><label>1ターンあたりの出走上限</label><input id="perTurn" type="number" min="1"></div><div><label>連続出走上限（通常ターン）</label><input id="streakLimit" type="number" min="1"></div></div>
 <label>開催開始日（任意・プレ・オープニング初日）</label><input id="startDate" type="date"><p class="muted">開催開始日は空欄でも進行できます。未入力の場合は開催日を管理せず、ターン番号で進行します。後から日付を入力すると開催日程を計算します。</p>
 <div class="grid"><div><label>プレ・オープニング日数（0または未入力でも可）</label><input id="preDays" type="number" min="0" placeholder="未入力の場合は0日"><p class="muted">プレ・オープニングを設けない場合は「0」または空欄にしてください。</p></div><div><label>通常ターン数</label><input id="turnCount" type="number" min="1"></div></div>
-<div class="grid"><div><label>1ターンあたりの現実の経過日数</label><input id="daysPerTurn" type="number" min="1" value="7"></div><div><label>1ターンあたりの作中経過日数（記録用）</label><input id="storyDaysPerTurn" type="number" min="1" placeholder="未記載可"><p class="muted">作中の経過日数が分かる場合のみ入力してください。不明な場合は空欄のまま保存できます。ターン名称や開催日程には使用しません。</p></div></div>
+<div class="grid"><div><label>1ターンあたりの現実の経過日数</label><input id="daysPerTurn" type="number" min="1" value="1"></div><div><label>1ターンあたりの作中経過日数（記録用）</label><input id="storyDaysPerTurn" type="number" min="1" placeholder="未記載可"><p class="muted">作中の経過日数が分かる場合のみ入力してください。不明な場合は空欄のまま保存できます。ターン名称や開催日程には使用しません。</p></div></div>
 
 <p class="muted">現実の経過日数は開催スケジュールの計算に使用します。作中経過日数は物語・RP上で経過する日数として独立して記録し、開催日程には影響しません。</p>
 <p class="muted">「新しいキャンペーンを開催」を押すと、現在のキャンペーン設定・キャラクター・出走予定・絆スキル・開催ログがすべて初期化されます。必要なデータは事前にJSONで保存してください。</p><div class="actions"><button type="button" class="primary sectionSave" data-section="campaignBasicSection">キャンペーン設定を保存</button></div></div>
@@ -147,7 +147,7 @@ const targets=[
 {name:'しらさぎステークス',turn:5},{name:'函館記念',turn:7},{name:'アイビスサマーダッシュ',turn:9},
 {name:'札幌記念',turn:12},{name:'京成杯オータムハンデキャップ',turn:14},{name:'セントウルステークス',turn:14}
 ];
-const initial=()=>({version:'2.0',campaign:{name:'',perTurn:1,streakLimit:2,startDate:'',preDays:0,turnCount:0,daysPerTurn:7,storyDaysPerTurn:null,bondUseLimit:1,manageBonds:true,customBondTypes:false,bondTypeAName:'安定型',bondTypeAFormula:'1d5+5',bondTypeBName:'ギャンブル型',bondTypeBFormula:'1d15',manageOverseasLimit:false,overseasEntryLimit:2,turnNames:[],turnNameManual:[],turnNamePattern:'manual',turnNameDivisions:2,turnNameBaseMonth:1,turnNameFifthWeeks:[],weekNameBase:'',halfNameBase:'',targetRaces:[]},characters:[],entries:[],bonds:[],logs:[]});
+const initial=()=>({version:'2.0',campaign:{name:'',perTurn:1,streakLimit:2,startDate:'',preDays:0,turnCount:0,daysPerTurn:1,storyDaysPerTurn:null,bondUseLimit:1,manageBonds:true,customBondTypes:false,bondTypeAName:'安定型',bondTypeAFormula:'1d5+5',bondTypeBName:'ギャンブル型',bondTypeBFormula:'1d15',manageOverseasLimit:false,overseasEntryLimit:2,turnNames:[],turnNameManual:[],turnNamePattern:'manual',turnNameDivisions:2,turnNameBaseMonth:1,turnNameFifthWeeks:[],weekNameBase:'',halfNameBase:'',targetRaces:[]},characters:[],entries:[],bonds:[],logs:[]});
 function normalizeDatabase(input){
  const fallback=initial();
  const data=input&&typeof input==='object'?JSON.parse(JSON.stringify(input)):fallback;
@@ -158,6 +158,7 @@ function normalizeDatabase(input){
  data.bonds=Array.isArray(data.bonds)?data.bonds:[];
  data.logs=Array.isArray(data.logs)?data.logs:[];
  const c=data.campaign,defaults=fallback.campaign;
+ if(c.daysPerTurn===undefined)c.daysPerTurn=7; // 旧データ(項目なし)は従来の初期値7で解釈。新規の初期値は1
  Object.keys(defaults).forEach(k=>{if(c[k]===undefined)c[k]=Array.isArray(defaults[k])?[...defaults[k]]:defaults[k]});
  if(c.storyDaysPerTurn===undefined)c.storyDaysPerTurn=null;
  if(c.customBondTypes===undefined)c.customBondTypes=false;if(!c.bondTypeAName)c.bondTypeAName='安定型';if(!c.bondTypeAFormula)c.bondTypeAFormula='1d5+5';if(!c.bondTypeBName)c.bondTypeBName='ギャンブル型';if(!c.bondTypeBFormula)c.bondTypeBFormula='1d15';
