@@ -7,7 +7,7 @@
 https://post-tools.github.io/orima-campaign-manager/
 ## 開発環境・テスト環境
 - OS：Windows 11
-- 開発ツール：ChatGPT及びCodex
+- 開発ツール：ChatGPT及びCodex、Claude
 - 動作確認ブラウザ：Google Chrome
 ## 更新履歴
 11/23　デフォルト画面が想定していない物になっている不具合、誤字を修正  
