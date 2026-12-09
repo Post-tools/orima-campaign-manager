@@ -508,12 +508,13 @@ const savedFilter=entryFilter.value;
 entryFilter.innerHTML='<option value="">全キャラクター</option>'+opts;
 entryFilter.value=db.characters.some(c=>c.id===savedFilter&&!c.npc)?savedFilter:'';
 document.getElementById('entryTurn').innerHTML=turns().map(t=>`<option value="${t.index}">${t.name}${t.date?`（${t.date}）`:''}</option>`).join('');
-document.getElementById('targetRaceSelect').innerHTML=getTargets().map(t=>`<option value="${esc(t.name)}">${esc(t.name)}（${turns()[t.turn-1]?.date||''}）</option>`).join('');
+document.getElementById('targetRaceSelect').innerHTML=getTargets().map(t=>`<option value="${esc(t.name)}">${esc(t.name)}${turns()[t.turn-1]?.date?`（${turns()[t.turn-1].date}）`:''}</option>`).join('');
 syncEntryTypeFields();
 document.getElementById('charList').innerHTML=(currentCharacterRows().map(c=>{const overseasCount=db.entries.filter(e=>e.charId===c.id&&e.type==='海外レース'&&!e.cancelled).length;const overseasStatus=db.campaign.manageOverseasLimit===false?`海外レース出走：${overseasCount}回（回数制限なし）`:`海外レース出走：${overseasCount}／${Number(db.campaign.overseasEntryLimit)||2}回`;return `<div class="item char-row"><div class="char-info"><b>${esc(c.name)}</b> <span class="pill">${c.overseas?'海外申請確認済':'海外申請未確認'}</span><div class="muted">${esc(overseasStatus)}</div><div class="muted">${esc(c.url)}</div><div class="actions"><button class="small" onclick="editChar('${c.id}')">編集</button><button class="small danger" onclick="delChar('${c.id}')">削除</button></div></div><button class="small primary char-export" onclick="exportCharacterImage('${c.id}')">情報を画像出力</button></div>`}).join('')||`<p class="muted">${db.characters.length?'レース出走キャラクターは登録されていません。':'登録キャラクターはありません。'}</p>`)+npcSectionHtml();
 drawEntryList();
 drawBondList();
 document.getElementById('logList').innerHTML=db.logs.map((l,i)=>({l,i})).reverse().map(({l,i})=>`<div class="item"><b>${esc(l.category)}</b> <span class="pill">${esc(l.date)}</span><div>${esc(l.body)}</div><div class="actions"><button class="small" onclick="editLog(${i})">編集</button><button class="small danger" onclick="deleteLog(${i})">削除</button></div></div>`).join('')||'<p class="muted">ログはありません。</p>';
+updateBackupStatus();
 }
 
 
