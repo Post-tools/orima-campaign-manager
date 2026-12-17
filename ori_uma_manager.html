@@ -449,6 +449,7 @@ document.getElementById('templateLoad').onclick=()=>{const t=selectedTemplate();
 document.getElementById('templateOverwrite').onclick=()=>{const t=selectedTemplate();if(!t)return alert('上書きするテンプレートを選択してください。');if(!commitCampaignDraft())return;const settings=JSON.parse(JSON.stringify(db.campaign));if(!confirm(`「${t.name}」を現在の設定で上書きしますか？`))return;const list=readTemplates(),i=list.findIndex(x=>x.id===t.id);if(i<0)return alert('テンプレートが見つかりません。');list[i].settings=settings;if(writeTemplates(list))alert('テンプレートを上書きしました。')};
 document.getElementById('templateRename').onclick=async()=>{const t=selectedTemplate();if(!t)return alert('名前を変更するテンプレートを選択してください。');const r=await openFormModal({title:'テンプレート名を変更',subtitle:t.name,fields:[{key:'name',label:'新しいテンプレート名',value:t.name,required:true}]});if(!r)return;const list=readTemplates(),i=list.findIndex(x=>x.id===t.id);if(i<0)return;list[i].name=r.name;if(writeTemplates(list))refreshTemplateSelect(t.id)};
 document.getElementById('templateDelete').onclick=()=>{const t=selectedTemplate();if(!t)return alert('削除するテンプレートを選択してください。');if(!confirm(`テンプレート「${t.name}」を削除しますか？現在のキャンペーンデータには影響しません。`))return;const list=readTemplates().filter(x=>x.id!==t.id);if(writeTemplates(list))refreshTemplateSelect()};
+function localToday(){const d=new Date(),pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`} // 端末の時刻での今日（toISOStringは世界標準時なので日本の0～9時が前日になる）
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeSourceUrl(value){const raw=String(value||'').trim();if(!raw)return '';try{const u=new URL(raw);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
 function sourceLink(value){const u=safeSourceUrl(value);return u?`<div class="muted">申請元：<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a></div>`:''}
@@ -482,7 +483,7 @@ function renderTargetRaceList(){
  if(targetRaceSort==='turnAsc')list.sort((a,b)=>(Number(a.race.turn)||0)-(Number(b.race.turn)||0)||a.index-b.index);
  else if(targetRaceSort==='turnDesc')list.sort((a,b)=>(Number(b.race.turn)||0)-(Number(a.race.turn)||0)||a.index-b.index);
  else if(targetRaceSort==='nameAsc')list.sort((a,b)=>String(a.race.name).localeCompare(String(b.race.name),'ja')||a.index-b.index);
- document.getElementById('targetRaces').innerHTML=list.map(({race:t,index:i})=>`<div class="item"><b>${esc(t.name)}</b> <span class="pill">${turns()[t.turn-1]?.name||'未設定'}</span> <span class="muted">${t.date||turns()[t.turn-1]?.date||''}</span><div class="actions"><button class="small" onclick="editTargetRace(${i})">編集</button><button class="small danger" onclick="deleteTargetRace(${i})">削除</button></div></div>`).join('')||'<p class="muted">対象レースは登録されていません。</p>';
+ document.getElementById('targetRaces').innerHTML=list.map(({race:t,index:i})=>`<div class="item"><b>${esc(t.name)}</b> <span class="pill">${esc(turns()[t.turn-1]?.name||'未設定')}</span> <span class="muted">${esc(t.date||turns()[t.turn-1]?.date||'')}</span><div class="actions"><button class="small" onclick="editTargetRace(${i})">編集</button><button class="small danger" onclick="deleteTargetRace(${i})">削除</button></div></div>`).join('')||'<p class="muted">対象レースは登録されていません。</p>';
 }
 
 function updateCustomBondTypeUI(){const enabled=!!document.getElementById('customBondTypes')?.checked;const details=document.getElementById('customBondTypesDetails');if(details)details.open=enabled;['bondTypeAName','bondTypeAFormula','bondTypeBName','bondTypeBFormula'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!enabled});refreshBondTypeOptions();}
@@ -496,7 +497,7 @@ document.getElementById('streakLimit').value=db.campaign.streakLimit;document.ge
 document.getElementById('preDays').value=db.campaign.preDays;document.getElementById('turnCount').value=db.campaign.turnCount;document.getElementById('daysPerTurn').value=Number(db.campaign.daysPerTurn)||1;document.getElementById('storyDaysPerTurn').value=db.campaign.storyDaysPerTurn??'';document.getElementById('bondUseLimit').value=Number(db.campaign.bondUseLimit)||1;document.getElementById('customBondTypes').checked=!!db.campaign.customBondTypes;document.getElementById('bondTypeAName').value=db.campaign.bondTypeAName||'安定型';document.getElementById('bondTypeAFormula').value=db.campaign.bondTypeAFormula||'1d5+5';document.getElementById('bondTypeBName').value=db.campaign.bondTypeBName||'ギャンブル型';document.getElementById('bondTypeBFormula').value=db.campaign.bondTypeBFormula||'1d15';updateCustomBondTypeUI();document.getElementById('manageBonds').checked=db.campaign.manageBonds!==false;updateBondFeatureUI();document.getElementById('manageOverseasLimit').checked=db.campaign.manageOverseasLimit!==false;document.getElementById('overseasEntryLimit').value=Number(db.campaign.overseasEntryLimit)||2;document.getElementById('overseasEntryLimit').disabled=!document.getElementById('manageOverseasLimit').checked;document.getElementById('turnNamePattern').value=db.campaign.turnNamePattern||'manual';document.getElementById('turnNameDivisions').value=String(db.campaign.turnNameDivisions||2);document.getElementById('turnNameBaseMonth').value=String(db.campaign.turnNameBaseMonth||1);
 renderScheduleOnly();
 document.getElementById('noTurnDateList').innerHTML=noTurnDates().slice().sort().map(d=>`<div class="item">${d} <span class="pill">ターン進行なし</span> <button class="small danger" onclick="removeNoTurnDate('${d}')">解除</button></div>`).join('')||'<p class="muted">休止日は指定されていません。</p>';
-document.getElementById('newTargetRaceTurn').innerHTML=turns().map(t=>`<option value="${t.index}">${t.name}${t.date?`（${t.date}）`:''}</option>`).join('');
+document.getElementById('newTargetRaceTurn').innerHTML=turns().map(t=>`<option value="${t.index}">${esc(t.name)}${t.date?`（${esc(t.date)}）`:''}</option>`).join('');
 const targetSortControl=document.getElementById('targetRaceSort');if(targetSortControl){targetSortControl.value=targetRaceSort;targetSortControl.onchange=()=>{targetRaceSort=targetSortControl.value;renderTargetRaceList()};}renderTargetRaceList();
 const opts=db.characters.filter(c=>!c.npc).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
 const entryCharSelect=document.getElementById('entryChar');
@@ -507,7 +508,7 @@ const entryFilter=document.getElementById('entryFilterChar');
 const savedFilter=entryFilter.value;
 entryFilter.innerHTML='<option value="">全キャラクター</option>'+opts;
 entryFilter.value=db.characters.some(c=>c.id===savedFilter&&!c.npc)?savedFilter:'';
-document.getElementById('entryTurn').innerHTML=turns().map(t=>`<option value="${t.index}">${t.name}${t.date?`（${t.date}）`:''}</option>`).join('');
+document.getElementById('entryTurn').innerHTML=turns().map(t=>`<option value="${t.index}">${esc(t.name)}${t.date?`（${esc(t.date)}）`:''}</option>`).join('');
 document.getElementById('targetRaceSelect').innerHTML=getTargets().map(t=>`<option value="${esc(t.name)}">${esc(t.name)}${turns()[t.turn-1]?.date?`（${turns()[t.turn-1].date}）`:''}</option>`).join('');
 syncEntryTypeFields();
 document.getElementById('charList').innerHTML=(currentCharacterRows().map(c=>{const overseasCount=db.entries.filter(e=>e.charId===c.id&&e.type==='海外レース'&&!e.cancelled).length;const overseasStatus=db.campaign.manageOverseasLimit===false?`海外レース出走：${overseasCount}回（回数制限なし）`:`海外レース出走：${overseasCount}／${Number(db.campaign.overseasEntryLimit)||2}回`;return `<div class="item char-row"><div class="char-info"><b>${esc(c.name)}</b> <span class="pill">${c.overseas?'海外申請確認済':'海外申請未確認'}</span><div class="muted">${esc(overseasStatus)}</div><div class="muted">${esc(c.url)}</div><div class="actions"><button class="small" onclick="editChar('${c.id}')">編集</button><button class="small danger" onclick="delChar('${c.id}')">削除</button></div></div><button class="small primary char-export" onclick="exportCharacterImage('${c.id}')">情報を画像出力</button></div>`}).join('')||`<p class="muted">${db.characters.length?'レース出走キャラクターは登録されていません。':'登録キャラクターはありません。'}</p>`)+npcSectionHtml();
@@ -533,7 +534,7 @@ async function copyListText(text,successMessage){
   else{const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed')}
   alert(successMessage+'をコピーしました。');
  }catch(e){
-  const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.inset='10px';area.style.width='calc(100% - 20px)';area.style.height='60vh';area.style.zIndex='99999';document.body.appendChild(area);area.focus();area.select();alert('自動コピーできませんでした。表示されたテキストを選択してコピーしてください。');
+  const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.inset='10px';area.style.width='calc(100% - 20px)';area.style.height='60vh';area.style.zIndex='99999';document.body.appendChild(area);area.addEventListener('blur',()=>area.remove());area.focus();area.select();alert('自動コピーできませんでした。表示されたテキストを選択してコピーしてください。コピー後、枠の外をクリックすると閉じます。');
  }
 }
 function npcSectionHtml(){
@@ -613,7 +614,7 @@ function drawEntryList(){
  const active=rows.filter(e=>!e.cancelled).length;
  document.getElementById('entryCount').textContent=`表示：${rows.length}件（有効 ${active}件／取消済 ${rows.length-active}件）`;
  const grouped=['turnAsc','turnDesc'].includes(document.getElementById('entrySort')?.value||'turnAsc');
- document.getElementById('entryList').innerHTML=(grouped?entryGroupedHtml(rows):rows.map(e=>`<div class="item"><b>${esc(nameOf(e.charId))}</b> <span class="pill ${typeClass(e.type)}">${esc(e.type)}</span> ${esc(e.race)}<div class="muted">${turns()[e.turn-1]?.date||''}｜${turns()[e.turn-1]?.name||''}</div><div>${esc(e.note)}</div>${sourceLink(e.sourceUrl)}<div class="muted">${streakStatus(e.charId,e.turn)}</div><div class="actions">${e.cancelled?'<span class="bad">取消済</span>':`<button class="small" onclick="editEntry('${e.id}')">修正</button><button class="small" onclick="cancelEntry('${e.id}')">取消</button>`}<button class="small danger" onclick="delEntry('${e.id}')">削除</button></div>${e.cancelReason?`<div class="muted">取消理由：${esc(e.cancelReason)}</div>`:''}</div>`).join(''))||'<p class="muted">該当する出走記録はありません。</p>';
+ document.getElementById('entryList').innerHTML=(grouped?entryGroupedHtml(rows):rows.map(e=>`<div class="item"><b>${esc(nameOf(e.charId))}</b> <span class="pill ${typeClass(e.type)}">${esc(e.type)}</span> ${esc(e.race)}<div class="muted">${esc(turns()[e.turn-1]?.date||'')}｜${esc(turns()[e.turn-1]?.name||'')}</div><div>${esc(e.note)}</div>${sourceLink(e.sourceUrl)}<div class="muted">${streakStatus(e.charId,e.turn)}</div><div class="actions">${e.cancelled?'<span class="bad">取消済</span>':`<button class="small" onclick="editEntry('${e.id}')">修正</button><button class="small" onclick="cancelEntry('${e.id}')">取消</button>`}<button class="small danger" onclick="delEntry('${e.id}')">削除</button></div>${e.cancelReason?`<div class="muted">取消理由：${esc(e.cancelReason)}</div>`:''}</div>`).join(''))||'<p class="muted">該当する出走記録はありません。</p>';
 }
 document.getElementById('entryFilterChar').addEventListener('change',drawEntryList);
 document.getElementById('entrySort').addEventListener('change',drawEntryList);
@@ -821,7 +822,7 @@ window.editTargetRace=async i=>{const t=getTargets()[i];if(!t)return;
  const r=await openFormModal({title:'対象レースを編集',subtitle:t.name,fields:[
   {key:'name',label:'対象レース名',value:t.name,required:true,hint:`名前を変えると、この対象レースの登録済み出走予定（現在${linked.length}件、取消済みを含む）のレース名も一緒に更新されます。開催ターンを変えても出走予定のターンは更新されないため、その状態で「キャンペーン設定を保存」すると、ターンが一致しなくなった対象レースの出走予定は削除されます。`},
   {key:'turn',label:'開催ターン',type:'select',value:String(t.turn),required:true,options:turnOptions}],
-  validate:v=>{const n=Number(v.turn);return(!Number.isInteger(n)||n<1||n>db.campaign.turnCount)?{turn:'開催ターンが現在のスケジュールにありません。選び直してください'}:null}});
+  validate:v=>{const n=Number(v.turn),errs={};if(getTargets().some(x=>x!==t&&x.name===v.name))errs.name='同じ名前の対象レースが登録済みです';if(!Number.isInteger(n)||n<1||n>db.campaign.turnCount)errs.turn='開催ターンが現在のスケジュールにありません。選び直してください';return errs}});
  if(!r)return;const oldName=t.name;t.name=r.name;t.turn=Number(r.turn);if(oldName!==t.name)linked.forEach(e=>{e.race=t.name});save()};
 window.deleteTargetRace=i=>{const t=getTargets()[i];if(!t)return;if(!confirm(`「${t.name}」を対象レース一覧から削除しますか？既存の出走記録は残ります。`))return;db.campaign.targetRaces.splice(i,1);save()};
 
@@ -831,18 +832,22 @@ function createStreakAchievementLog(charId,completedTurn){
  const completed=active.find(e=>e.turn===completedTurn);if(!completed)return;
  let segment=[completed];let cursor=completedTurn-1;
  while(true){const prev=active.find(e=>e.turn===cursor);if(!prev)break;segment.unshift(prev);cursor--;}
+ // 前のターンを後から埋めた場合も数えるため、後ろ側の連続分もつなげる
+ cursor=completedTurn+1;
+ while(true){const next=active.find(e=>e.turn===cursor);if(!next)break;segment.push(next);cursor++;}
  if(segment.length!==limit)return;
+ completedTurn=segment[segment.length-1].turn;
  const schedule=turns();
  const details=segment.map(e=>{const t=schedule.find(x=>x.index===e.turn);return `${t?.name||`ターン${e.turn}`}：${e.race}`;}).join(' → ');
  const turnInfo=schedule.find(x=>x.index===completedTurn);
- const date=turnInfo?.date||new Date().toISOString().slice(0,10);
+ const date=turnInfo?.date||localToday();
  db.logs.push({date,category:'連続出走上限到達',body:`対象ウマ娘：${nameOf(charId)}
 達成ターン：${turnInfo?.name||`ターン${completedTurn}`}
 連続出走数：${limit}ターン
 出走レース：${details}`});
 }
 
-document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');if(c.npc)return alert('NPC及び関係者には出走予定を登録できません');if(db.entries.some(e=>e.charId===id&&e.turn===turn&&!e.cancelled))return alert('同じターンに登録済みです');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();if(!race)return alert('レース名を入力してください');if(type==='海外レース'&&!c.overseas)return alert('海外レース事前申請の確認が必要です');if(type==='海外レース'&&db.campaign.manageOverseasLimit!==false&&db.entries.filter(e=>e.charId===id&&e.type==='海外レース'&&!e.cancelled).length>=Number(db.campaign.overseasEntryLimit||2))return alert(`海外レースは最大${Number(db.campaign.overseasEntryLimit||2)}つです`);let proposed=db.entries.filter(e=>e.charId===id&&!e.cancelled).map(e=>e.turn).concat(turn).sort((a,b)=>a-b);let streak=0,last=-2;for(let x of proposed){streak=x===last+1?streak+1:1;if(streak>db.campaign.streakLimit)return alert('連続出走上限を超えます');last=x}const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false});const turnInfo=turns().find(t=>t.index===turn);db.logs.push({date:new Date().toISOString().slice(0,10),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${type}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});createStreakAchievementLog(id,turn);document.getElementById('entrySourceUrl').value='';save()};
+document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');if(c.npc)return alert('NPC及び関係者には出走予定を登録できません');if(db.entries.some(e=>e.charId===id&&e.turn===turn&&!e.cancelled))return alert('同じターンに登録済みです');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();if(!race)return alert('レース名を入力してください');if(type==='海外レース'&&!c.overseas)return alert('海外レース事前申請の確認が必要です');if(type==='海外レース'&&db.campaign.manageOverseasLimit!==false&&db.entries.filter(e=>e.charId===id&&e.type==='海外レース'&&!e.cancelled).length>=Number(db.campaign.overseasEntryLimit||2))return alert(`海外レースは最大${Number(db.campaign.overseasEntryLimit||2)}つです`);let proposed=db.entries.filter(e=>e.charId===id&&!e.cancelled).map(e=>e.turn).concat(turn).sort((a,b)=>a-b);let streak=0,last=-2;for(let x of proposed){streak=x===last+1?streak+1:1;if(streak>db.campaign.streakLimit)return alert('連続出走上限を超えます');last=x}const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false});const turnInfo=turns().find(t=>t.index===turn);db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${type}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});createStreakAchievementLog(id,turn);document.getElementById('entrySourceUrl').value='';save()};
 
 window.editEntry=async id=>{
  const e=db.entries.find(x=>x.id===id); if(!e||e.cancelled)return;
@@ -854,36 +859,40 @@ window.editEntry=async id=>{
  if(!db.characters.some(c=>c.id===e.charId&&!c.npc))charOptions.unshift({value:'',label:'選択してください'});
  const targetOptions=targets.length?targets.map((t,i)=>({value:String(i),label:`${t.name}（ターン${t.turn}）`})):[{value:'',label:'対象レースが登録されていません'}];
  const ti=targets.findIndex(t=>t.name===e.race);
+ // 対象レースは選んだレースの開催ターンで登録する（ずれると「設定を保存」で削除されるため）
+ const entryTurnOf=v=>v.type==='対象レース'?Number(targets[Number(v.target)]?.turn):Number(v.turn);
  const r=await openFormModal({title:'出走予定を編集',subtitle:`${nameOf(e.charId)}／現在の登録内容を読み込んでいます`,fields:[
   {key:'charId',label:'出走者',type:'combo',value:e.charId,required:true,options:charOptions},
   {key:'type',label:'出走区分',type:'select',value:e.type,required:true,options:['対象レース','対象外レース','海外レース'].map(v=>({value:v,label:v}))},
-  {key:'turn',label:'開催時期',type:'select',value:String(e.turn),required:true,options:turnOptions},
-  {key:'target',label:'対象レース',type:'select',value:String(ti>=0?ti:0),required:true,options:targetOptions,show:v=>v.type==='対象レース'},
+  {key:'turn',label:'開催時期',type:'select',value:String(e.turn),required:true,options:turnOptions,show:v=>v.type!=='対象レース'},
+  {key:'target',label:'対象レース',type:'select',value:String(ti>=0?ti:0),required:true,options:targetOptions,show:v=>v.type==='対象レース',hint:'開催時期は選んだ対象レースの開催ターンになります。'},
   {key:'race',label:'レース名',value:e.race,required:true,show:v=>v.type!=='対象レース'},
   {key:'note',label:'備考（PL申請内容）',type:'textarea',rows:2,value:e.note||''},
   {key:'sourceUrl',label:'参考URL',type:'url',value:e.sourceUrl||'',placeholder:'https://example.com/',hint:'任意。http:// または https:// から始まるURL'}],
   validate:v=>{
-   const c=db.characters.find(x=>x.id===v.charId&&!x.npc),turn=Number(v.turn),errs={};
+   const c=db.characters.find(x=>x.id===v.charId&&!x.npc),turn=entryTurnOf(v),errs={};
    if(!c)errs.charId='登録済みのキャラクターを選択してください';
-   if(!Number.isInteger(turn)||turn<1||turn>db.campaign.turnCount)errs.turn='開催時期が現在のスケジュールにありません。選び直してください';
+   if(v.type==='対象レース'&&!targets[Number(v.target)])errs.target='対象レースを選択してください';
+   else if(!Number.isInteger(turn)||turn<1||turn>db.campaign.turnCount)errs[v.type==='対象レース'?'target':'turn']=v.type==='対象レース'?'この対象レースの開催ターンが現在のスケジュールにありません':'開催時期が現在のスケジュールにありません。選び直してください';
    if(Object.keys(errs).length)return errs;
    if(v.type==='海外レース'&&!c.overseas)errs.type='このキャラクターは海外レース事前申請が未確認です';
-   if(db.entries.some(x=>x.id!==id&&!x.cancelled&&x.charId===c.id&&x.turn===turn))errs.turn='同じターンにこのキャラクターの出走予定が既にあります';
+   const turnKey=v.type==='対象レース'?'target':'turn';
+   if(db.entries.some(x=>x.id!==id&&!x.cancelled&&x.charId===c.id&&x.turn===turn))errs[turnKey]='同じターンにこのキャラクターの出走予定が既にあります';
    const limit=Number(db.campaign.overseasEntryLimit||2),overseasCount=db.entries.filter(x=>x.id!==id&&!x.cancelled&&x.charId===c.id&&x.type==='海外レース').length+(v.type==='海外レース'?1:0);
    if(db.campaign.manageOverseasLimit!==false&&overseasCount>limit&&!errs.type)errs.type=`海外レースは最大${limit}つです`;
    const proposed=db.entries.filter(x=>x.id!==id&&!x.cancelled&&x.charId===c.id).map(x=>x.turn).concat(turn).sort((a,b)=>a-b);
    let streak=0,last=-2;
-   for(const t of proposed){streak=t===last+1?streak+1:1;if(streak>db.campaign.streakLimit){if(!errs.turn)errs.turn='連続出走上限を超えます';break}last=t}
+   for(const t of proposed){streak=t===last+1?streak+1:1;if(streak>db.campaign.streakLimit){if(!errs[turnKey])errs[turnKey]='連続出走上限を超えます';break}last=t}
    return errs;
   }});
  if(!r)return;
  const c=db.characters.find(x=>x.id===r.charId);
- e.charId=c.id;e.type=r.type;e.turn=Number(r.turn);e.race=r.type==='対象レース'?targets[Number(r.target)].name:r.race;e.note=r.note;e.sourceUrl=safeSourceUrl(r.sourceUrl);
+ e.charId=c.id;e.type=r.type;e.turn=entryTurnOf(r);e.race=r.type==='対象レース'?targets[Number(r.target)].name:r.race;e.note=r.note;e.sourceUrl=safeSourceUrl(r.sourceUrl);
  save();
 };
 window.cancelEntry=async id=>{const e=db.entries.find(x=>x.id===id);if(!e||e.cancelled)return;const r=await openFormModal({title:'出走予定を取消',subtitle:`${nameOf(e.charId)}／${e.race}`,submitLabel:'取消する',submitClass:'danger',fields:[{key:'reason',label:'取消理由（任意）',type:'textarea',rows:3,value:'',hint:'取り消した予定は「取消済」として一覧に残ります。完全に消す場合は「削除」を使用してください。'}]});if(!r)return;e.cancelled=true;e.cancelReason=r.reason;save()};
 window.delEntry=id=>{if(confirm('この記録を完全に削除しますか？')){db.entries=db.entries.filter(e=>e.id!==id);save()}};
-document.getElementById('addBond').onclick=()=>{let a=document.getElementById('bondA').value,b=document.getElementById('bondB').value;if(!a||!b||a===b)return alert('異なるキャラクター2人を選択してください');if(db.characters.some(c=>(c.id===a||c.id===b)&&c.npc))return alert('NPC及び関係者は絆スキルに登録できません');if(document.getElementById('bondSourceUrl').value.trim()&&!safeSourceUrl(document.getElementById('bondSourceUrl').value))return alert('参考URLは http:// または https:// から始まるURLを入力してください');if(db.bonds.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a)))return alert('同じ組み合わせが登録済みです');const relation=document.getElementById('bondRelation').value.trim(),skillType=document.getElementById('bondType').value;db.bonds.push({id:crypto.randomUUID(),a,b,relation,type:skillType,sourceUrl:safeSourceUrl(document.getElementById('bondSourceUrl').value),reqA:false,reqB:false,usedA:false,usedB:false});db.logs.push({date:new Date().toISOString().slice(0,10),category:'絆スキル取得記録',body:`取得キャラクター：${nameOf(a)} × ${nameOf(b)}\n関係性：${relation||'未設定'}\nスキル型：${skillType}`});document.getElementById('bondSourceUrl').value='';save()};
+document.getElementById('addBond').onclick=()=>{let a=document.getElementById('bondA').value,b=document.getElementById('bondB').value;if(!a||!b||a===b)return alert('異なるキャラクター2人を選択してください');if(db.characters.some(c=>(c.id===a||c.id===b)&&c.npc))return alert('NPC及び関係者は絆スキルに登録できません');if(document.getElementById('bondSourceUrl').value.trim()&&!safeSourceUrl(document.getElementById('bondSourceUrl').value))return alert('参考URLは http:// または https:// から始まるURLを入力してください');if(db.bonds.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a)))return alert('同じ組み合わせが登録済みです');const relation=document.getElementById('bondRelation').value.trim(),skillType=document.getElementById('bondType').value;db.bonds.push({id:crypto.randomUUID(),a,b,relation,type:skillType,sourceUrl:safeSourceUrl(document.getElementById('bondSourceUrl').value),reqA:false,reqB:false,usedA:false,usedB:false});db.logs.push({date:localToday(),category:'絆スキル取得記録',body:`取得キャラクター：${nameOf(a)} × ${nameOf(b)}\n関係性：${relation||'未設定'}\nスキル型：${skillType}`});document.getElementById('bondSourceUrl').value='';save()};
 
 
 window.editBond=async id=>{const b=db.bonds.find(x=>x.id===id);if(!b)return;
@@ -901,7 +910,7 @@ window.editBondUse=async(id,side)=>{
  if(!b||!b['used'+side])return;
  const schedule=turns(),current=b['usedWhen'+side]||'',who=b[side.toLowerCase()];
  const whenLabel=t=>`${t.name}${t.date?`（${t.date}）`:''}`;
- const currentIndex=schedule.findIndex(t=>current.includes(t.name)&&current.includes(t.date));
+ const currentIndex=(()=>{const exact=schedule.findIndex(t=>whenLabel(t)===current);if(exact>=0)return exact;const name=current.replace(/（[^（）]*）$/,'');return schedule.findIndex(t=>t.name===name)})(); // 部分一致だと「11月前半」が「1月前半」に当たるため、完全一致で探す
  const options=schedule.map((t,i)=>({value:String(i),label:whenLabel(t)}));
  if(currentIndex<0)options.unshift({value:'',label:'選択してください'});
  const r=await openFormModal({title:'絆スキル使用記録を編集',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,fields:[
@@ -942,7 +951,7 @@ window.markBondUsed=async(id,side)=>{
  b['usedSourceUrl'+side]=sourceUrl;
  b['req'+side]=false;
  db.logs.push({
-   date:new Date().toISOString().slice(0,10),
+   date:localToday(),
    category:'絆スキル使用記録',
    body:`${nameOf(who)}：${b.relation}（${b.type}）／使用時期：${b['usedWhen'+side]}／メモ：${memo||'なし'}`
  });
@@ -952,7 +961,7 @@ window.markBondUsed=async(id,side)=>{
 window.editLog=async i=>{const l=db.logs[i];if(!l)return;const cats=[...document.getElementById('logCategory').options].map(o=>o.value);if(l.category&&!cats.includes(l.category))cats.push(l.category);const r=await openFormModal({title:'開催ログを編集',subtitle:'現在の登録内容を読み込んでいます',fields:[{key:'date',label:'日付',type:'date',value:l.date||'',required:true},{key:'category',label:'分類',type:'select',value:l.category||'',required:true,options:cats.map(v=>({value:v,label:v}))},{key:'body',label:'内容',type:'textarea',rows:6,value:l.body||'',required:true}]});if(!r)return;l.date=r.date;l.category=r.category;l.body=r.body;save()};
 window.deleteLog=i=>{if(!db.logs[i])return;if(!confirm('この開催ログを削除しますか？'))return;db.logs.splice(i,1);save()};
 
-document.getElementById('addLog').onclick=()=>{let body=document.getElementById('logBody').value.trim();if(!body)return;db.logs.push({date:document.getElementById('logDate').value||new Date().toISOString().slice(0,10),category:document.getElementById('logCategory').value,body});document.getElementById('logBody').value='';save()};
+document.getElementById('addLog').onclick=()=>{let body=document.getElementById('logBody').value.trim();if(!body)return;db.logs.push({date:document.getElementById('logDate').value||localToday(),category:document.getElementById('logCategory').value,body});document.getElementById('logBody').value='';save()};
 function projectCounts(data){return {characters:data.characters.length,entries:data.entries.length,activeEntries:data.entries.filter(x=>!x.cancelled).length,bonds:data.bonds.length,logs:data.logs.length,turns:Number(data.campaign?.turnCount)||0};}
 function validateProjectData(data){if(!data||typeof data!=='object'||!data.campaign||typeof data.campaign!=='object')throw new Error('キャンペーン設定がありません');for(const key of ['characters','entries','bonds','logs'])if(!Array.isArray(data[key]))throw new Error(`「${key}」のデータが配列ではありません`);const serialized=JSON.stringify(data);if(typeof serialized!=='string')throw new Error('JSONに変換できないデータが含まれています');const parsed=JSON.parse(serialized);if(!parsed.campaign||!Array.isArray(parsed.characters)||!Array.isArray(parsed.entries)||!Array.isArray(parsed.bonds)||!Array.isArray(parsed.logs))throw new Error('JSONの再検証に失敗しました');return {serialized,parsed};}
 function backupFileName(prefix='ori-uma-project-backup'){const d=new Date(),pad=n=>String(n).padStart(2,'0');return `${prefix}-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;}
@@ -964,7 +973,8 @@ function download(name,data,type){const blob=new Blob([data],{type}),url=URL.cre
 document.getElementById('importFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const oldDb=JSON.parse(JSON.stringify(db)),oldUndo=undoStack.length,oldRedo=redoStack.length;try{if(f.size>50*1024*1024)throw new Error('ファイルが50MBを超えています。通常のJSONバックアップか確認してください。');const raw=JSON.parse(await f.text());if(!raw.campaign||!Array.isArray(raw.characters)||!Array.isArray(raw.entries)||!Array.isArray(raw.bonds)||!Array.isArray(raw.logs))throw new Error('JSONの必須データが不足しています');const importedPreview=normalizeDatabase(raw);validateProjectData(importedPreview);const incomingCounts=projectCounts(importedPreview);const mode=await openChoiceModal({title:'JSONを読み込み',lines:[`読み込むJSON：${raw.campaign.name||'名称未設定'}`,`キャラクター ${incomingCounts.characters}件／出走記録 ${incomingCounts.entries}件／絆スキル ${incomingCounts.bonds}件／開催ログ ${incomingCounts.logs}件`],choices:[{value:'1',label:'現在のキャンペーンを更新（上書き）',description:'現在のデータ全体を、このJSONの内容で置き換えます。'},{value:'2',label:'新規キャンペーンとして切り替える',description:'現在の作業領域をこのJSONに切り替えます。キャンペーン名の末尾に「（インポート）」が付きます。'}],note:'どちらを選んでも、現在のデータは読み込んだJSONの内容に置き換わります（複数のキャンペーンを同時に保存する機能ではありません）。選択後に確認メッセージが表示されます。'});if(!mode)return;if(document.getElementById('backupBeforeImport').checked){const safety=validateProjectData(db);const safetyName=backupFileName('ori-uma-before-restore');download(safetyName,JSON.stringify(safety.parsed,null,2),'application/json');const continueText=`現在のプロジェクトの安全用バックアップ「${safetyName}」のダウンロードを開始しました。\nブラウザのダウンロード一覧・保存先でファイルが存在することを確認してください。\n\n確認できた場合のみ「OK」を押して復元を続けてください。キャンセルすると現在のデータは変更しません。`;if(!confirm(continueText))return;}if(mode.trim()==='1'&&!confirm('現在のプロジェクト全体を読み込んだJSONで置き換えます。続行しますか？'))return;if(mode.trim()==='2'&&!confirm('読み込んだJSONを現在の作業領域に切り替えます。これは複数キャンペーンを同時に保存する機能ではありません。続行しますか？'))return;let imported=normalizeDatabase(raw);if(mode.trim()==='2')imported.campaign.name=(imported.campaign.name||'キャンペーン')+'（インポート）';db=imported;refreshAutomaticTurnNames(false);syncTargetRaceDates();if(!save()){db=oldDb;undoStack.length=oldUndo;redoStack.length=oldRedo;return;}updateBackupStatus(mode.trim()==='1'?'JSONから復元しました。旧形式の設定は読み込み時に変換済みです。':'JSONを読み込み、現在の作業領域を切り替えました。');alert('JSONの読み込みが完了しました。登録件数と内容を確認してください。');}catch(e){console.error('JSON import failed',e);alert(`JSONを読み込めませんでした。\n${e.message||'ファイル形式またはデータ内容を確認してください。'}`);}finally{ev.target.value=''}};
 document.getElementById('undoAction').addEventListener('click',undo);
 document.getElementById('redoAction').addEventListener('click',redo);
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();redo()}});
+document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.isContentEditable||(tg.matches&&tg.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select'))))return; // 入力欄の中では文字の取り消しを優先し、データの元に戻すは動かさない
+if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();redo()}});
 // 変更確定時にフォーム値を共通データへ反映し、他機能が古い設定を参照しないようにする。
 ['campaignName','perTurn','streakLimit','startDate','preDays','turnCount','daysPerTurn','storyDaysPerTurn','bondUseLimit','manageOverseasLimit','overseasEntryLimit'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>commitCampaignDraft());});
 document.getElementById('manageBonds').addEventListener('change',()=>{updateBondFeatureUI();commitCampaignDraft()});
