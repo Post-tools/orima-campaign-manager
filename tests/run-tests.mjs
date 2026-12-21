@@ -198,5 +198,18 @@ const SAMPLE=`【出走者】ソロステージ
   check('点検：読み取ったあとに貼り付け欄を変えたら、確認の表を消す',before===true&&app.run('entryTemplateState')===null);
 }
 
+// ---- 7. 1つのテンプレートにレースが2つ以上（1レースにつき1テンプレートの決まり）----
+{
+  const app=appWith(sampleDb());
+  const R=(text,choices={})=>JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types:{},urls:{},...choices})));
+  const MSG='1つのテンプレートにレースが2つ以上書かれています。1レースにつき1つのテンプレートに分けてください';
+  let r=R('【出走者】ソロステージ\n【時期】2月前半\n【出走レース名】サウジカップ\n【時期】3月後半\n【出走レース名】ドバイシーマクラシック\n【備考】',{types:{1:'海外レース'}});
+  check('うっかり防止：【時期】【出走レース名】が2組なら登録しない',r.length===1&&r[0].problem===MSG,short(r));
+  r=R('【出走者】ソロステージ\n【時期】2月前半\n【出走レース名】サウジカップ\n【出走レース名】ドバイシーマクラシック',{types:{1:'海外レース'}});
+  check('うっかり防止：【出走レース名】だけ2回でも登録しない',r[0].problem===MSG,short(r));
+  r=R('【出走者】ソロステージ\n【時期】2月前半\n【出走レース名】サウジカップ\n【備考】\n【出走者】ソロステージ\n【時期】3月後半\n【出走レース名】ドバイシーマクラシック\n【備考】',{types:{1:'海外レース',5:'海外レース'}});
+  check('うっかり防止：テンプレートを繰り返す形はこれまで通り2件',r.length===2&&r.every(x=>x.problem===''),short(r));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;

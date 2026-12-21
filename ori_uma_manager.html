@@ -92,7 +92,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <details><summary>出走管理</summary><ul>
 <li>出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
 <li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります。連続出走上限に達するとメッセージで知らせます。</li>
-<li>掲示板の出走申請（【出走者】【時期】【出走レース名】【備考】の形）は、「テンプレートから読み込む」に貼り付けると、何人分でもまとめて登録できます。名前は登録済みのキャラクター、時期はターン名称と同じ書き方のものだけを読みます。対象レース以外のレースは、確認の表で「対象外レース」か「海外レース」を選びます。申請元のURLは「参考URL」として入ります。</li>
+<li>掲示板の出走申請（【出走者】【時期】【出走レース名】【備考】の形）は、「テンプレートから読み込む」に貼り付けると、何人分でもまとめて登録できます（1レースにつき1つのテンプレートです。1つのテンプレートにレースを2つ以上書くと、その行は登録しません）。名前は登録済みのキャラクター、時期はターン名称と同じ書き方のものだけを読みます。対象レース以外のレースは、確認の表で「対象外レース」か「海外レース」を選びます。申請元のURLは「参考URL」として入ります。</li>
 <li>「出走状況を画像出力」で、出走状況を画像にできます。</li>
 </ul></details>
 <details><summary>絆スキル</summary><ul>
@@ -936,14 +936,18 @@ function parseEntryTemplates(text){
   if(m){
    const k=ENTRY_TEMPLATE_KEYS[m[1].normalize('NFKC').trim().toUpperCase()]||ENTRY_TEMPLATE_KEYS[m[1].trim()]||null;
    if(!k&&cur&&key==='note'){cur.note+='\n'+raw;return} // 備考の中の「【絆スキル申請】…」のような行は、備考の続きとして残す
-   if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:''};blocks.push(cur)}
+   if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:'',multipleRaces:false,seen:{}};blocks.push(cur)}
    key=cur?k:null;
-   if(cur&&k)cur[k]=m[2].trim();
+   if(cur&&k){
+    // 申請は1レースにつき1テンプレート。【時期】【出走レース名】が2回出てきたら、上書きして黙ってレースを落とさず、あとで問題として知らせる
+    if((k==='period'||k==='race')&&cur.seen[k]){cur.multipleRaces=true;return}
+    cur.seen[k]=true;cur[k]=m[2].trim();
+   }
    return;
   }
   if(cur&&key==='note')cur.note+='\n'+raw; // 備考だけは次の【…】行の前まで続けて読む
  });
- blocks.forEach(b=>{b.note=b.note.trim()});
+ blocks.forEach(b=>{b.note=b.note.trim();delete b.seen});
  return {blocks,errors:blocks.length?[]:['【出走者】の行が見つかりません']};
 }
 // 名前・時期・レース名を比べるときの整え方（全角数字→半角、空白を除く）。完全一致だけを使う（部分一致だと「11月前半」が「1月前半」に当たるため）
@@ -959,6 +963,7 @@ function resolveEntryTemplateRows(blocks,choices={}){
   // 申請は1人1テンプレートなので、何人分かに同じURLをまとめて入れる仕組みは持たない（別の人の書き込みのURLが付く取り違えを防ぐ）
   row.sourceUrl=String(Object.prototype.hasOwnProperty.call(urls,b.line)?urls[b.line]:b.sourceUrl||'').trim();
   const fail=msg=>{row.problem=msg;return row};
+  if(b.multipleRaces)return fail('1つのテンプレートにレースが2つ以上書かれています。1レースにつき1つのテンプレートに分けてください');
   if(!templateKey(b.name))return fail('【出走者】が書かれていません');
   const chars=db.characters.filter(c=>templateKey(c.name)===templateKey(b.name));
   if(!chars.length)return fail('登録されていないキャラクターです');
