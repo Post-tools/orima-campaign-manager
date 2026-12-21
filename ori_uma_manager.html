@@ -911,7 +911,20 @@ function createStreakAchievementLog(charId,completedTurn){
 出走レース：${details}`});
 }
 
-document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');if(c.npc)return alert('NPC及び関係者には出走予定を登録できません');if(db.entries.some(e=>e.charId===id&&e.turn===turn&&!e.cancelled))return alert('同じターンに登録済みです');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();if(!race)return alert('レース名を入力してください');if(type==='海外レース'&&!c.overseas)return alert('海外レース事前申請の確認が必要です');if(type==='海外レース'&&db.campaign.manageOverseasLimit!==false&&db.entries.filter(e=>e.charId===id&&e.type==='海外レース'&&!e.cancelled).length>=Number(db.campaign.overseasEntryLimit||2))return alert(`海外レースは最大${Number(db.campaign.overseasEntryLimit||2)}つです`);let proposed=db.entries.filter(e=>e.charId===id&&!e.cancelled).map(e=>e.turn).concat(turn).sort((a,b)=>a-b);let streak=0,last=-2;for(let x of proposed){streak=x===last+1?streak+1:1;if(streak>db.campaign.streakLimit)return alert('連続出走上限を超えます');last=x}const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false});const turnInfo=turns().find(t=>t.index===turn);db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${type}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});createStreakAchievementLog(id,turn);document.getElementById('entrySourceUrl').value='';save()};
+// 出走予定を1件足してよいかの確認（手入力の登録と、テンプレートの読み込みで共通）。問題が無ければ ''、あればメッセージを返す。
+// entries は確かめる相手の出走予定（取消済みはここで除く）。確認の順番とメッセージは、手入力の登録の昔からの順番のまま。
+function entryRuleProblem(entries,c,turn,type,race){
+ const id=c.id,active=entries.filter(e=>e.charId===id&&!e.cancelled);
+ if(c.npc)return 'NPC及び関係者には出走予定を登録できません';
+ if(active.some(e=>e.turn===turn))return '同じターンに登録済みです';
+ if(!race)return 'レース名を入力してください';
+ if(type==='海外レース'&&!c.overseas)return '海外レース事前申請の確認が必要です';
+ if(type==='海外レース'&&db.campaign.manageOverseasLimit!==false&&active.filter(e=>e.type==='海外レース').length>=Number(db.campaign.overseasEntryLimit||2))return `海外レースは最大${Number(db.campaign.overseasEntryLimit||2)}つです`;
+ const proposed=active.map(e=>e.turn).concat(turn).sort((a,b)=>a-b);let streak=0,last=-2;
+ for(const x of proposed){streak=x===last+1?streak+1:1;if(streak>db.campaign.streakLimit)return '連続出走上限を超えます';last=x}
+ return '';
+}
+document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();const problem=entryRuleProblem(db.entries,c,turn,type,race);if(problem)return alert(problem);const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false});const turnInfo=turns().find(t=>t.index===turn);db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${type}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});createStreakAchievementLog(id,turn);document.getElementById('entrySourceUrl').value='';save()};
 
 window.editEntry=async id=>{
  const e=db.entries.find(x=>x.id===id); if(!e||e.cancelled)return;

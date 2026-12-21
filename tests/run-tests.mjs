@@ -1,0 +1,97 @@
+// シナリオマネージャーの自動テスト（追加のインストールは不要。Node.js だけで動きます）
+// 使い方：リポジトリの一番上のフォルダで  node tests/run-tests.mjs
+// 合格：最後に「失敗 0件」と出て、終了コードが 0。
+// しくみ：ori_uma_manager.html の中のプログラムを、画面の部品を「何もしない身代わり」に置き換えて動かし、
+//         読み取り・確認・登録の関数を直接呼んで確かめます。画面の見た目は確かめられません。
+import fs from 'fs';
+import vm from 'vm';
+import path from 'path';
+import {fileURLToPath} from 'url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const html=fs.readFileSync(path.join(root,'ori_uma_manager.html'),'utf8');
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const main=scripts[0];
+
+// 画面の部品の身代わり（値は覚えるが、表示はしない）
+function fakeElement(){
+  const el={value:'',checked:false,disabled:false,textContent:'',innerHTML:'',title:'',className:'',hidden:false,open:false,
+    options:[],selectedOptions:[],style:{},dataset:{},files:[],children:[],
+    classList:{add(){},remove(){},toggle(){},contains(){return false}},
+    addEventListener(t,f){(this._on??={})[t]=f},removeEventListener(){},setAttribute(){},getAttribute(){return null},removeAttribute(){},
+    focus(){},select(){},click(){},remove(){},scrollIntoView(){},closest(){return null},
+    querySelectorAll(){return []},querySelector(){return null},appendChild(){},append(){},insertAdjacentHTML(){},insertBefore(){},
+    parentNode:{insertBefore(){},appendChild(){}},
+    getContext(){return new Proxy({},{get:()=>()=>({width:0})})}};
+  return el;
+}
+export function loadApp(storage={}){
+  const els=new Map();
+  const store=new Map(Object.entries(storage));
+  const errors=[];
+  const document={
+    getElementById(id){if(!els.has(id))els.set(id,fakeElement());return els.get(id)},
+    querySelectorAll(){return []},querySelector(){return null},
+    documentElement:fakeElement(),body:fakeElement(),createElement:()=>fakeElement(),
+    addEventListener(){},removeEventListener(){},execCommand(){},activeElement:null
+  };
+  const ctx={
+    document,console,
+    localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},
+    crypto:{randomUUID:()=>Math.random().toString(16).slice(2)},
+    navigator:{clipboard:{writeText:async()=>{}}},
+    matchMedia:()=>({matches:false,addEventListener(){},addListener(){}}),
+    alert:m=>errors.push('alert: '+m),confirm:()=>true,prompt:()=>null,
+    scrollTo(){},setTimeout,clearTimeout,TextEncoder,Blob,URL,CSS:{escape:s=>s},
+    addEventListener(){},removeEventListener(){},
+    MutationObserver:class{observe(){}disconnect(){}},
+    HTMLSelectElement:class{static{Object.defineProperty(this.prototype,'value',{get(){return ''},set(){},configurable:true})}},
+  };
+  ctx.window=ctx;
+  vm.createContext(ctx);
+  vm.runInContext(main,ctx);
+  return {ctx,els,store,errors,run:code=>vm.runInContext(code,ctx)};
+}
+
+let pass=0,fail=0;
+function check(name,ok,detail){
+  if(ok){pass++;return}
+  fail++;console.log(`✗ ${name}`+(detail?`\n   ${detail}`:''));
+}
+const short=x=>JSON.stringify(x).slice(0,400);
+
+// テスト用のデータ：ターン名称「1月前半」から2分割で8ターン、対象レース1つ、キャラクター3人
+function sampleDb(){
+  return {version:'2.0',campaign:{name:'テスト',perTurn:1,streakLimit:2,startDate:'',preDays:0,turnCount:8,daysPerTurn:1,
+    turnNamePattern:'manual',turnNames:['1月前半','1月後半','2月前半','2月後半','3月前半','3月後半','4月前半','4月後半'],
+    turnNameManual:[true,true,true,true,true,true,true,true],
+    manageOverseasLimit:true,overseasEntryLimit:2,targetRaces:[{name:'しらさぎステークス',turn:5}],noTurnDates:[]},
+    characters:[{id:'c1',name:'ソロステージ',url:'',overseas:true},{id:'c2',name:'ミナミカゼ',url:'',overseas:false},{id:'n1',name:'トレーナー',url:'',npc:true}],
+    entries:[],bonds:[],logs:[]};
+}
+function appWith(data){return loadApp({'ori-uma-manager-v2':JSON.stringify(data)})}
+
+// ---- 1. 起動 ----
+{
+  const app=loadApp();
+  check('起動：空のデータで開ける',app.errors.length===0,short(app.errors));
+  const app2=appWith(sampleDb());
+  check('起動：テスト用データで開ける',app2.errors.length===0&&app2.run('db.characters.length')===3,short(app2.errors));
+}
+
+// ---- 2. 出走予定の確認（手入力と読み込みで共通）----
+{
+  const app=appWith(sampleDb());
+  const P=(entries,charId,turn,type,race)=>app.run(`entryRuleProblem(${JSON.stringify(entries)},db.characters.find(c=>c.id==='${charId}'),${turn},'${type}','${race}')`);
+  check('確認：問題なしは空',P([],'c1',1,'対象外レース','有マ記念')==='');
+  check('確認：NPC',P([],'n1',1,'対象外レース','有マ記念')==='NPC及び関係者には出走予定を登録できません');
+  check('確認：同じターン',P([{charId:'c1',turn:1,type:'対象外レース',race:'A'}],'c1',1,'対象外レース','B')==='同じターンに登録済みです');
+  check('確認：取消済みは同じターンに数えない',P([{charId:'c1',turn:1,type:'対象外レース',race:'A',cancelled:true}],'c1',1,'対象外レース','B')==='');
+  check('確認：レース名が空',P([],'c1',1,'対象外レース','')==='レース名を入力してください');
+  check('確認：海外の事前申請なし',P([],'c2',1,'海外レース','サウジカップ')==='海外レース事前申請の確認が必要です');
+  check('確認：海外の上限',P([{charId:'c1',turn:1,type:'海外レース',race:'A'},{charId:'c1',turn:4,type:'海外レース',race:'B'}],'c1',7,'海外レース','C')==='海外レースは最大2つです');
+  check('確認：連続出走上限',P([{charId:'c1',turn:1,type:'対象外レース',race:'A'},{charId:'c1',turn:2,type:'対象外レース',race:'B'}],'c1',3,'対象外レース','C')==='連続出走上限を超えます');
+}
+
+console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
+process.exitCode=fail?1:0;
