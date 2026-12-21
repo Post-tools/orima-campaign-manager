@@ -142,11 +142,13 @@ const SAMPLE=`【出走者】ソロステージ
   check('照合：読み込む行どうしの連続出走上限',r[2].problem==='連続出走上限を超えます',short(r));
   r=R(T('トレーナー','2月前半','有マ記念'),{types:{1:'対象外レース'}});
   check('照合：NPC',r[0].problem==='NPC及び関係者には出走予定を登録できません',short(r));
-  r=R(SAMPLE+'\n【申請元】https://example.com/t/1',{types:{1:'海外レース'},commonUrl:'https://example.com/all'});
+  r=R(SAMPLE+'\n【申請元】https://example.com/t/1',{types:{1:'海外レース'}});
   check('照合：【申請元】のURLを使う',r[0].sourceUrl==='https://example.com/t/1'&&r[0].problem==='',short(r));
-  r=R(SAMPLE,{types:{1:'海外レース'},commonUrl:'https://example.com/all'});
-  check('照合：URLが空の行には、まとめて入れるURL',r[0].sourceUrl==='https://example.com/all',short(r));
-  r=R(SAMPLE,{types:{1:'海外レース'},urls:{1:'https://example.com/row'},commonUrl:'https://example.com/all'});
+  // 申請は1人1テンプレートなので、何人分かに同じURLをまとめて入れる仕組みは持たない（取り違えを防ぐ）
+  r=R(SAMPLE+'\n'+SAMPLE.replace('ソロステージ','ミナミカゼ').replace('2月前半','3月前半'),{types:{1:'海外レース',5:'対象外レース'},commonUrl:'https://example.com/all'});
+  check('照合：まとめて入れるURLは使わない',r.every(x=>x.sourceUrl===''),short(r));
+  check('照合：「まとめて入れる申請元URL」欄は画面に無い',!html.includes('entryTemplateCommonUrl')&&!html.includes('まとめて入れる申請元URL'));
+  r=R(SAMPLE+'\n【申請元】https://example.com/t/1',{types:{1:'海外レース'},urls:{1:'https://example.com/row'}});
   check('照合：行ごとのURLが一番優先',r[0].sourceUrl==='https://example.com/row',short(r));
   r=R(SAMPLE,{types:{1:'海外レース'},urls:{1:'ftp://example.com/x'}});
   check('照合：http(s)でないURL',r[0].problem==='参考URLは http:// または https:// から始まるURLを入力してください',short(r));

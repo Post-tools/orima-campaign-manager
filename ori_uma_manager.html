@@ -181,7 +181,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <label>対象外・海外レース名（自由入力）</label><input id="otherRace" placeholder="対象外・海外の場合に入力">
 <label>備考（PL申請内容）</label><textarea id="entryNote" placeholder="絆スキル使用申請など"></textarea>
 <label>参考URL（任意）</label><input id="entrySourceUrl" type="url" placeholder="https://...">
-<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="entryTemplateImport" style="margin:12px 0"><summary>テンプレートから読み込む（掲示板の出走申請を貼り付け）</summary><div style="padding-top:10px"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形の出走予定テンプレートを貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><label for="entryTemplateCommonUrl">まとめて入れる申請元URL（任意）</label><input id="entryTemplateCommonUrl" type="url" placeholder="https://..."><p class="muted" style="margin:2px 0 8px">申請元URLが空の行にだけ入ります。行ごとのURLは確認の表で入れられます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div id="entryList"></div></details>
+<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="entryTemplateImport" style="margin:12px 0"><summary>テンプレートから読み込む（掲示板の出走申請を貼り付け）</summary><div style="padding-top:10px"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形の出走予定テンプレートを貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><p class="muted" style="margin:2px 0 8px">申請元（掲示板の書き込み）のURLは、確認の表で1人ずつ入れます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div id="entryList"></div></details>
 </section>
 <section id="bonds" class="panel hidden">
 <div class="campaign-toolbar"><h2>絆スキル管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('bonds')">絆スキル状況を画像出力</button></div></div>
@@ -948,15 +948,16 @@ function parseEntryTemplates(text){
 }
 // 名前・時期・レース名を比べるときの整え方（全角数字→半角、空白を除く）。完全一致だけを使う（部分一致だと「11月前半」が「1月前半」に当たるため）
 function templateKey(s){return String(s??'').normalize('NFKC').replace(/\s+/g,'')}
-// 読み取ったブロックを、登録できる行に照らし合わせる。choices={types:{行番号:'対象外レース'|'海外レース'},urls:{行番号:URL},commonUrl:URL}
+// 読み取ったブロックを、登録できる行に照らし合わせる。choices={types:{行番号:'対象外レース'|'海外レース'},urls:{行番号:URL}}
 // 上の行から順に登録したものとして、読み込む行どうしの重なり（同じターン・連続出走上限など）も確かめる。
 function resolveEntryTemplateRows(blocks,choices={}){
- const types=choices.types||{},urls=choices.urls||{},commonUrl=String(choices.commonUrl||'').trim();
+ const types=choices.types||{},urls=choices.urls||{};
  const turnList=turns(),accepted=[];
  return blocks.map(b=>{
   const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsType:false,problem:''};
-  // 表の欄で入れた（空にした）URLがあればそれをそのまま使う。無ければテンプレートの【申請元】、それも無ければまとめて入れるURL
-  row.sourceUrl=String(Object.prototype.hasOwnProperty.call(urls,b.line)?urls[b.line]:(String(b.sourceUrl||'').trim()||commonUrl)||'').trim();
+  // 表の欄で入れた（空にした）URLがあればそれをそのまま使う。無ければテンプレートの【申請元】。
+  // 申請は1人1テンプレートなので、何人分かに同じURLをまとめて入れる仕組みは持たない（別の人の書き込みのURLが付く取り違えを防ぐ）
+  row.sourceUrl=String(Object.prototype.hasOwnProperty.call(urls,b.line)?urls[b.line]:b.sourceUrl||'').trim();
   const fail=msg=>{row.problem=msg;return row};
   if(!templateKey(b.name))return fail('【出走者】が書かれていません');
   const chars=db.characters.filter(c=>templateKey(c.name)===templateKey(b.name));
@@ -996,7 +997,7 @@ function pushEntryRecord(id,turn,type,race,note,sourceUrl){
 }
 // 確認の表。読み取った内容と、表で選んだ区分・URLを覚えておき、変えるたびに照らし合わせ直す。
 let entryTemplateState=null;
-function entryTemplateChoices(){return {types:entryTemplateState.types,urls:entryTemplateState.urls,commonUrl:document.getElementById('entryTemplateCommonUrl').value}}
+function entryTemplateChoices(){return {types:entryTemplateState.types,urls:entryTemplateState.urls}}
 function drawEntryTemplatePreview(){
  const box=document.getElementById('entryTemplatePreview');
  if(!entryTemplateState){box.innerHTML='';return}
@@ -1006,7 +1007,7 @@ function drawEntryTemplatePreview(){
  const typeCell=r=>r.needsType?`<select data-template-type="${r.line}" style="width:auto;min-width:130px"><option value="">選んでください</option>${['対象外レース','海外レース'].map(t=>`<option${r.type===t?' selected':''}>${t}</option>`).join('')}</select>`:esc(r.type||'');
  box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件（区分を選ぶと、すぐに確かめ直します）</p><div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>行</th><th>出走者</th><th>時期</th><th>レース名</th><th>区分</th><th>申請元URL</th><th>備考</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="white-space:nowrap">${esc(r.period)}</td><td style="white-space:nowrap">${esc(r.race)}</td><td style="white-space:nowrap">${typeCell(r)}</td><td><input type="url" data-template-url="${r.line}" value="${esc(entryTemplateState.urls[r.line]??r.sourceUrl)}" placeholder="https://..." style="min-width:160px"></td><td style="white-space:pre-wrap">${esc(r.note)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="entryTemplateRegister">登録する</button><button type="button" id="entryTemplateCancel">やめる</button></div>`;
 }
-function clearEntryTemplateImport(keepText){entryTemplateState=null;if(!keepText){document.getElementById('entryTemplateText').value='';document.getElementById('entryTemplateCommonUrl').value=''}drawEntryTemplatePreview()}
+function clearEntryTemplateImport(keepText){entryTemplateState=null;if(!keepText)document.getElementById('entryTemplateText').value='';drawEntryTemplatePreview()}
 document.getElementById('entryTemplateRead').onclick=()=>{
  const r=parseEntryTemplates(document.getElementById('entryTemplateText').value);
  entryTemplateState={blocks:r.blocks,errors:r.errors,types:{},urls:{}};
@@ -1014,7 +1015,6 @@ document.getElementById('entryTemplateRead').onclick=()=>{
 };
 // 読み取ったあとに貼り付け欄を変えたら、古い確認の表で登録しないように表を消す（もう一度「読み取る」を押してもらう）
 document.getElementById('entryTemplateText').addEventListener('input',()=>{if(!entryTemplateState)return;entryTemplateState=null;document.getElementById('entryTemplatePreview').innerHTML='<p class="muted">貼り付けた内容が変わりました。もう一度「読み取る」を押してください。</p>'});
-document.getElementById('entryTemplateCommonUrl').addEventListener('change',()=>{if(entryTemplateState)drawEntryTemplatePreview()});
 document.getElementById('entryTemplatePreview').addEventListener('change',e=>{
  const t=e.target;if(!entryTemplateState)return;
  if(t.dataset.templateType){entryTemplateState.types[t.dataset.templateType]=t.value;drawEntryTemplatePreview()}

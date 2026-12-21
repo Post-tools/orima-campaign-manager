@@ -58,13 +58,13 @@
 **Interfaces:**
 - Consumes: `parseEntryTemplates`、`entryRuleProblem`、既存の `turns()`、`getTargets()`、`db.characters`。
 - Produces: `resolveEntryTemplateRows(blocks, choices) -> [{line, name, period, race, note, sourceUrl, charId, turn, type, needsType, problem}]`。
-  - `choices` は `{types:{[行番号]:'対象外レース'|'海外レース'}, urls:{[行番号]:string}, commonUrl:string}`。URLは `urls[行]`→ブロックの `sourceUrl`→`commonUrl` の順で最初の空でないもの。空でなく `safeSourceUrl` が `''` なら problem「参考URLは http:// または https:// から始まるURLを入力してください」。
+  - `choices` は `{types:{[行番号]:'対象外レース'|'海外レース'}, urls:{[行番号]:string}}`。URLは `urls` に行があればその値（空でも）、無ければブロックの `sourceUrl`。空でなく `safeSourceUrl` が `''` なら problem「参考URLは http:// または https:// から始まるURLを入力してください」。
   - 名前：`normName(s)=s.normalize('NFKC').replace(/\s+/g,'')` で一致するキャラクター。0人→「登録されていないキャラクターです」、2人以上→「同じ名前のキャラクターが複数あります」。
   - 時期：`turns()` の `name` を同じ正規化で比べる。0件→「ターン名称に「…」がありません」、2件以上→「「…」という名前のターンが複数あります」。
   - レース名が対象レースと一致→`type='対象レース'`。開催ターンが違う→「対象レース「…」は「（ターン名）」の開催です」。一致しない→ `typeChoices` の値、無ければ `needsType=true`・problem「区分を選んでください」。
   - 上の問題が無い行は `entryRuleProblem(db.entries＋それより上の問題なし行, …)` で確かめる。
 
-- [ ] Step 1: テスト：例の行（区分未選択→needsType）、海外を選んで事前申請なし→海外の文面、対象レース一致・ターン違い、名前なし、全角「２月前半」、同じ人・同じターン2件、同名ターン2つ、【申請元】の読み取り、共通URLが空の行にだけ入る、`ftp://` は問題になる。
+- [ ] Step 1: テスト：例の行（区分未選択→needsType）、海外を選んで事前申請なし→海外の文面、対象レース一致・ターン違い、名前なし、全角「２月前半」、同じ人・同じターン2件、同名ターン2つ、【申請元】の読み取り、`ftp://` は問題になる。
 - [ ] Step 2: 失敗を確かめる → 実装 → 通す → Commit。
 
 ### Task 4: 画面と登録
@@ -76,7 +76,7 @@
 - Produces: `registerEntryTemplateRows(rows) -> {added:number, skipped:number}`：問題なし行を手入力と同じ形で `db.entries.push`、開催ログ「出走申請」と `createStreakAchievementLog`、最後に `save()` を1回。
 
 - [ ] Step 1: テスト：`registerEntryTemplateRows` で2件登録→entries+2、logs に出走申請2件、問題行は入らない。
-- [ ] Step 2: 実装：欄（貼り付け欄・「読み取る」）、「まとめて入れる申請元URL」欄、確認の表（区分の選択は `select`、行ごとのURL欄、どちらも変えたら照合し直して表を描き直す）、「登録する」（区分未選択があれば止める／問題行は件数と理由を confirm で知らせてから）、「やめる」。登録後は貼り付け欄と表を空にし、結果を alert。
+- [ ] Step 2: 実装：欄（貼り付け欄・「読み取る」）、確認の表（区分の選択は `select`、行ごとのURL欄、どちらも変えたら照合し直して表を描き直す）、「登録する」（区分未選択があれば止める／問題行は件数と理由を confirm で知らせてから）、「やめる」。登録後は貼り付け欄と表を空にし、結果を alert。
 - [ ] Step 3: テストを通す → Commit。
 
 ### Task 5: ブラウザで確かめて資料を直す
