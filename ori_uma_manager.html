@@ -86,7 +86,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 </ul></details>
 <details><summary>キャラクター</summary><ul>
 <li>キャラクター名とプロフィールURLを登録します。海外レースの事前申請を確認済みかどうかも記録できます。</li>
-<li>「まとめて登録」に、名前とプロフィールURLを1行に1人ずつ貼り付けると、何人分でもまとめて登録できます（URLが無い人は名前だけで大丈夫です）。すでに登録されている名前や、貼った中で重なった名前は登録しません。海外レース事前申請の確認やNPCの印は、登録したあと「編集」で付けてください。</li>
+<li>「まとめて登録」に、名前とプロフィールURLを1行に1人ずつ貼り付けると、何人分でもまとめて登録できます（URLが無い人は名前だけで大丈夫です）。すでに登録されている名前や、貼った中で重なった名前は登録しません。NPC及び関係者と、海外レース事前申請の確認は、確認の表で1人ずつチェックしてから登録できます。</li>
 <li>「NPC及び関係者」として登録したキャラクターは、出走管理や絆スキルの選択肢に出ません。</li>
 <li>各キャラクターの横のボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</li>
 </ul></details>
@@ -173,7 +173,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <div class="grid"><div><label>キャラクター名</label><input id="charName"></div><div><label>プロフィールURL</label><input id="charUrl" type="url"></div></div>
 <label><input id="overseasChecked" type="checkbox" style="width:auto"> 海外レース事前申請を確認済み</label>
 <label><input id="npcChecked" type="checkbox" style="width:auto"> NPC及び関係者として登録（任意）</label><p class="muted" style="margin:2px 0 8px">NPC及び関係者として登録したキャラクターは、基本出走管理等の項目で選択候補として登場はしません。</p>
-<div class="actions"><button class="primary" id="addChar">キャラクター登録</button></div><details class="card" id="charBulkImport" style="margin:12px 0"><summary>まとめて登録（名前とプロフィールURLの一覧を貼り付け）</summary><div style="padding-top:10px"><p class="muted">1行に1人ずつ、名前とプロフィールURL（Writeningなど）を空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。「読み取る」を押すと確認の表が出て、まだ登録はされません。すでに登録されている名前は登録しません。海外レース事前申請の確認やNPCの印は、登録したあと「編集」で付けてください。</p><label for="charBulkText">名前とURLの一覧</label><textarea id="charBulkText" rows="5" placeholder="ソロステージ https://writening.net/page?xxxx&#10;ディアーイド https://writening.net/page?yyyy&#10;サンプル"></textarea><p class="muted" style="margin:2px 0 8px">URLは、掲示板のリンクのカードを右クリック→「リンクのアドレスをコピー」でコピーできます。</p><div class="actions"><button type="button" id="charBulkRead">読み取る</button></div><div id="charBulkPreview"></div></div></details><p class="muted">各キャラクターの名前・プロフィールURLの横にあるボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</p><div class="grid"><div><label for="charListSort">出走者一覧の並び替え</label><select id="charListSort"><option value="nameAsc">キャラクター名順</option><option value="nameDesc">キャラクター名（逆順）</option><option value="overseasAsc">海外申請未確認が先</option><option value="overseasDesc">海外申請確認済が先</option><option value="overseasCountDesc">海外レース出走数が多い順</option></select></div></div><div class="actions"><button type="button" class="small primary" id="copyCharacterList">出走者一覧をテキストコピー</button></div><div id="charList"></div>
+<div class="actions"><button class="primary" id="addChar">キャラクター登録</button></div><details class="card" id="charBulkImport" style="margin:12px 0"><summary>まとめて登録（名前とプロフィールURLの一覧を貼り付け）</summary><div style="padding-top:10px"><p class="muted">1行に1人ずつ、名前とプロフィールURL（Writeningなど）を空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。「読み取る」を押すと確認の表が出て、まだ登録はされません。すでに登録されている名前は登録しません。NPC及び関係者と、海外レース事前申請の確認は、確認の表で1人ずつチェックできます。</p><label for="charBulkText">名前とURLの一覧</label><textarea id="charBulkText" rows="5" placeholder="ソロステージ https://writening.net/page?xxxx&#10;ディアーイド https://writening.net/page?yyyy&#10;サンプル"></textarea><p class="muted" style="margin:2px 0 8px">URLは、掲示板のリンクのカードを右クリック→「リンクのアドレスをコピー」でコピーできます。</p><div class="actions"><button type="button" id="charBulkRead">読み取る</button></div><div id="charBulkPreview"></div></div></details><p class="muted">各キャラクターの名前・プロフィールURLの横にあるボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</p><div class="grid"><div><label for="charListSort">出走者一覧の並び替え</label><select id="charListSort"><option value="nameAsc">キャラクター名順</option><option value="nameDesc">キャラクター名（逆順）</option><option value="overseasAsc">海外申請未確認が先</option><option value="overseasDesc">海外申請確認済が先</option><option value="overseasCountDesc">海外レース出走数が多い順</option></select></div></div><div class="actions"><button type="button" class="small primary" id="copyCharacterList">出走者一覧をテキストコピー</button></div><div id="charList"></div>
 </section>
 <section id="entries" class="panel hidden">
 <div class="campaign-toolbar"><h2>出走管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('entries')">出走状況を画像出力</button></div></div>
@@ -1089,10 +1089,12 @@ function parseCharacterList(text){
  return out;
 }
 // 登録できるか照らし合わせる。登録済みの名前・貼った中で重なった名前は登録しない（同じ名前が2人いると、出走予定の読み込みで区別できなくなるため）
-function resolveCharacterListRows(items){
- const seen=new Map();
+// flags={npc:{行番号:true},overseas:{行番号:true}}：確認の表のチェック欄（関係者・海外レース事前申請）。関係者は手入力と同じく海外申請を付けない
+function resolveCharacterListRows(items,flags={}){
+ const seen=new Map(),npcF=flags.npc||{},ovF=flags.overseas||{};
  return items.map(it=>{
-  const row={line:it.line,name:it.name,url:it.urls.length===1?safeSourceUrl(it.urls[0]):'',problem:''};
+  const npc=!!npcF[it.line];
+  const row={line:it.line,name:it.name,url:it.urls.length===1?safeSourceUrl(it.urls[0]):'',npc,overseas:npc?false:!!ovF[it.line],problem:''};
   if(it.urls.length>1)row.problem='URLが2つ以上あります';
   else if(!it.name)row.problem='名前がありません';
   else if(it.urls.length===1&&!row.url)row.problem='URLは http:// または https:// から始まる形で入れてください';
@@ -1105,28 +1107,33 @@ function resolveCharacterListRows(items){
 // 問題の無い行だけをキャラクターとして登録する（手入力と同じ項目。海外レース事前申請は未確認、NPCではない）。保存は最後に1回だけ。
 function registerCharacterRows(rows){
  const ok=rows.filter(r=>!r.problem);
- ok.forEach(r=>db.characters.push({id:crypto.randomUUID(),name:r.name,url:r.url||'',overseas:false}));
+ ok.forEach(r=>db.characters.push({id:crypto.randomUUID(),name:r.name,url:r.url||'',overseas:r.npc?false:!!r.overseas,...(r.npc?{npc:true}:{})}));
  if(ok.length)save();
  return {added:ok.length,skipped:rows.length-ok.length};
 }
 // 画面：キャラクター管理の「まとめて登録」
-let charBulkState=null; // {items}（読み取った一覧）
+let charBulkState=null; // {items,npc:{行番号:true},overseas:{行番号:true}}（読み取った一覧と、確認の表のチェック）
 function drawCharBulkPreview(){
  const box=document.getElementById('charBulkPreview');
  if(!charBulkState){box.innerHTML='';return}
- const rows=resolveCharacterListRows(charBulkState.items);
+ const rows=resolveCharacterListRows(charBulkState.items,charBulkState);
  if(!rows.length){box.innerHTML='<p class="bad">名前が見つかりません。1行に1人ずつ貼り付けてください。</p>';return}
  const okCount=rows.filter(r=>!r.problem).length;
- box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件</p><div style="overflow-x:auto"><table style="min-width:600px"><thead><tr><th>行</th><th>キャラクター名</th><th>プロフィールURL</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="word-break:break-all">${esc(r.url)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="charBulkRegister">登録する</button><button type="button" id="charBulkCancel">やめる</button></div>`;
+ box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件</p><div style="overflow-x:auto"><table style="min-width:760px"><thead><tr><th>行</th><th>キャラクター名</th><th>プロフィールURL</th><th>NPC及び関係者</th><th>海外レース事前申請を確認済み</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="word-break:break-all">${esc(r.url)}</td><td style="text-align:center"><input type="checkbox" data-charbulk-npc="${r.line}" style="width:auto"${r.npc?' checked':''} aria-label="${esc(r.name)}をNPC及び関係者として登録"></td><td style="text-align:center"><input type="checkbox" data-charbulk-overseas="${r.line}" style="width:auto"${r.overseas?' checked':''}${r.npc?' disabled':''} aria-label="${esc(r.name)}の海外レース事前申請を確認済み"></td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="charBulkRegister">登録する</button><button type="button" id="charBulkCancel">やめる</button></div>`;
 }
 function clearCharBulkImport(keepText){charBulkState=null;if(!keepText)document.getElementById('charBulkText').value='';drawCharBulkPreview()}
-document.getElementById('charBulkRead').onclick=()=>{charBulkState={items:parseCharacterList(document.getElementById('charBulkText').value)};drawCharBulkPreview()};
+document.getElementById('charBulkRead').onclick=()=>{charBulkState={items:parseCharacterList(document.getElementById('charBulkText').value),npc:{},overseas:{}};drawCharBulkPreview()};
+document.getElementById('charBulkPreview').addEventListener('change',e=>{
+ const t=e.target;if(!charBulkState)return;
+ if(t.dataset.charbulkNpc){charBulkState.npc[t.dataset.charbulkNpc]=t.checked;drawCharBulkPreview()}
+ else if(t.dataset.charbulkOverseas){charBulkState.overseas[t.dataset.charbulkOverseas]=t.checked;drawCharBulkPreview()}
+});
 // 読み取ったあとに貼り付け欄を変えたら、古い確認の表で登録しないように表を消す
 document.getElementById('charBulkText').addEventListener('input',()=>{if(!charBulkState)return;charBulkState=null;document.getElementById('charBulkPreview').innerHTML='<p class="muted">貼り付けた内容が変わりました。もう一度「読み取る」を押してください。</p>'});
 document.getElementById('charBulkPreview').addEventListener('click',e=>{
  if(e.target.id==='charBulkCancel')return clearCharBulkImport(true);
  if(e.target.id!=='charBulkRegister'||!charBulkState)return;
- const rows=resolveCharacterListRows(charBulkState.items); // 表を出したあとに登録内容が変わっていても、ここで確かめ直す
+ const rows=resolveCharacterListRows(charBulkState.items,charBulkState); // 表を出したあとに登録内容が変わっていても、ここで確かめ直す
  const bad=rows.filter(r=>r.problem),okCount=rows.length-bad.length;
  if(!okCount){drawCharBulkPreview();return alert('登録できる行がありません。確認の表の「状態」を見てください。')}
  if(bad.length&&!confirm(`次の${bad.length}件は登録しません。\n${bad.map(r=>`・${r.line}行目 ${plainText(r.name)||'（名前なし）'}：${r.problem}`).join('\n')}\n\n問題の無い${okCount}件を登録しますか？`))return;
