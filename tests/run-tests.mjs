@@ -313,5 +313,24 @@ const SAMPLE=`【出走者】ソロステージ
   check('その場で登録：名前が空の行にはボタンを出さない',!r[0].canAddCharacter,short(r));
 }
 
+// ---- 12. URLだけの行を「そのレスのURL」として読む（その下のテンプレートに、次のURLだけの行まで入れる）----
+{
+  const app=appWith(sampleDb());
+  const P=text=>JSON.parse(JSON.stringify(app.ctx.parseEntryTemplates(text).blocks.map(b=>[b.line,b.race,b.sourceUrl,b.note])));
+  const T=(race,extra='')=>`【出走者】ソロステージ\n【時期】3月後半\n【出走レース名】${race}${extra}`;
+  let b=P(`https://bbs.example/res/120\n${T('大阪杯')}\n\n${T('天皇賞春')}`);
+  check('レスのURL：URLだけの行の下にある2件ともに入る',b[0][2]==='https://bbs.example/res/120'&&b[1][2]==='https://bbs.example/res/120',JSON.stringify(b));
+  b=P(`https://bbs.example/res/120\n${T('大阪杯')}\n　https://bbs.example/res/135　\n${T('天皇賞春')}`);
+  check('レスのURL：次のURLだけの行からは、そのURLに切り替わる（前後の空白は除く）',b[0][2]==='https://bbs.example/res/120'&&b[1][2]==='https://bbs.example/res/135',JSON.stringify(b));
+  b=P(`https://bbs.example/res/120\n${T('大阪杯','\n【申請元】https://bbs.example/res/999')}\n${T('天皇賞春')}`);
+  check('レスのURL：テンプレートの【申請元】があればそちらを使う',b[0][2]==='https://bbs.example/res/999'&&b[1][2]==='https://bbs.example/res/120',JSON.stringify(b));
+  b=P(`${T('大阪杯')}\n【備考】絆スキル申請あり\nhttps://bbs.example/res/135\n${T('天皇賞春')}`);
+  check('レスのURL：備考のあとのURLだけの行は備考に入れず、次のレスのURLとして読む',b[0][3]==='絆スキル申請あり'&&b[0][2]===''&&b[1][2]==='https://bbs.example/res/135',JSON.stringify(b));
+  b=P(`${T('大阪杯','\n【備考】参考 https://writening.net/page?x')}`);
+  check('レスのURL：文の中にURLがある備考の行は、今までどおり備考',b[0][3]==='参考 https://writening.net/page?x'&&b[0][2]==='',JSON.stringify(b));
+  b=P(`${T('大阪杯')}`);
+  check('レスのURL：URLだけの行が無ければ今までどおり空',b[0][2]==='',JSON.stringify(b));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
