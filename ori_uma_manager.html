@@ -924,6 +924,26 @@ function entryRuleProblem(entries,c,turn,type,race){
  for(const x of proposed){streak=x===last+1?streak+1:1;if(streak>db.campaign.streakLimit)return '連続出走上限を超えます';last=x}
  return '';
 }
+// ===== 出走予定テンプレートの読み込み =====
+// 掲示板で申請された「【出走者】／【時期】／【出走レース名】／【備考】」の形を読む。【出走者】の行から次の【出走者】の前までが1件。
+// 返り値：{blocks:[{line,name,period,race,note,sourceUrl}],errors:[]}。line は【出走者】の行番号（1から）。値は前後の空白を除いたまま（照合のときに整える）。
+const ENTRY_TEMPLATE_KEYS={'出走者':'name','時期':'period','出走レース名':'race','レース名':'race','備考':'note','申請元':'sourceUrl','参考URL':'sourceUrl','URL':'sourceUrl'};
+function parseEntryTemplates(text){
+ const blocks=[];let cur=null,key=null;
+ String(text??'').split(/\r?\n/).forEach((raw,i)=>{
+  const m=raw.match(/^\s*【([^】]+)】(.*)$/);
+  if(m){
+   const k=ENTRY_TEMPLATE_KEYS[m[1].normalize('NFKC').trim().toUpperCase()]||ENTRY_TEMPLATE_KEYS[m[1].trim()]||null;
+   if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:''};blocks.push(cur)}
+   key=cur?k:null;
+   if(cur&&k)cur[k]=m[2].trim();
+   return;
+  }
+  if(cur&&key==='note')cur.note+='\n'+raw; // 備考だけは次の【…】行の前まで続けて読む
+ });
+ blocks.forEach(b=>{b.note=b.note.trim()});
+ return {blocks,errors:blocks.length?[]:['【出走者】の行が見つかりません']};
+}
 document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();const problem=entryRuleProblem(db.entries,c,turn,type,race);if(problem)return alert(problem);const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false});const turnInfo=turns().find(t=>t.index===turn);db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${type}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});createStreakAchievementLog(id,turn);document.getElementById('entrySourceUrl').value='';save()};
 
 window.editEntry=async id=>{

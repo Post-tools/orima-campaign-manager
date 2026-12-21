@@ -93,5 +93,25 @@ function appWith(data){return loadApp({'ori-uma-manager-v2':JSON.stringify(data)
   check('確認：連続出走上限',P([{charId:'c1',turn:1,type:'対象外レース',race:'A'},{charId:'c1',turn:2,type:'対象外レース',race:'B'}],'c1',3,'対象外レース','C')==='連続出走上限を超えます');
 }
 
+// ---- 3. 出走予定テンプレートの読み取り ----
+const SAMPLE=`【出走者】ソロステージ
+【時期】2月前半
+【出走レース名】サウジカップ
+【備考】`;
+{
+  const app=appWith(sampleDb());
+  const P=t=>JSON.parse(JSON.stringify(app.ctx.parseEntryTemplates(t)));
+  let r=P(SAMPLE);
+  check('読み取り：例の1件',r.errors.length===0&&r.blocks.length===1&&r.blocks[0].name==='ソロステージ'&&r.blocks[0].period==='2月前半'&&r.blocks[0].race==='サウジカップ'&&r.blocks[0].note===''&&r.blocks[0].sourceUrl===''&&r.blocks[0].line===1,short(r));
+  r=P(`申請します\n${SAMPLE}\n\n【出走者】ミナミカゼ\n【時期】3月前半\n【レース名】有マ記念\n【備考】絆スキル使用`);
+  check('読み取り：2件続き・前置きの文・【レース名】',r.blocks.length===2&&r.blocks[1].name==='ミナミカゼ'&&r.blocks[1].race==='有マ記念'&&r.blocks[1].note==='絆スキル使用'&&r.blocks[1].line===7,short(r));
+  r=P(`【出走者】ソロステージ\n【時期】2月前半\n【出走レース名】サウジカップ\n【備考】1行目\n2行目\n【申請元】https://example.com/t/1`);
+  check('読み取り：備考は次の【…】行の前まで複数行、【申請元】',r.blocks[0].note==='1行目\n2行目'&&r.blocks[0].sourceUrl==='https://example.com/t/1',short(r));
+  r=P(`【出走者】　ソロステージ　\n【時期】 ２月前半\n【出走レース名】サウジカップ\n【参考URL】https://a.example/x`);
+  check('読み取り：前後の全角空白を除く、【参考URL】',r.blocks[0].name==='ソロステージ'&&r.blocks[0].period==='２月前半'&&r.blocks[0].sourceUrl==='https://a.example/x',short(r));
+  r=P('ジャパンカップに出ます');
+  check('読み取り：【出走者】が無い',r.blocks.length===0&&r.errors[0]==='【出走者】の行が見つかりません',short(r));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
