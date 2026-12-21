@@ -86,6 +86,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 </ul></details>
 <details><summary>キャラクター</summary><ul>
 <li>キャラクター名とプロフィールURLを登録します。海外レースの事前申請を確認済みかどうかも記録できます。</li>
+<li>「まとめて登録」に、名前とプロフィールURLを1行に1人ずつ貼り付けると、何人分でもまとめて登録できます（URLが無い人は名前だけで大丈夫です）。すでに登録されている名前や、貼った中で重なった名前は登録しません。海外レース事前申請の確認やNPCの印は、登録したあと「編集」で付けてください。</li>
 <li>「NPC及び関係者」として登録したキャラクターは、出走管理や絆スキルの選択肢に出ません。</li>
 <li>各キャラクターの横のボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</li>
 </ul></details>
@@ -172,7 +173,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <div class="grid"><div><label>キャラクター名</label><input id="charName"></div><div><label>プロフィールURL</label><input id="charUrl" type="url"></div></div>
 <label><input id="overseasChecked" type="checkbox" style="width:auto"> 海外レース事前申請を確認済み</label>
 <label><input id="npcChecked" type="checkbox" style="width:auto"> NPC及び関係者として登録（任意）</label><p class="muted" style="margin:2px 0 8px">NPC及び関係者として登録したキャラクターは、基本出走管理等の項目で選択候補として登場はしません。</p>
-<div class="actions"><button class="primary" id="addChar">キャラクター登録</button></div><p class="muted">各キャラクターの名前・プロフィールURLの横にあるボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</p><div class="grid"><div><label for="charListSort">出走者一覧の並び替え</label><select id="charListSort"><option value="nameAsc">キャラクター名順</option><option value="nameDesc">キャラクター名（逆順）</option><option value="overseasAsc">海外申請未確認が先</option><option value="overseasDesc">海外申請確認済が先</option><option value="overseasCountDesc">海外レース出走数が多い順</option></select></div></div><div class="actions"><button type="button" class="small primary" id="copyCharacterList">出走者一覧をテキストコピー</button></div><div id="charList"></div>
+<div class="actions"><button class="primary" id="addChar">キャラクター登録</button></div><details class="card" id="charBulkImport" style="margin:12px 0"><summary>まとめて登録（名前とプロフィールURLの一覧を貼り付け）</summary><div style="padding-top:10px"><p class="muted">1行に1人ずつ、名前とプロフィールURL（Writeningなど）を空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。「読み取る」を押すと確認の表が出て、まだ登録はされません。すでに登録されている名前は登録しません。海外レース事前申請の確認やNPCの印は、登録したあと「編集」で付けてください。</p><label for="charBulkText">名前とURLの一覧</label><textarea id="charBulkText" rows="5" placeholder="ソロステージ https://writening.net/page?xxxx&#10;ディアーイド https://writening.net/page?yyyy&#10;サンプル"></textarea><p class="muted" style="margin:2px 0 8px">URLは、掲示板のリンクのカードを右クリック→「リンクのアドレスをコピー」でコピーできます。</p><div class="actions"><button type="button" id="charBulkRead">読み取る</button></div><div id="charBulkPreview"></div></div></details><p class="muted">各キャラクターの名前・プロフィールURLの横にあるボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</p><div class="grid"><div><label for="charListSort">出走者一覧の並び替え</label><select id="charListSort"><option value="nameAsc">キャラクター名順</option><option value="nameDesc">キャラクター名（逆順）</option><option value="overseasAsc">海外申請未確認が先</option><option value="overseasDesc">海外申請確認済が先</option><option value="overseasCountDesc">海外レース出走数が多い順</option></select></div></div><div class="actions"><button type="button" class="small primary" id="copyCharacterList">出走者一覧をテキストコピー</button></div><div id="charList"></div>
 </section>
 <section id="entries" class="panel hidden">
 <div class="campaign-toolbar"><h2>出走管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('entries')">出走状況を画像出力</button></div></div>
@@ -971,7 +972,7 @@ function resolveEntryTemplateRows(blocks,choices={}){
  const types=choices.types||{},urls=choices.urls||{};
  const turnList=turns(),accepted=[];
  return blocks.map(b=>{
-  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsType:false,similarTargets:[],problem:''};
+  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsType:false,similarTargets:[],canAddCharacter:false,problem:''};
   // 表の欄で入れた（空にした）URLがあればそれをそのまま使う。無ければテンプレートの【申請元】。
   // 申請は1人1テンプレートなので、何人分かに同じURLをまとめて入れる仕組みは持たない（別の人の書き込みのURLが付く取り違えを防ぐ）
   row.sourceUrl=String(Object.prototype.hasOwnProperty.call(urls,b.line)?urls[b.line]:b.sourceUrl||'').trim();
@@ -979,7 +980,7 @@ function resolveEntryTemplateRows(blocks,choices={}){
   if(b.multipleRaces)return fail('1つのテンプレートにレースが2つ以上書かれています。1レースにつき1つのテンプレートに分けてください');
   if(!templateKey(b.name))return fail('【出走者】が書かれていません');
   const chars=db.characters.filter(c=>templateKey(c.name)===templateKey(b.name));
-  if(!chars.length)return fail('登録されていないキャラクターです');
+  if(!chars.length){row.canAddCharacter=true;return fail('登録されていないキャラクターです')} // 確認の表から、その場でキャラクター登録できるようにする
   if(chars.length>1)return fail('同じ名前のキャラクターが複数あります');
   const c=chars[0];row.charId=c.id;
   if(!templateKey(b.period))return fail('【時期】が書かれていません');
@@ -1033,7 +1034,7 @@ function drawEntryTemplatePreview(){
  const typeCell=r=>r.needsType?`<select data-template-type="${r.line}" style="width:auto;min-width:130px"><option value="">選んでください</option>${r.similarTargets.map(n=>`<option value="${esc('対象レース|'+n)}"${r.type==='対象レース'&&r.race===n?' selected':''}>対象レース（${esc(n)}）として登録</option>`).join('')}${['対象外レース','海外レース'].map(t=>`<option${r.type===t?' selected':''}>${t}</option>`).join('')}</select>`:esc(r.type||'');
  // 似た名前の対象レースがあるのに、対象レースとして選んでいない行への注意
  const similarNote=r=>r.similarTargets.length&&r.type!=='対象レース'?`<div class="notice" style="margin-top:4px;white-space:normal;min-width:220px">対象レース${r.similarTargets.map(n=>`「${esc(n)}」`).join('')}のことではありませんか？ 区分で「対象レース（…）として登録」を選べます。</div>`:'';
- box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件（区分を選ぶと、すぐに確かめ直します）</p><div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>行</th><th>出走者</th><th>時期</th><th>レース名</th><th>区分</th><th>申請元URL</th><th>備考</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="white-space:nowrap">${esc(r.period)}</td><td style="white-space:nowrap">${esc(r.race)}</td><td style="white-space:nowrap">${typeCell(r)}${similarNote(r)}</td><td><input type="url" data-template-url="${r.line}" value="${esc(entryTemplateState.urls[r.line]??r.sourceUrl)}" placeholder="https://..." style="min-width:160px"></td><td style="white-space:pre-wrap">${esc(r.note)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="entryTemplateRegister">登録する</button><button type="button" id="entryTemplateCancel">やめる</button></div>`;
+ box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件（区分を選ぶと、すぐに確かめ直します）</p><div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>行</th><th>出走者</th><th>時期</th><th>レース名</th><th>区分</th><th>申請元URL</th><th>備考</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="white-space:nowrap">${esc(r.period)}</td><td style="white-space:nowrap">${esc(r.race)}</td><td style="white-space:nowrap">${typeCell(r)}${similarNote(r)}</td><td><input type="url" data-template-url="${r.line}" value="${esc(entryTemplateState.urls[r.line]??r.sourceUrl)}" placeholder="https://..." style="min-width:160px"></td><td style="white-space:pre-wrap">${esc(r.note)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}${r.canAddCharacter?`<div><button type="button" data-template-addchar="${r.line}" style="margin-top:4px;padding:4px 10px;font-size:12px">この名前でキャラクター登録</button></div>`:''}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="entryTemplateRegister">登録する</button><button type="button" id="entryTemplateCancel">やめる</button></div>`;
 }
 function clearEntryTemplateImport(keepText){entryTemplateState=null;if(!keepText)document.getElementById('entryTemplateText').value='';drawEntryTemplatePreview()}
 document.getElementById('entryTemplateRead').onclick=()=>{
@@ -1050,6 +1051,14 @@ document.getElementById('entryTemplatePreview').addEventListener('change',e=>{
 });
 document.getElementById('entryTemplatePreview').addEventListener('click',e=>{
  if(e.target.id==='entryTemplateCancel')return clearEntryTemplateImport(true);
+ // 登録されていない名前を、その場でキャラクター登録する（プロフィールURLは、あとから「編集」で足す）
+ if(e.target.dataset&&e.target.dataset.templateAddchar&&entryTemplateState){
+  const block=entryTemplateState.blocks.find(b=>String(b.line)===e.target.dataset.templateAddchar);if(!block)return;
+  const rows=resolveCharacterListRows([{line:block.line,name:String(block.name||'').trim(),urls:[]}]);
+  if(rows[0].problem)return alert(rows[0].problem);
+  if(!confirm(`「${plainText(rows[0].name)}」をキャラクターとして登録しますか？\n（プロフィールURLや海外レース事前申請の確認は、あとからキャラクター管理の「編集」で付けられます）`))return;
+  registerCharacterRows(rows);drawEntryTemplatePreview();return;
+ }
  if(e.target.id!=='entryTemplateRegister'||!entryTemplateState)return;
  const rows=resolveEntryTemplateRows(entryTemplateState.blocks,entryTemplateChoices()); // 表を出したあとに登録内容が変わっていても、ここで確かめ直す
  if(rows.some(r=>r.needsType&&!r.type))return alert('区分を選んでいない行があります。確認の表で「対象外レース」か「海外レース」を選んでください。');
@@ -1065,6 +1074,66 @@ document.getElementById('entryTemplatePreview').addEventListener('click',e=>{
  const res=registerEntryTemplateRows(rows);
  clearEntryTemplateImport(false);
  alert(`${res.added}件の出走予定を登録しました。`+(res.skipped?`\n登録しなかった行が${res.skipped}件あります。`:'')+'\n間違えたときは、画面右上の「元に戻す」1回で、読み込んだ分をまとめて取り消せます。');
+});
+// ===== キャラクターのまとめて登録 =====
+// エントリーは決まった形の無い投稿なので、名前とプロフィールURL（Writeningなど）を1行に1人ずつ並べたメモを読む。URLは無くてもよい。
+// 返り値：[{line,name,urls}]。line は貼った文の行番号（1から）。
+function parseCharacterList(text){
+ const out=[],URL_RE=/https?:\/\/[^\s　]+/g;
+ String(text??'').split(/\r?\n/).forEach((raw,i)=>{
+  if(!raw.trim())return;
+  const urls=raw.match(URL_RE)||[];
+  const name=raw.replace(URL_RE,' ').replace(/[\s　]+/g,' ').trim().replace(/^[:：|｜,、・\-－]+|[:：|｜,、・\-－]+$/g,'').trim();
+  out.push({line:i+1,name,urls});
+ });
+ return out;
+}
+// 登録できるか照らし合わせる。登録済みの名前・貼った中で重なった名前は登録しない（同じ名前が2人いると、出走予定の読み込みで区別できなくなるため）
+function resolveCharacterListRows(items){
+ const seen=new Map();
+ return items.map(it=>{
+  const row={line:it.line,name:it.name,url:it.urls.length===1?safeSourceUrl(it.urls[0]):'',problem:''};
+  if(it.urls.length>1)row.problem='URLが2つ以上あります';
+  else if(!it.name)row.problem='名前がありません';
+  else if(it.urls.length===1&&!row.url)row.problem='URLは http:// または https:// から始まる形で入れてください';
+  else if(db.characters.some(c=>templateKey(c.name)===templateKey(it.name)))row.problem='すでに登録されています';
+  else if(seen.has(templateKey(it.name)))row.problem=`${seen.get(templateKey(it.name))}行目と同じ名前です`;
+  if(!row.problem)seen.set(templateKey(it.name),it.line);
+  return row;
+ });
+}
+// 問題の無い行だけをキャラクターとして登録する（手入力と同じ項目。海外レース事前申請は未確認、NPCではない）。保存は最後に1回だけ。
+function registerCharacterRows(rows){
+ const ok=rows.filter(r=>!r.problem);
+ ok.forEach(r=>db.characters.push({id:crypto.randomUUID(),name:r.name,url:r.url||'',overseas:false}));
+ if(ok.length)save();
+ return {added:ok.length,skipped:rows.length-ok.length};
+}
+// 画面：キャラクター管理の「まとめて登録」
+let charBulkState=null; // {items}（読み取った一覧）
+function drawCharBulkPreview(){
+ const box=document.getElementById('charBulkPreview');
+ if(!charBulkState){box.innerHTML='';return}
+ const rows=resolveCharacterListRows(charBulkState.items);
+ if(!rows.length){box.innerHTML='<p class="bad">名前が見つかりません。1行に1人ずつ貼り付けてください。</p>';return}
+ const okCount=rows.filter(r=>!r.problem).length;
+ box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件</p><div style="overflow-x:auto"><table style="min-width:600px"><thead><tr><th>行</th><th>キャラクター名</th><th>プロフィールURL</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="word-break:break-all">${esc(r.url)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="charBulkRegister">登録する</button><button type="button" id="charBulkCancel">やめる</button></div>`;
+}
+function clearCharBulkImport(keepText){charBulkState=null;if(!keepText)document.getElementById('charBulkText').value='';drawCharBulkPreview()}
+document.getElementById('charBulkRead').onclick=()=>{charBulkState={items:parseCharacterList(document.getElementById('charBulkText').value)};drawCharBulkPreview()};
+// 読み取ったあとに貼り付け欄を変えたら、古い確認の表で登録しないように表を消す
+document.getElementById('charBulkText').addEventListener('input',()=>{if(!charBulkState)return;charBulkState=null;document.getElementById('charBulkPreview').innerHTML='<p class="muted">貼り付けた内容が変わりました。もう一度「読み取る」を押してください。</p>'});
+document.getElementById('charBulkPreview').addEventListener('click',e=>{
+ if(e.target.id==='charBulkCancel')return clearCharBulkImport(true);
+ if(e.target.id!=='charBulkRegister'||!charBulkState)return;
+ const rows=resolveCharacterListRows(charBulkState.items); // 表を出したあとに登録内容が変わっていても、ここで確かめ直す
+ const bad=rows.filter(r=>r.problem),okCount=rows.length-bad.length;
+ if(!okCount){drawCharBulkPreview();return alert('登録できる行がありません。確認の表の「状態」を見てください。')}
+ if(bad.length&&!confirm(`次の${bad.length}件は登録しません。\n${bad.map(r=>`・${r.line}行目 ${plainText(r.name)||'（名前なし）'}：${r.problem}`).join('\n')}\n\n問題の無い${okCount}件を登録しますか？`))return;
+ const res=registerCharacterRows(rows);
+ clearCharBulkImport(false);
+ if(entryTemplateState)drawEntryTemplatePreview(); // 出走予定の確認の表が開いていれば、登録した名前で確かめ直す
+ alert(`${res.added}人のキャラクターを登録しました。`+(res.skipped?`\n登録しなかった行が${res.skipped}件あります。`:'')+'\n間違えたときは、画面右上の「元に戻す」1回で、まとめて取り消せます。');
 });
 // 照らし合わせた行のうち、問題の無い行だけを登録する。保存は最後に1回だけ（「元に戻す」1回でまとめて取り消せる）。
 function registerEntryTemplateRows(rows){
