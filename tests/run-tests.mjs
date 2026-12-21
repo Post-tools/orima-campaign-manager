@@ -261,5 +261,45 @@ const SAMPLE=`【出走者】ソロステージ
   check('似た名前：対象外を選んでも候補は残る（確認で知らせるため）',r[0].type==='対象外レース'&&r[0].problem===''&&r[0].similarTargets.length===1,short(r));
 }
 
+// ---- 10. キャラクターのまとめて登録（名前とURLを1行に1人ずつ）----
+{
+  const app=appWith(sampleDb());
+  const R=text=>JSON.parse(JSON.stringify(app.ctx.resolveCharacterListRows(app.ctx.parseCharacterList(text))));
+  let r=R(`ディアーイド https://writening.net/page?aaa\nハルノヒカリ　https://writening.net/page?bbb\n\nサクラノミチ\nhttps://writening.net/page?ccc　ツキノワ`);
+  check('名簿：名前とURLを分ける（全角空白・URLが先でも）',r.length===4&&r[0].name==='ディアーイド'&&r[0].url==='https://writening.net/page?aaa'&&r[1].name==='ハルノヒカリ'&&r[2].name==='サクラノミチ'&&r[2].url===''&&r[3].name==='ツキノワ'&&r[3].url==='https://writening.net/page?ccc'&&r.every(x=>x.problem===''),short(r));
+  check('名簿：行番号は貼った文の行',r[0].line===1&&r[2].line===4&&r[3].line===5,short(r));
+  r=R(`ソロ ステージ https://writening.net/page?x\nミナミカゼ`);
+  check('名簿：登録済みの名前は飛ばす（空白の違いは同じとみなす）',r[0].problem==='すでに登録されています'&&r[1].problem==='すでに登録されています',short(r));
+  r=R(`ディアーイド\nディアーイド https://writening.net/page?a`);
+  check('名簿：貼った中で同じ名前は2つ目を飛ばす',r[0].problem===''&&r[1].problem==='1行目と同じ名前です',short(r));
+  r=R(`https://writening.net/page?a`);
+  check('名簿：名前が無い行',r[0].problem==='名前がありません',short(r));
+  r=R(`ディアーイド https://a.example/1 https://a.example/2`);
+  check('名簿：URLが2つある行',r[0].problem==='URLが2つ以上あります',short(r));
+  r=R(`ディアーイド｜https://writening.net/page?a\nハルノヒカリ：https://writening.net/page?b`);
+  check('名簿：名前とURLの間の「｜」「：」は名前に入れない',r[0].name==='ディアーイド'&&r[1].name==='ハルノヒカリ',short(r));
+  const rows=app.ctx.resolveCharacterListRows(app.ctx.parseCharacterList(`ディアーイド https://writening.net/page?aaa\nソロステージ\nハルノヒカリ`));
+  const res=JSON.parse(JSON.stringify(app.ctx.registerCharacterRows(rows)));
+  const chars=JSON.parse(app.run('JSON.stringify(db.characters)'));
+  check('名簿：問題の無い行だけ登録',res.added===2&&res.skipped===1&&chars.length===5,short(res));
+  const d=chars.find(c=>c.name==='ディアーイド');
+  check('名簿：手入力と同じ項目で保存（海外事前申請なし・NPCではない）',d&&d.url==='https://writening.net/page?aaa'&&d.overseas===false&&!d.npc&&typeof d.id==='string'&&Object.keys(d).sort().join()==='id,name,overseas,url',short(d));
+  check('名簿：元に戻す1回でまとめて消える',(app.run('undo()'),app.run('db.characters.length'))===3);
+  check('名簿：「まとめて登録」の欄が画面にある',html.includes('id="charBulkImport"')&&html.includes('id="charBulkText"'));
+}
+
+// ---- 11. 出走予定の確認の表から、登録されていない名前をその場でキャラクター登録 ----
+{
+  const app=appWith(sampleDb());
+  const text='【出走者】ディアーイド\n【時期】3月後半\n【出走レース名】大阪杯';
+  let r=JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types:{1:'対象外レース'},urls:{}})));
+  check('その場で登録：はじめは登録されていない',r[0].problem==='登録されていないキャラクターです'&&r[0].canAddCharacter===true,short(r));
+  const res=JSON.parse(JSON.stringify(app.ctx.registerCharacterRows([{name:'ディアーイド',url:'',problem:''}])));
+  r=JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types:{1:'対象外レース'},urls:{}})));
+  check('その場で登録：登録すると、その行は登録できるようになる',res.added===1&&r[0].problem===''&&!r[0].canAddCharacter,short(r));
+  r=JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates('【出走者】\n【時期】3月後半\n【出走レース名】大阪杯').blocks,{types:{},urls:{}})));
+  check('その場で登録：名前が空の行にはボタンを出さない',!r[0].canAddCharacter,short(r));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
