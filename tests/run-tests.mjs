@@ -172,5 +172,29 @@ const SAMPLE=`【出走者】ソロステージ
   check('登録：元に戻す1回で読み込んだ分がまとめて消える',(app.run('undo()'),app.run('db.entries.length'))===0);
 }
 
+// ---- 6. 全体点検で見つかった点 ----
+{
+  const app=appWith(sampleDb());
+  const R=(text,choices={})=>JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types:{},urls:{},commonUrl:'',...choices})));
+  let r=R(SAMPLE+'\n【申請元】https://example.com/t/1',{types:{1:'海外レース'},urls:{1:''}});
+  check('点検：行のURL欄を空にしたら、URLは入れない',r[0].sourceUrl===''&&r[0].problem==='',short(r));
+  r=R(SAMPLE+'\n【申請元】ttps://example.com/t/1',{types:{1:'海外レース'},urls:{1:''}});
+  check('点検：間違ったURLは、行の欄を空にすれば直せる',r[0].problem==='',short(r));
+  const t=app.ctx.parseEntryTemplates(`【出走者】ソロステージ\n【時期】2月前半\n【出走レース名】サウジカップ\n【備考】よろしく\n【絆スキル申請】ミナミカゼと\n以上です`);
+  check('点検：備考の中の知らない【…】の行も備考に入れる',t.blocks[0].note==='よろしく\n【絆スキル申請】ミナミカゼと\n以上です',short(t));
+  const d=sampleDb();d.campaign.targetRaces=[{name:'有マ記念',turn:2},{name:'有マ記念',turn:6}];
+  const app2=appWith(d);
+  r=JSON.parse(JSON.stringify(app2.ctx.resolveEntryTemplateRows(app2.ctx.parseEntryTemplates('【出走者】ソロステージ\n【時期】3月後半\n【出走レース名】有マ記念').blocks,{types:{},urls:{},commonUrl:''})));
+  check('点検：同じ名前の対象レースが2つあるとき、時期の合う方を使う',r[0].type==='対象レース'&&r[0].turn===6&&r[0].problem==='',short(r));
+  r=JSON.parse(JSON.stringify(app2.ctx.resolveEntryTemplateRows(app2.ctx.parseEntryTemplates('【出走者】ソロステージ\n【時期】2月前半\n【出走レース名】有マ記念').blocks,{types:{},urls:{},commonUrl:''})));
+  check('点検：どちらの時期とも合わなければエラー',r[0].problem==='対象レース「有マ記念」は「1月後半」「3月後半」の開催です',short(r));
+  const el=id=>app.ctx.document.getElementById(id);
+  el('entryTemplateText').value=SAMPLE;
+  el('entryTemplateRead').onclick();
+  const before=app.run('entryTemplateState!==null');
+  el('entryTemplateText')._on?.input?.();
+  check('点検：読み取ったあとに貼り付け欄を変えたら、確認の表を消す',before===true&&app.run('entryTemplateState')===null);
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;

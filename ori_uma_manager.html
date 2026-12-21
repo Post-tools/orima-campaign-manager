@@ -935,6 +935,7 @@ function parseEntryTemplates(text){
   const m=raw.match(/^\s*【([^】]+)】(.*)$/);
   if(m){
    const k=ENTRY_TEMPLATE_KEYS[m[1].normalize('NFKC').trim().toUpperCase()]||ENTRY_TEMPLATE_KEYS[m[1].trim()]||null;
+   if(!k&&cur&&key==='note'){cur.note+='\n'+raw;return} // 備考の中の「【絆スキル申請】…」のような行は、備考の続きとして残す
    if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:''};blocks.push(cur)}
    key=cur?k:null;
    if(cur&&k)cur[k]=m[2].trim();
@@ -954,7 +955,8 @@ function resolveEntryTemplateRows(blocks,choices={}){
  const turnList=turns(),accepted=[];
  return blocks.map(b=>{
   const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsType:false,problem:''};
-  row.sourceUrl=[urls[b.line],b.sourceUrl,commonUrl].map(v=>String(v||'').trim()).find(v=>v)||'';
+  // 表の欄で入れた（空にした）URLがあればそれをそのまま使う。無ければテンプレートの【申請元】、それも無ければまとめて入れるURL
+  row.sourceUrl=String(Object.prototype.hasOwnProperty.call(urls,b.line)?urls[b.line]:(String(b.sourceUrl||'').trim()||commonUrl)||'').trim();
   const fail=msg=>{row.problem=msg;return row};
   if(!templateKey(b.name))return fail('【出走者】が書かれていません');
   const chars=db.characters.filter(c=>templateKey(c.name)===templateKey(b.name));
@@ -967,10 +969,11 @@ function resolveEntryTemplateRows(blocks,choices={}){
   if(hit.length>1)return fail(`「${b.period}」という名前のターンが複数あります`);
   row.turn=hit[0].index;
   if(!templateKey(b.race))return fail('【出走レース名】が書かれていません');
-  const target=getTargets().find(t=>templateKey(t.name)===templateKey(b.race));
-  if(target){
-   row.type='対象レース';row.race=target.name;
-   if(Number(target.turn)!==row.turn)return fail(`対象レース「${target.name}」は「${turnName(Number(target.turn)-1)}」の開催です`);
+  const sameName=getTargets().filter(t=>templateKey(t.name)===templateKey(b.race)); // 同じ名前の対象レースが別の年にもあることがある
+  if(sameName.length){
+   const target=sameName.find(t=>Number(t.turn)===row.turn);
+   row.type='対象レース';row.race=(target||sameName[0]).name;
+   if(!target)return fail(`対象レース「${sameName[0].name}」は${sameName.map(t=>`「${turnName(Number(t.turn)-1)}」`).join('')}の開催です`);
   }else{
    row.needsType=true;row.type=['対象外レース','海外レース'].includes(types[b.line])?types[b.line]:'';
    if(!row.type)return fail('区分を選んでください');
@@ -1009,6 +1012,8 @@ document.getElementById('entryTemplateRead').onclick=()=>{
  entryTemplateState={blocks:r.blocks,errors:r.errors,types:{},urls:{}};
  drawEntryTemplatePreview();
 };
+// 読み取ったあとに貼り付け欄を変えたら、古い確認の表で登録しないように表を消す（もう一度「読み取る」を押してもらう）
+document.getElementById('entryTemplateText').addEventListener('input',()=>{if(!entryTemplateState)return;entryTemplateState=null;document.getElementById('entryTemplatePreview').innerHTML='<p class="muted">貼り付けた内容が変わりました。もう一度「読み取る」を押してください。</p>'});
 document.getElementById('entryTemplateCommonUrl').addEventListener('change',()=>{if(entryTemplateState)drawEntryTemplatePreview()});
 document.getElementById('entryTemplatePreview').addEventListener('change',e=>{
  const t=e.target;if(!entryTemplateState)return;
