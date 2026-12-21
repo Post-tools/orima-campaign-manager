@@ -341,5 +341,51 @@ const SAMPLE=`【出走者】ソロステージ
   check('レスのURL：URLだけの行が無ければ今までどおり空',b[0][2]==='',JSON.stringify(b));
 }
 
+// ---- 13. 区分の自動振り分け（海外レース一覧 → 前回の登録 → 上の行、の順。どれも無ければ手で選ぶ）----
+{
+  const d=sampleDb();
+  d.campaign.overseasRaceNames=['ペガサスワールドカップターフ','サウジカップ'];
+  d.entries=[
+    {id:'e1',charId:'c2',turn:2,type:'海外レース',race:'ドバイシーマクラシック',note:'',sourceUrl:'',cancelled:false},
+    {id:'e2',charId:'c2',turn:3,type:'対象外レース',race:'大阪杯',note:'',sourceUrl:'',cancelled:false},
+    {id:'e3',charId:'c2',turn:4,type:'対象外レース',race:'サウジカップ',note:'',sourceUrl:'',cancelled:false},
+    {id:'e4',charId:'c2',turn:1,type:'海外レース',race:'香港カップ',note:'',sourceUrl:'',cancelled:true}
+  ];
+  const app=appWith(d);
+  const R=(text,types={})=>JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types,urls:{}})));
+  const T=(period,race)=>`【出走者】ソロステージ\n【時期】${period}\n【出走レース名】${race}\n\n`;
+  let r=R(T('1月前半','ペガサスワールドカップターフ'));
+  check('自動区分：海外レース一覧にある名前は海外レース',r[0].type==='海外レース'&&r[0].autoTypeSource==='海外レース一覧から'&&r[0].problem==='',short(r));
+  r=R(T('1月前半','ペガサス ワールドカップターフ'));
+  check('自動区分：一覧の名前は全角・半角と空白の違いを同じとみなす',r[0].type==='海外レース',short(r));
+  r=R(T('1月後半','サウジカップ'));
+  check('自動区分：一覧と前回の登録が食い違えば一覧を優先',r[0].type==='海外レース'&&r[0].autoTypeSource==='海外レース一覧から',short(r));
+  r=R(T('2月前半','ドバイシーマクラシック')+T('3月後半','大阪杯'));
+  check('自動区分：一覧に無ければ前回の登録の区分（海外・対象外）',r[0].type==='海外レース'&&r[0].autoTypeSource==='前回の登録から'&&r[1].type==='対象外レース'&&r[1].autoTypeSource==='前回の登録から',short(r));
+  r=R(T('1月前半','香港カップ'));
+  check('自動区分：取り消した出走予定は数えない',r[0].type===''&&r[0].problem==='区分を選んでください'&&!r[0].autoTypeSource,short(r));
+  r=R(T('2月前半','ドバイシーマクラシック'),{1:'対象外レース'});
+  check('自動区分：表で選んだ区分が優先',r[0].type==='対象外レース'&&!r[0].autoTypeSource,short(r));
+  r=R(T('2月前半','ドバイシーマクラシック'),{1:''});
+  check('自動区分：表で「選んでください」に戻したら自動で選び直さない',r[0].type===''&&r[0].problem==='区分を選んでください',short(r));
+  r=R(T('1月前半','ブリーダーズカップ')+T('2月後半','ブリーダーズカップ').replace('ソロステージ','ミナミカゼ'),{1:'海外レース'});
+  check('自動区分：同じ読み込みの上の行で選んだ区分を、同じレース名の下の行にも使う',r[1].type==='海外レース'&&r[1].autoTypeSource==='上の行と同じ',short(r));
+  r=R(T('3月前半','しらさぎステークス'));
+  check('自動区分：対象レースは今までどおり対象レース',r[0].type==='対象レース',short(r));
+  // 一覧が無い古いデータ（項目なし）でも、今までどおり動く
+  const app0=appWith(sampleDb());
+  const r0=JSON.parse(JSON.stringify(app0.ctx.resolveEntryTemplateRows(app0.ctx.parseEntryTemplates(T('1月前半','サウジカップ')).blocks,{types:{},urls:{}})));
+  check('自動区分：一覧が無い古いデータでも動く（手で選ぶ）',r0[0].type===''&&r0[0].problem==='区分を選んでください',short(r0));
+  // 一覧の読み書き：1行に1レース名。空行・前後の空白・重なりは除く
+  check('海外一覧：入力の整え方',JSON.stringify(app.ctx.parseOverseasRaceNames(' サウジカップ \n\n香港カップ\nサウジカップ\n'))==='["サウジカップ","香港カップ"]');
+  check('海外一覧：保存データが配列でなくても空として扱う',(app0.run("db.campaign.overseasRaceNames='x'"),JSON.stringify(app0.ctx.overseasRaceNames()))==='[]');
+  check('海外一覧：画面に欄がある',html.includes('id="overseasRaceNames"'));
+  // 確認の表に、自動で選んだことの印が出る
+  app.ctx.document.getElementById('entryTemplateText').value=T('1月前半','ペガサスワールドカップターフ')+T('2月前半','ドバイシーマクラシック');
+  app.ctx.document.getElementById('entryTemplateRead').onclick();
+  const box=app.ctx.document.getElementById('entryTemplatePreview').innerHTML;
+  check('自動区分：確認の表に「海外レース一覧から」「前回の登録から」の印',box.includes('海外レース一覧から')&&box.includes('前回の登録から'));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
