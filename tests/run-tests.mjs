@@ -285,6 +285,18 @@ const SAMPLE=`【出走者】ソロステージ
   const d=chars.find(c=>c.name==='ディアーイド');
   check('名簿：手入力と同じ項目で保存（海外事前申請なし・NPCではない）',d&&d.url==='https://writening.net/page?aaa'&&d.overseas===false&&!d.npc&&typeof d.id==='string'&&Object.keys(d).sort().join()==='id,name,overseas,url',short(d));
   check('名簿：元に戻す1回でまとめて消える',(app.run('undo()'),app.run('db.characters.length'))===3);
+  // 確認の表のチェック欄（関係者・海外レース事前申請）。貼る文に印を書かなくても、登録前に1人ずつ選べる
+  const app3=appWith(sampleDb());
+  const items=app3.ctx.parseCharacterList(`ディアーイド https://writening.net/page?a\nトレーナーA\nハルノヒカリ`);
+  let fr=JSON.parse(JSON.stringify(app3.ctx.resolveCharacterListRows(items,{npc:{2:true,1:false},overseas:{1:true,2:true}})));
+  check('名簿：チェック欄の選択が行に入る（関係者は海外申請を付けない）',fr[0].npc===false&&fr[0].overseas===true&&fr[1].npc===true&&fr[1].overseas===false&&fr[2].npc===false&&fr[2].overseas===false,short(fr));
+  app3.ctx.registerCharacterRows(app3.ctx.resolveCharacterListRows(items,{npc:{2:true},overseas:{1:true,2:true}}));
+  const c3=JSON.parse(app3.run('JSON.stringify(db.characters)'));
+  const di=c3.find(c=>c.name==='ディアーイド'),tr=c3.find(c=>c.name==='トレーナーA'),ha=c3.find(c=>c.name==='ハルノヒカリ');
+  check('名簿：海外申請にチェックした人は確認済みで登録',di&&di.overseas===true&&!di.npc,short(di));
+  check('名簿：関係者にチェックした人は手入力と同じ形（npc:true・海外申請なし）で登録',tr&&tr.npc===true&&tr.overseas===false&&Object.keys(tr).sort().join()==='id,name,npc,overseas,url',short(tr));
+  check('名簿：何も選ばなければ今までどおり',ha&&ha.overseas===false&&!('npc' in ha),short(ha));
+  check('名簿：チェック欄を渡さなくても動く',JSON.parse(JSON.stringify(app3.ctx.resolveCharacterListRows(app3.ctx.parseCharacterList('ツキノワ'))))[0].npc===false);
   check('名簿：「まとめて登録」の欄が画面にある',html.includes('id="charBulkImport"')&&html.includes('id="charBulkText"'));
 }
 
