@@ -93,7 +93,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <details><summary>出走管理</summary><ul>
 <li>出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
 <li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります。連続出走上限に達するとメッセージで知らせます。</li>
-<li>掲示板の出走申請（【出走者】【時期】【出走レース名】【備考】の形）は、「テンプレートから読み込む」に貼り付けると、何人分でもまとめて登録できます（1レースにつき1つのテンプレートです。1つのテンプレートにレースを2つ以上書くと、その行は登録しません）。名前は登録済みのキャラクター、時期はターン名称と同じ書き方のものだけを読みます。対象レース以外のレースは、確認の表で「対象外レース」か「海外レース」を選びます。「ダイヤモンドS」のように、同じ時期の対象レースと似た名前のときは黄色い注意が出て、「対象レース（正式名）として登録」も選べます。申請元のURLは「参考URL」として入ります。</li>
+<li>掲示板の出走申請（【出走者】【時期】【出走レース名】【備考】の形）は、「テンプレートから読み込む」に貼り付けると、何人分でもまとめて登録できます（1レースにつき1つのテンプレートです。1つのテンプレートにレースを2つ以上書くと、その行は登録しません）。名前は登録済みのキャラクター、時期はターン名称と同じ書き方のものだけを読みます。対象レース以外のレースは、確認の表で「対象外レース」か「海外レース」を選びます。「ダイヤモンドS」のように、同じ時期の対象レースと似た名前のときは黄色い注意が出て、「対象レース（正式名）として登録」も選べます。申請元のURLは「参考URL」として入ります。レスのURLだけの行をテンプレートの上に貼ると、その下のテンプレート（次のURLだけの行まで）すべてに入ります。</li>
 <li>「出走状況を画像出力」で、出走状況を画像にできます。</li>
 </ul></details>
 <details><summary>絆スキル</summary><ul>
@@ -182,7 +182,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <label>対象外・海外レース名（自由入力）</label><input id="otherRace" placeholder="対象外・海外の場合に入力">
 <label>備考（PL申請内容）</label><textarea id="entryNote" placeholder="絆スキル使用申請など"></textarea>
 <label>参考URL（任意）</label><input id="entrySourceUrl" type="url" placeholder="https://...">
-<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="entryTemplateImport" style="margin:12px 0"><summary>テンプレートから読み込む（掲示板の出走申請を貼り付け）</summary><div style="padding-top:10px"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形の出走予定テンプレートを貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><p class="muted" style="margin:2px 0 8px">申請元（掲示板の書き込み）のURLは、確認の表で1人ずつ入れます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div id="entryList"></div></details>
+<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="entryTemplateImport" style="margin:12px 0"><summary>テンプレートから読み込む（掲示板の出走申請を貼り付け）</summary><div style="padding-top:10px"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形の出走予定テンプレートを貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="https://（レスのURL・無くてもよい）&#10;【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><p class="muted" style="margin:2px 0 8px">申請元（掲示板の書き込み）のURLは、レスのURLだけの行をそのレスのテンプレートの上に貼ると、その下のテンプレートすべてに入ります（次のURLだけの行まで）。確認の表で1行ずつ入れることもできます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div id="entryList"></div></details>
 </section>
 <section id="bonds" class="panel hidden">
 <div class="campaign-toolbar"><h2>絆スキル管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('bonds')">絆スキル状況を画像出力</button></div></div>
@@ -930,14 +930,18 @@ function entryRuleProblem(entries,c,turn,type,race){
 // 掲示板で申請された「【出走者】／【時期】／【出走レース名】／【備考】」の形を読む。【出走者】の行から次の【出走者】の前までが1件。
 // 返り値：{blocks:[{line,name,period,race,note,sourceUrl}],errors:[]}。line は【出走者】の行番号（1から）。値は前後の空白を除いたまま（照合のときに整える）。
 const ENTRY_TEMPLATE_KEYS={'出走者':'name','時期':'period','出走レース名':'race','レース名':'race','備考':'note','申請元':'sourceUrl','参考URL':'sourceUrl','URL':'sourceUrl'};
+// URLだけの行は「そのレス（掲示板の書き込み）のURL」として読み、その下のテンプレートに、次のURLだけの行が出てくるまで申請元として入れる（テンプレートに【申請元】があればそちらを使う）。
+// 1つのレスに何レース分あっても、レスのURLを1回貼れば済む。URLを貼った位置で区切るので、別のレスの人に入ることはない。
 function parseEntryTemplates(text){
- const blocks=[];let cur=null,key=null;
+ const blocks=[];let cur=null,key=null,postUrl='';
  String(text??'').split(/\r?\n/).forEach((raw,i)=>{
+  const u=raw.replace(/^[\s\u3000]+|[\s\u3000]+$/g,'');
+  if(/^https?:\/\/\S+$/.test(u)){postUrl=u;key=null;return} // 備考の途中でも、URLだけの行はレスの区切りとして読む（備考には入れない）
   const m=raw.match(/^\s*【([^】]+)】(.*)$/);
   if(m){
    const k=ENTRY_TEMPLATE_KEYS[m[1].normalize('NFKC').trim().toUpperCase()]||ENTRY_TEMPLATE_KEYS[m[1].trim()]||null;
    if(!k&&cur&&key==='note'){cur.note+='\n'+raw;return} // 備考の中の「【絆スキル申請】…」のような行は、備考の続きとして残す
-   if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:'',multipleRaces:false,seen:{}};blocks.push(cur)}
+   if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:postUrl,multipleRaces:false,seen:{}};blocks.push(cur)}
    key=cur?k:null;
    if(cur&&k){
     // 申請は1レースにつき1テンプレート。【時期】【出走レース名】が2回出てきたら、上書きして黙ってレースを落とさず、あとで問題として知らせる
