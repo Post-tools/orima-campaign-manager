@@ -5,6 +5,9 @@
 また、設定した連続出走数に達するとメッセージを表示し、出走状況の把握を促します。各種登録・変更内容はログとして保存されるため、キャンペーンの進行状況を確認できます。
 ## ツールはこちらから　
 https://post-tools.github.io/orima-campaign-manager/
+## 保守・点検
+- 点検や修正の決まりは `docs/保守手順書.md` にあります。
+- 自動テスト：リポジトリの一番上のフォルダで `node tests/run-tests.mjs` を実行します（Node.js だけで動きます）。
 ## 開発環境・テスト環境
 - OS：Windows 11
 - 開発ツール：ChatGPT及びCodex、Claude
