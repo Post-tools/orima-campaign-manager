@@ -92,6 +92,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <details><summary>出走管理</summary><ul>
 <li>出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
 <li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります。連続出走上限に達するとメッセージで知らせます。</li>
+<li>掲示板の出走申請（【出走者】【時期】【出走レース名】【備考】の形）は、「テンプレートから読み込む」に貼り付けると、何人分でもまとめて登録できます（1レースにつき1つのテンプレートです。1つのテンプレートにレースを2つ以上書くと、その行は登録しません）。名前は登録済みのキャラクター、時期はターン名称と同じ書き方のものだけを読みます。対象レース以外のレースは、確認の表で「対象外レース」か「海外レース」を選びます。「ダイヤモンドS」のように対象レースと似た名前のときは黄色い注意が出て、「対象レース（正式名）として登録」も選べます。申請元のURLは「参考URL」として入ります。</li>
 <li>「出走状況を画像出力」で、出走状況を画像にできます。</li>
 </ul></details>
 <details><summary>絆スキル</summary><ul>
@@ -180,7 +181,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <label>対象外・海外レース名（自由入力）</label><input id="otherRace" placeholder="対象外・海外の場合に入力">
 <label>備考（PL申請内容）</label><textarea id="entryNote" placeholder="絆スキル使用申請など"></textarea>
 <label>参考URL（任意）</label><input id="entrySourceUrl" type="url" placeholder="https://...">
-<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div id="entryList"></div></details>
+<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="entryTemplateImport" style="margin:12px 0"><summary>テンプレートから読み込む（掲示板の出走申請を貼り付け）</summary><div style="padding-top:10px"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形の出走予定テンプレートを貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><p class="muted" style="margin:2px 0 8px">申請元（掲示板の書き込み）のURLは、確認の表で1人ずつ入れます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div id="entryList"></div></details>
 </section>
 <section id="bonds" class="panel hidden">
 <div class="campaign-toolbar"><h2>絆スキル管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('bonds')">絆スキル状況を画像出力</button></div></div>
@@ -911,7 +912,166 @@ function createStreakAchievementLog(charId,completedTurn){
 出走レース：${details}`});
 }
 
-document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');if(c.npc)return alert('NPC及び関係者には出走予定を登録できません');if(db.entries.some(e=>e.charId===id&&e.turn===turn&&!e.cancelled))return alert('同じターンに登録済みです');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();if(!race)return alert('レース名を入力してください');if(type==='海外レース'&&!c.overseas)return alert('海外レース事前申請の確認が必要です');if(type==='海外レース'&&db.campaign.manageOverseasLimit!==false&&db.entries.filter(e=>e.charId===id&&e.type==='海外レース'&&!e.cancelled).length>=Number(db.campaign.overseasEntryLimit||2))return alert(`海外レースは最大${Number(db.campaign.overseasEntryLimit||2)}つです`);let proposed=db.entries.filter(e=>e.charId===id&&!e.cancelled).map(e=>e.turn).concat(turn).sort((a,b)=>a-b);let streak=0,last=-2;for(let x of proposed){streak=x===last+1?streak+1:1;if(streak>db.campaign.streakLimit)return alert('連続出走上限を超えます');last=x}const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false});const turnInfo=turns().find(t=>t.index===turn);db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${type}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});createStreakAchievementLog(id,turn);document.getElementById('entrySourceUrl').value='';save()};
+// 出走予定を1件足してよいかの確認（手入力の登録と、テンプレートの読み込みで共通）。問題が無ければ ''、あればメッセージを返す。
+// entries は確かめる相手の出走予定（取消済みはここで除く）。確認の順番とメッセージは、手入力の登録の昔からの順番のまま。
+function entryRuleProblem(entries,c,turn,type,race){
+ const id=c.id,active=entries.filter(e=>e.charId===id&&!e.cancelled);
+ if(c.npc)return 'NPC及び関係者には出走予定を登録できません';
+ if(active.some(e=>e.turn===turn))return '同じターンに登録済みです';
+ if(!race)return 'レース名を入力してください';
+ if(type==='海外レース'&&!c.overseas)return '海外レース事前申請の確認が必要です';
+ if(type==='海外レース'&&db.campaign.manageOverseasLimit!==false&&active.filter(e=>e.type==='海外レース').length>=Number(db.campaign.overseasEntryLimit||2))return `海外レースは最大${Number(db.campaign.overseasEntryLimit||2)}つです`;
+ const proposed=active.map(e=>e.turn).concat(turn).sort((a,b)=>a-b);let streak=0,last=-2;
+ for(const x of proposed){streak=x===last+1?streak+1:1;if(streak>db.campaign.streakLimit)return '連続出走上限を超えます';last=x}
+ return '';
+}
+// ===== 出走予定テンプレートの読み込み =====
+// 掲示板で申請された「【出走者】／【時期】／【出走レース名】／【備考】」の形を読む。【出走者】の行から次の【出走者】の前までが1件。
+// 返り値：{blocks:[{line,name,period,race,note,sourceUrl}],errors:[]}。line は【出走者】の行番号（1から）。値は前後の空白を除いたまま（照合のときに整える）。
+const ENTRY_TEMPLATE_KEYS={'出走者':'name','時期':'period','出走レース名':'race','レース名':'race','備考':'note','申請元':'sourceUrl','参考URL':'sourceUrl','URL':'sourceUrl'};
+function parseEntryTemplates(text){
+ const blocks=[];let cur=null,key=null;
+ String(text??'').split(/\r?\n/).forEach((raw,i)=>{
+  const m=raw.match(/^\s*【([^】]+)】(.*)$/);
+  if(m){
+   const k=ENTRY_TEMPLATE_KEYS[m[1].normalize('NFKC').trim().toUpperCase()]||ENTRY_TEMPLATE_KEYS[m[1].trim()]||null;
+   if(!k&&cur&&key==='note'){cur.note+='\n'+raw;return} // 備考の中の「【絆スキル申請】…」のような行は、備考の続きとして残す
+   if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:'',multipleRaces:false,seen:{}};blocks.push(cur)}
+   key=cur?k:null;
+   if(cur&&k){
+    // 申請は1レースにつき1テンプレート。【時期】【出走レース名】が2回出てきたら、上書きして黙ってレースを落とさず、あとで問題として知らせる
+    if((k==='period'||k==='race')&&cur.seen[k]){cur.multipleRaces=true;return}
+    cur.seen[k]=true;cur[k]=m[2].trim();
+   }
+   return;
+  }
+  if(cur&&key==='note')cur.note+='\n'+raw; // 備考だけは次の【…】行の前まで続けて読む
+ });
+ blocks.forEach(b=>{b.note=b.note.trim();delete b.seen});
+ return {blocks,errors:blocks.length?[]:['【出走者】の行が見つかりません']};
+}
+// 名前・時期・レース名を比べるときの整え方（全角数字→半角、空白を除く）。完全一致だけを使う（部分一致だと「11月前半」が「1月前半」に当たるため）
+function templateKey(s){return String(s??'').normalize('NFKC').replace(/\s+/g,'')}
+// 対象レースと名前が似ているか（「ダイヤモンドS」→「ダイヤモンドステークス」のような略し方）。似ている対象レースの名前の一覧を返す。
+// 決めつけずに確認の表で知らせるだけに使う（候補を選んだときだけ対象レースとして登録する）。
+const RACE_NAME_ABBR={S:'ステークス',C:'カップ',T:'トロフィー',H:'ハンデキャップ',HC:'ハンデキャップ'};
+function similarTargetNames(race){
+ const key=templateKey(race),m=key.match(/^(.*?)([A-Za-z]+)$/),stem=m?m[1]:key,expanded=m&&RACE_NAME_ABBR[m[2].toUpperCase()]?stem+RACE_NAME_ABBR[m[2].toUpperCase()]:'';
+ const names=getTargets().map(t=>t.name).filter(name=>{
+  const tk=templateKey(name);
+  if(!key||tk===key)return false;
+  return (expanded&&tk===expanded)||(m&&stem.length>=3&&tk.startsWith(stem))||(key.length>=3&&(tk.includes(key)||key.includes(tk)));
+ });
+ return [...new Set(names)];
+}
+// 読み取ったブロックを、登録できる行に照らし合わせる。choices={types:{行番号:'対象外レース'|'海外レース'},urls:{行番号:URL}}
+// 上の行から順に登録したものとして、読み込む行どうしの重なり（同じターン・連続出走上限など）も確かめる。
+function resolveEntryTemplateRows(blocks,choices={}){
+ const types=choices.types||{},urls=choices.urls||{};
+ const turnList=turns(),accepted=[];
+ return blocks.map(b=>{
+  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsType:false,similarTargets:[],problem:''};
+  // 表の欄で入れた（空にした）URLがあればそれをそのまま使う。無ければテンプレートの【申請元】。
+  // 申請は1人1テンプレートなので、何人分かに同じURLをまとめて入れる仕組みは持たない（別の人の書き込みのURLが付く取り違えを防ぐ）
+  row.sourceUrl=String(Object.prototype.hasOwnProperty.call(urls,b.line)?urls[b.line]:b.sourceUrl||'').trim();
+  const fail=msg=>{row.problem=msg;return row};
+  if(b.multipleRaces)return fail('1つのテンプレートにレースが2つ以上書かれています。1レースにつき1つのテンプレートに分けてください');
+  if(!templateKey(b.name))return fail('【出走者】が書かれていません');
+  const chars=db.characters.filter(c=>templateKey(c.name)===templateKey(b.name));
+  if(!chars.length)return fail('登録されていないキャラクターです');
+  if(chars.length>1)return fail('同じ名前のキャラクターが複数あります');
+  const c=chars[0];row.charId=c.id;
+  if(!templateKey(b.period))return fail('【時期】が書かれていません');
+  const hit=turnList.filter(t=>templateKey(t.name)===templateKey(b.period));
+  if(!hit.length)return fail(`ターン名称に「${b.period}」がありません`);
+  if(hit.length>1)return fail(`「${b.period}」という名前のターンが複数あります`);
+  row.turn=hit[0].index;
+  if(!templateKey(b.race))return fail('【出走レース名】が書かれていません');
+  let sameName=getTargets().filter(t=>templateKey(t.name)===templateKey(b.race)); // 同じ名前の対象レースが別の年にもあることがある
+  if(!sameName.length){
+   // 対象レースと一致しない名前は、確認の表で区分を選ぶ。似た名前の対象レースがあれば候補として出し、候補を選んだときだけ対象レースにする
+   row.needsType=true;row.similarTargets=similarTargetNames(b.race);
+   const choice=String(types[b.line]||''),picked=choice.startsWith('対象レース|')?choice.slice(6):'';
+   if(picked&&row.similarTargets.includes(picked))sameName=getTargets().filter(t=>t.name===picked);
+   else{
+    row.type=['対象外レース','海外レース'].includes(choice)?choice:'';
+    if(!row.type)return fail('区分を選んでください');
+   }
+  }
+  if(sameName.length){
+   const target=sameName.find(t=>Number(t.turn)===row.turn);
+   row.type='対象レース';row.race=(target||sameName[0]).name;
+   if(!target)return fail(`対象レース「${sameName[0].name}」は${sameName.map(t=>`「${turnName(Number(t.turn)-1)}」`).join('')}の開催です`);
+  }
+  if(row.sourceUrl&&!safeSourceUrl(row.sourceUrl))return fail('参考URLは http:// または https:// から始まるURLを入力してください');
+  const p=entryRuleProblem(db.entries.concat(accepted),c,row.turn,row.type,row.race);
+  if(p)return fail(p);
+  row.sourceUrl=safeSourceUrl(row.sourceUrl);
+  accepted.push({charId:c.id,turn:row.turn,type:row.type,race:row.race,cancelled:false});
+  return row;
+ });
+}
+document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();const problem=entryRuleProblem(db.entries,c,turn,type,race);if(problem)return alert(problem);const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();pushEntryRecord(id,turn,type,race,note,sourceUrl);document.getElementById('entrySourceUrl').value='';save()};
+// 出走予定を1件足し、開催ログ（出走申請・連続出走上限到達）を残す。保存（save）は呼ぶ側で行う。
+function pushEntryRecord(id,turn,type,race,note,sourceUrl){
+ db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false});
+ const turnInfo=turns().find(t=>t.index===turn);
+ db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${type}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});
+ createStreakAchievementLog(id,turn);
+}
+// 確認の表。読み取った内容と、表で選んだ区分・URLを覚えておき、変えるたびに照らし合わせ直す。
+let entryTemplateState=null;
+function entryTemplateChoices(){return {types:entryTemplateState.types,urls:entryTemplateState.urls}}
+function drawEntryTemplatePreview(){
+ const box=document.getElementById('entryTemplatePreview');
+ if(!entryTemplateState){box.innerHTML='';return}
+ if(entryTemplateState.errors.length){box.innerHTML=entryTemplateState.errors.map(m=>`<p class="bad">${esc(m)}</p>`).join('');return}
+ const rows=resolveEntryTemplateRows(entryTemplateState.blocks,entryTemplateChoices());
+ const okCount=rows.filter(r=>!r.problem).length;
+ // 区分の選択肢。似た名前の対象レースがあれば「対象レース（正式名）として登録」も並べる
+ const typeCell=r=>r.needsType?`<select data-template-type="${r.line}" style="width:auto;min-width:130px"><option value="">選んでください</option>${r.similarTargets.map(n=>`<option value="${esc('対象レース|'+n)}"${r.type==='対象レース'&&r.race===n?' selected':''}>対象レース（${esc(n)}）として登録</option>`).join('')}${['対象外レース','海外レース'].map(t=>`<option${r.type===t?' selected':''}>${t}</option>`).join('')}</select>`:esc(r.type||'');
+ // 似た名前の対象レースがあるのに、対象レースとして選んでいない行への注意
+ const similarNote=r=>r.similarTargets.length&&r.type!=='対象レース'?`<div class="notice" style="margin-top:4px;white-space:normal;min-width:220px">対象レース${r.similarTargets.map(n=>`「${esc(n)}」`).join('')}のことではありませんか？ 区分で「対象レース（…）として登録」を選べます。</div>`:'';
+ box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件（区分を選ぶと、すぐに確かめ直します）</p><div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>行</th><th>出走者</th><th>時期</th><th>レース名</th><th>区分</th><th>申請元URL</th><th>備考</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="white-space:nowrap">${esc(r.period)}</td><td style="white-space:nowrap">${esc(r.race)}</td><td style="white-space:nowrap">${typeCell(r)}${similarNote(r)}</td><td><input type="url" data-template-url="${r.line}" value="${esc(entryTemplateState.urls[r.line]??r.sourceUrl)}" placeholder="https://..." style="min-width:160px"></td><td style="white-space:pre-wrap">${esc(r.note)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="entryTemplateRegister">登録する</button><button type="button" id="entryTemplateCancel">やめる</button></div>`;
+}
+function clearEntryTemplateImport(keepText){entryTemplateState=null;if(!keepText)document.getElementById('entryTemplateText').value='';drawEntryTemplatePreview()}
+document.getElementById('entryTemplateRead').onclick=()=>{
+ const r=parseEntryTemplates(document.getElementById('entryTemplateText').value);
+ entryTemplateState={blocks:r.blocks,errors:r.errors,types:{},urls:{}};
+ drawEntryTemplatePreview();
+};
+// 読み取ったあとに貼り付け欄を変えたら、古い確認の表で登録しないように表を消す（もう一度「読み取る」を押してもらう）
+document.getElementById('entryTemplateText').addEventListener('input',()=>{if(!entryTemplateState)return;entryTemplateState=null;document.getElementById('entryTemplatePreview').innerHTML='<p class="muted">貼り付けた内容が変わりました。もう一度「読み取る」を押してください。</p>'});
+document.getElementById('entryTemplatePreview').addEventListener('change',e=>{
+ const t=e.target;if(!entryTemplateState)return;
+ if(t.dataset.templateType){entryTemplateState.types[t.dataset.templateType]=t.value;drawEntryTemplatePreview()}
+ else if(t.dataset.templateUrl){entryTemplateState.urls[t.dataset.templateUrl]=t.value.trim();drawEntryTemplatePreview()}
+});
+document.getElementById('entryTemplatePreview').addEventListener('click',e=>{
+ if(e.target.id==='entryTemplateCancel')return clearEntryTemplateImport(true);
+ if(e.target.id!=='entryTemplateRegister'||!entryTemplateState)return;
+ const rows=resolveEntryTemplateRows(entryTemplateState.blocks,entryTemplateChoices()); // 表を出したあとに登録内容が変わっていても、ここで確かめ直す
+ if(rows.some(r=>r.needsType&&!r.type))return alert('区分を選んでいない行があります。確認の表で「対象外レース」か「海外レース」を選んでください。');
+ const bad=rows.filter(r=>r.problem),okCount=rows.length-bad.length;
+ if(!okCount){drawEntryTemplatePreview();return alert('登録できる行がありません。確認の表の「状態」を見てください。')}
+ // 似た名前の対象レースがあるのに、対象外・海外として登録する行も、念のため確認で知らせる
+ const similar=rows.filter(r=>!r.problem&&r.similarTargets.length&&r.type!=='対象レース');
+ const notes=[
+  ...(bad.length?[`次の${bad.length}件は登録しません。\n${bad.map(r=>`・${r.line}行目 ${plainText(r.name)||'（出走者なし）'}：${r.problem}`).join('\n')}`]:[]),
+  ...(similar.length?[`次の${similar.length}件は、似た名前の対象レースがありますが、選んだ区分のまま登録します。\n${similar.map(r=>`・${r.line}行目 ${plainText(r.name)}：${plainText(r.race)} → ${r.type}（対象レース${r.similarTargets.map(n=>`「${plainText(n)}」`).join('')}ではない）`).join('\n')}`]:[])
+ ];
+ if(notes.length&&!confirm(`${notes.join('\n\n')}\n\n問題の無い${okCount}件を登録しますか？`))return;
+ const res=registerEntryTemplateRows(rows);
+ clearEntryTemplateImport(false);
+ alert(`${res.added}件の出走予定を登録しました。`+(res.skipped?`\n登録しなかった行が${res.skipped}件あります。`:'')+'\n間違えたときは、画面右上の「元に戻す」1回で、読み込んだ分をまとめて取り消せます。');
+});
+// 照らし合わせた行のうち、問題の無い行だけを登録する。保存は最後に1回だけ（「元に戻す」1回でまとめて取り消せる）。
+function registerEntryTemplateRows(rows){
+ const ok=rows.filter(r=>!r.problem);
+ ok.forEach(r=>pushEntryRecord(r.charId,r.turn,r.type,r.race,r.note,r.sourceUrl));
+ if(ok.length)save();
+ return {added:ok.length,skipped:rows.length-ok.length};
+}
 
 window.editEntry=async id=>{
  const e=db.entries.find(x=>x.id===id); if(!e||e.cancelled)return;
