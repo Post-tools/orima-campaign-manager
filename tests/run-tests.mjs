@@ -211,5 +211,18 @@ const SAMPLE=`【出走者】ソロステージ
   check('うっかり防止：テンプレートを繰り返す形はこれまで通り2件',r.length===2&&r.every(x=>x.problem===''),short(r));
 }
 
+// ---- 8. 実際の申請の例（1人が1レスで2レース、【備考】の行なし、略したレース名）----
+{
+  const d=sampleDb();
+  d.characters.push({id:'c3',name:'ディアーイド',url:'',overseas:false});
+  d.campaign.targetRaces=[{name:'ダイヤモンドステークス',turn:4}];
+  const app=appWith(d);
+  const text=`【出走者】ディアーイド\n【時期】2月後半\n【出走レース名】ダイヤモンドS\n\n【出走者】ディアーイド\n【時期】3月後半\n【出走レース名】大阪杯`;
+  const p=JSON.parse(JSON.stringify(app.ctx.parseEntryTemplates(text)));
+  check('実例：2レースが2件に分かれ、【備考】が無くても読める',p.blocks.length===2&&p.blocks[0].race==='ダイヤモンドS'&&p.blocks[1].race==='大阪杯'&&p.blocks.every(b=>b.note===''&&b.name==='ディアーイド'),short(p));
+  const r=JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(p.blocks,{types:{},urls:{}})));
+  check('実例：略した「ダイヤモンドS」は対象レースと一致せず、区分を選ぶ行になる',r[0].turn===4&&r[0].needsType===true&&r[0].problem==='区分を選んでください'&&r[1].turn===6&&r[1].needsType===true,short(r));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
