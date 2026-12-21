@@ -224,5 +224,29 @@ const SAMPLE=`【出走者】ソロステージ
   check('実例：略した「ダイヤモンドS」は対象レースと一致せず、区分を選ぶ行になる',r[0].turn===4&&r[0].needsType===true&&r[0].problem==='区分を選んでください'&&r[1].turn===6&&r[1].needsType===true,short(r));
 }
 
+// ---- 9. 対象レースと似た名前の注意 ----
+{
+  const d=sampleDb();
+  d.characters.push({id:'c3',name:'ディアーイド',url:'',overseas:false});
+  d.campaign.targetRaces=[{name:'ダイヤモンドステークス',turn:4},{name:'しらさぎステークス',turn:5},{name:'京成杯オータムハンデキャップ',turn:7}];
+  const app=appWith(d);
+  const R=(text,types={})=>JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types,urls:{}})));
+  const T=(period,race)=>`【出走者】ディアーイド\n【時期】${period}\n【出走レース名】${race}`;
+  let r=R(T('2月後半','ダイヤモンドS'));
+  check('似た名前：「ダイヤモンドS」に対象レース「ダイヤモンドステークス」を候補に出す',JSON.stringify(r[0].similarTargets)==='["ダイヤモンドステークス"]',short(r));
+  r=R(T('4月前半','京成杯オータムH'));
+  check('似た名前：「京成杯オータムH」→「京成杯オータムハンデキャップ」',JSON.stringify(r[0].similarTargets)==='["京成杯オータムハンデキャップ"]',short(r));
+  r=R(T('3月後半','大阪杯'));
+  check('似た名前：似ていなければ候補なし',JSON.stringify(r[0].similarTargets)==='[]',short(r));
+  r=R(T('2月後半','ダイヤモンドS'),{1:'対象レース|ダイヤモンドステークス'});
+  check('似た名前：候補を選ぶと対象レースとして正式名で登録できる',r[0].type==='対象レース'&&r[0].race==='ダイヤモンドステークス'&&r[0].problem==='',short(r));
+  r=R(T('3月後半','ダイヤモンドS'),{1:'対象レース|ダイヤモンドステークス'});
+  check('似た名前：候補を選んでも時期が違えばエラー',r[0].problem==='対象レース「ダイヤモンドステークス」は「2月後半」の開催です',short(r));
+  r=R(T('2月後半','ダイヤモンドS'),{1:'対象レース|しらさぎステークス'});
+  check('似た名前：候補に無い対象レースは選べない',r[0].type===''&&r[0].problem==='区分を選んでください',short(r));
+  r=R(T('2月後半','ダイヤモンドS'),{1:'対象外レース'});
+  check('似た名前：対象外を選んでも候補は残る（確認で知らせるため）',r[0].type==='対象外レース'&&r[0].problem===''&&r[0].similarTargets.length===1,short(r));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
