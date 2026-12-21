@@ -92,7 +92,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <details><summary>出走管理</summary><ul>
 <li>出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
 <li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります。連続出走上限に達するとメッセージで知らせます。</li>
-<li>掲示板の出走申請（【出走者】【時期】【出走レース名】【備考】の形）は、「テンプレートから読み込む」に貼り付けると、何人分でもまとめて登録できます（1レースにつき1つのテンプレートです。1つのテンプレートにレースを2つ以上書くと、その行は登録しません）。名前は登録済みのキャラクター、時期はターン名称と同じ書き方のものだけを読みます。対象レース以外のレースは、確認の表で「対象外レース」か「海外レース」を選びます。「ダイヤモンドS」のように対象レースと似た名前のときは黄色い注意が出て、「対象レース（正式名）として登録」も選べます。申請元のURLは「参考URL」として入ります。</li>
+<li>掲示板の出走申請（【出走者】【時期】【出走レース名】【備考】の形）は、「テンプレートから読み込む」に貼り付けると、何人分でもまとめて登録できます（1レースにつき1つのテンプレートです。1つのテンプレートにレースを2つ以上書くと、その行は登録しません）。名前は登録済みのキャラクター、時期はターン名称と同じ書き方のものだけを読みます。対象レース以外のレースは、確認の表で「対象外レース」か「海外レース」を選びます。「ダイヤモンドS」のように、同じ時期の対象レースと似た名前のときは黄色い注意が出て、「対象レース（正式名）として登録」も選べます。申請元のURLは「参考URL」として入ります。</li>
 <li>「出走状況を画像出力」で、出走状況を画像にできます。</li>
 </ul></details>
 <details><summary>絆スキル</summary><ul>
@@ -954,10 +954,11 @@ function parseEntryTemplates(text){
 function templateKey(s){return String(s??'').normalize('NFKC').replace(/\s+/g,'')}
 // 対象レースと名前が似ているか（「ダイヤモンドS」→「ダイヤモンドステークス」のような略し方）。似ている対象レースの名前の一覧を返す。
 // 決めつけずに確認の表で知らせるだけに使う（候補を選んだときだけ対象レースとして登録する）。
+// 名前が似ていても開催時期が違えば別のレース（京成杯は1月、京成杯オータムハンデキャップは8～9月など）なので、申請の時期（turn）と同じターンの対象レースだけを見る。
 const RACE_NAME_ABBR={S:'ステークス',C:'カップ',T:'トロフィー',H:'ハンデキャップ',HC:'ハンデキャップ'};
-function similarTargetNames(race){
+function similarTargetNames(race,turn){
  const key=templateKey(race),m=key.match(/^(.*?)([A-Za-z]+)$/),stem=m?m[1]:key,expanded=m&&RACE_NAME_ABBR[m[2].toUpperCase()]?stem+RACE_NAME_ABBR[m[2].toUpperCase()]:'';
- const names=getTargets().map(t=>t.name).filter(name=>{
+ const names=getTargets().filter(t=>Number(t.turn)===Number(turn)).map(t=>t.name).filter(name=>{
   const tk=templateKey(name);
   if(!key||tk===key)return false;
   return (expanded&&tk===expanded)||(m&&stem.length>=3&&tk.startsWith(stem))||(key.length>=3&&(tk.includes(key)||key.includes(tk)));
@@ -990,7 +991,7 @@ function resolveEntryTemplateRows(blocks,choices={}){
   let sameName=getTargets().filter(t=>templateKey(t.name)===templateKey(b.race)); // 同じ名前の対象レースが別の年にもあることがある
   if(!sameName.length){
    // 対象レースと一致しない名前は、確認の表で区分を選ぶ。似た名前の対象レースがあれば候補として出し、候補を選んだときだけ対象レースにする
-   row.needsType=true;row.similarTargets=similarTargetNames(b.race);
+   row.needsType=true;row.similarTargets=similarTargetNames(b.race,row.turn);
    const choice=String(types[b.line]||''),picked=choice.startsWith('対象レース|')?choice.slice(6):'';
    if(picked&&row.similarTargets.includes(picked))sameName=getTargets().filter(t=>t.name===picked);
    else{

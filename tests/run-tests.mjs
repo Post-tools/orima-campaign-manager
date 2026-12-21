@@ -240,8 +240,21 @@ const SAMPLE=`【出走者】ソロステージ
   check('似た名前：似ていなければ候補なし',JSON.stringify(r[0].similarTargets)==='[]',short(r));
   r=R(T('2月後半','ダイヤモンドS'),{1:'対象レース|ダイヤモンドステークス'});
   check('似た名前：候補を選ぶと対象レースとして正式名で登録できる',r[0].type==='対象レース'&&r[0].race==='ダイヤモンドステークス'&&r[0].problem==='',short(r));
+  // 名前が似ていても、開催時期が違えば別のレース（京成杯は1月、京成杯オータムハンデキャップは8～9月など）。注意は時期が同じ対象レースだけに出す
   r=R(T('3月後半','ダイヤモンドS'),{1:'対象レース|ダイヤモンドステークス'});
-  check('似た名前：候補を選んでも時期が違えばエラー',r[0].problem==='対象レース「ダイヤモンドステークス」は「2月後半」の開催です',short(r));
+  check('似た名前：時期が違う対象レースは候補に出さず、選べない',JSON.stringify(r[0].similarTargets)==='[]'&&r[0].type===''&&r[0].problem==='区分を選んでください',short(r));
+  const d2=sampleDb();
+  d2.characters.push({id:'c3',name:'ディアーイド',url:'',overseas:false});
+  d2.campaign.turnNames=['1月前半','1月後半','2月前半','2月後半','8月前半','8月後半','9月前半','9月後半'];
+  d2.campaign.targetRaces=[{name:'京成杯',turn:1},{name:'京成杯オータムハンデキャップ',turn:7}];
+  const app2=appWith(d2);
+  const R2=text=>JSON.parse(JSON.stringify(app2.ctx.resolveEntryTemplateRows(app2.ctx.parseEntryTemplates(text).blocks,{types:{},urls:{}})));
+  r=R2(T('9月前半','京成杯AH'));
+  check('似た名前：9月の「京成杯AH」は1月の「京成杯」を候補にしない',!r[0].similarTargets.includes('京成杯'),short(r));
+  r=R2(T('9月前半','京成杯オータムH'));
+  check('似た名前：9月の「京成杯オータムH」は9月の「京成杯オータムハンデキャップ」だけを候補にする',JSON.stringify(r[0].similarTargets)==='["京成杯オータムハンデキャップ"]',short(r));
+  r=R2(T('1月前半','京成杯S'));
+  check('似た名前：1月の「京成杯S」は1月の「京成杯」だけを候補にする',JSON.stringify(r[0].similarTargets)==='["京成杯"]',short(r));
   r=R(T('2月後半','ダイヤモンドS'),{1:'対象レース|しらさぎステークス'});
   check('似た名前：候補に無い対象レースは選べない',r[0].type===''&&r[0].problem==='区分を選んでください',short(r));
   r=R(T('2月後半','ダイヤモンドS'),{1:'対象外レース'});
