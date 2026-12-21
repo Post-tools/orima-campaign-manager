@@ -944,6 +944,44 @@ function parseEntryTemplates(text){
  blocks.forEach(b=>{b.note=b.note.trim()});
  return {blocks,errors:blocks.length?[]:['【出走者】の行が見つかりません']};
 }
+// 名前・時期・レース名を比べるときの整え方（全角数字→半角、空白を除く）。完全一致だけを使う（部分一致だと「11月前半」が「1月前半」に当たるため）
+function templateKey(s){return String(s??'').normalize('NFKC').replace(/\s+/g,'')}
+// 読み取ったブロックを、登録できる行に照らし合わせる。choices={types:{行番号:'対象外レース'|'海外レース'},urls:{行番号:URL},commonUrl:URL}
+// 上の行から順に登録したものとして、読み込む行どうしの重なり（同じターン・連続出走上限など）も確かめる。
+function resolveEntryTemplateRows(blocks,choices={}){
+ const types=choices.types||{},urls=choices.urls||{},commonUrl=String(choices.commonUrl||'').trim();
+ const turnList=turns(),accepted=[];
+ return blocks.map(b=>{
+  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsType:false,problem:''};
+  row.sourceUrl=[urls[b.line],b.sourceUrl,commonUrl].map(v=>String(v||'').trim()).find(v=>v)||'';
+  const fail=msg=>{row.problem=msg;return row};
+  if(!templateKey(b.name))return fail('【出走者】が書かれていません');
+  const chars=db.characters.filter(c=>templateKey(c.name)===templateKey(b.name));
+  if(!chars.length)return fail('登録されていないキャラクターです');
+  if(chars.length>1)return fail('同じ名前のキャラクターが複数あります');
+  const c=chars[0];row.charId=c.id;
+  if(!templateKey(b.period))return fail('【時期】が書かれていません');
+  const hit=turnList.filter(t=>templateKey(t.name)===templateKey(b.period));
+  if(!hit.length)return fail(`ターン名称に「${b.period}」がありません`);
+  if(hit.length>1)return fail(`「${b.period}」という名前のターンが複数あります`);
+  row.turn=hit[0].index;
+  if(!templateKey(b.race))return fail('【出走レース名】が書かれていません');
+  const target=getTargets().find(t=>templateKey(t.name)===templateKey(b.race));
+  if(target){
+   row.type='対象レース';row.race=target.name;
+   if(Number(target.turn)!==row.turn)return fail(`対象レース「${target.name}」は「${turnName(Number(target.turn)-1)}」の開催です`);
+  }else{
+   row.needsType=true;row.type=['対象外レース','海外レース'].includes(types[b.line])?types[b.line]:'';
+   if(!row.type)return fail('区分を選んでください');
+  }
+  if(row.sourceUrl&&!safeSourceUrl(row.sourceUrl))return fail('参考URLは http:// または https:// から始まるURLを入力してください');
+  const p=entryRuleProblem(db.entries.concat(accepted),c,row.turn,row.type,row.race);
+  if(p)return fail(p);
+  row.sourceUrl=safeSourceUrl(row.sourceUrl);
+  accepted.push({charId:c.id,turn:row.turn,type:row.type,race:row.race,cancelled:false});
+  return row;
+ });
+}
 document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();const problem=entryRuleProblem(db.entries,c,turn,type,race);if(problem)return alert(problem);const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false});const turnInfo=turns().find(t=>t.index===turn);db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${type}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});createStreakAchievementLog(id,turn);document.getElementById('entrySourceUrl').value='';save()};
 
 window.editEntry=async id=>{

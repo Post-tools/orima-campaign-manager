@@ -113,5 +113,48 @@ const SAMPLE=`【出走者】ソロステージ
   check('読み取り：【出走者】が無い',r.blocks.length===0&&r.errors[0]==='【出走者】の行が見つかりません',short(r));
 }
 
+// ---- 4. 出走予定テンプレートの照合 ----
+{
+  const app=appWith(sampleDb());
+  const R=(text,choices={})=>JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types:{},urls:{},commonUrl:'',...choices})));
+  const T=(name,period,race,extra='')=>`【出走者】${name}\n【時期】${period}\n【出走レース名】${race}\n【備考】${extra}`;
+  let r=R(SAMPLE);
+  check('照合：例の行は区分を選ぶ',r.length===1&&r[0].charId==='c1'&&r[0].turn===3&&r[0].needsType===true&&r[0].type===''&&r[0].problem==='区分を選んでください',short(r));
+  r=R(SAMPLE,{types:{1:'海外レース'}});
+  check('照合：海外を選ぶと問題なし',r[0].type==='海外レース'&&r[0].problem==='',short(r));
+  r=R(T('ミナミカゼ','2月前半','サウジカップ'),{types:{1:'海外レース'}});
+  check('照合：事前申請が無い人の海外は手入力と同じ文面',r[0].problem==='海外レース事前申請の確認が必要です',short(r));
+  r=R(T('ソロステージ','3月前半','しらさぎステークス'));
+  check('照合：対象レースは区分を自動で決める',r[0].type==='対象レース'&&r[0].needsType===false&&r[0].problem==='',short(r));
+  r=R(T('ソロステージ','2月前半','しらさぎステークス'));
+  check('照合：対象レースの時期違い',r[0].problem==='対象レース「しらさぎステークス」は「3月前半」の開催です',short(r));
+  r=R(T('ダレカ','2月前半','有マ記念'),{types:{1:'対象外レース'}});
+  check('照合：登録されていない名前',r[0].problem==='登録されていないキャラクターです',short(r));
+  r=R(T('ソロ ステージ','２月前半','有マ記念'),{types:{1:'対象外レース'}});
+  check('照合：全角数字・空白の違いは同じとみなす',r[0].charId==='c1'&&r[0].turn===3&&r[0].problem==='',short(r));
+  r=R(T('ソロステージ','2月上旬','有マ記念'),{types:{1:'対象外レース'}});
+  check('照合：ターン名称に無い時期',r[0].problem==='ターン名称に「2月上旬」がありません',short(r));
+  r=R(T('ソロステージ','2月前半','')+'\n',{types:{1:'対象外レース'}});
+  check('照合：レース名が空',r[0].problem==='【出走レース名】が書かれていません',short(r));
+  r=R(T('ソロステージ','2月前半','有マ記念')+'\n'+T('ソロステージ','2月前半','東京大賞典'),{types:{1:'対象外レース',5:'対象外レース'}});
+  check('照合：同じ人・同じターンの2件目',r[0].problem===''&&r[1].problem==='同じターンに登録済みです',short(r));
+  r=R(T('ソロステージ','1月前半','A')+'\n'+T('ソロステージ','1月後半','B')+'\n'+T('ソロステージ','2月前半','C'),{types:{1:'対象外レース',5:'対象外レース',9:'対象外レース'}});
+  check('照合：読み込む行どうしの連続出走上限',r[2].problem==='連続出走上限を超えます',short(r));
+  r=R(T('トレーナー','2月前半','有マ記念'),{types:{1:'対象外レース'}});
+  check('照合：NPC',r[0].problem==='NPC及び関係者には出走予定を登録できません',short(r));
+  r=R(SAMPLE+'\n【申請元】https://example.com/t/1',{types:{1:'海外レース'},commonUrl:'https://example.com/all'});
+  check('照合：【申請元】のURLを使う',r[0].sourceUrl==='https://example.com/t/1'&&r[0].problem==='',short(r));
+  r=R(SAMPLE,{types:{1:'海外レース'},commonUrl:'https://example.com/all'});
+  check('照合：URLが空の行には、まとめて入れるURL',r[0].sourceUrl==='https://example.com/all',short(r));
+  r=R(SAMPLE,{types:{1:'海外レース'},urls:{1:'https://example.com/row'},commonUrl:'https://example.com/all'});
+  check('照合：行ごとのURLが一番優先',r[0].sourceUrl==='https://example.com/row',short(r));
+  r=R(SAMPLE,{types:{1:'海外レース'},urls:{1:'ftp://example.com/x'}});
+  check('照合：http(s)でないURL',r[0].problem==='参考URLは http:// または https:// から始まるURLを入力してください',short(r));
+  const d=sampleDb();d.campaign.turnNames[2]='1月前半';
+  const app2=appWith(d);
+  r=JSON.parse(JSON.stringify(app2.ctx.resolveEntryTemplateRows(app2.ctx.parseEntryTemplates(T('ソロステージ','1月前半','有マ記念')).blocks,{types:{1:'対象外レース'},urls:{},commonUrl:''})));
+  check('照合：同じ名前のターンが2つ',r[0].problem==='「1月前半」という名前のターンが複数あります',short(r));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
