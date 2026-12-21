@@ -156,5 +156,21 @@ const SAMPLE=`【出走者】ソロステージ
   check('照合：同じ名前のターンが2つ',r[0].problem==='「1月前半」という名前のターンが複数あります',short(r));
 }
 
+// ---- 5. 出走予定テンプレートの登録 ----
+{
+  const app=appWith(sampleDb());
+  const text=SAMPLE+'\n【申請元】https://example.com/t/1\n'+`【出走者】ミナミカゼ\n【時期】3月前半\n【出走レース名】しらさぎステークス\n【備考】よろしくお願いします\n`+`【出走者】ダレカ\n【時期】1月前半\n【出走レース名】有マ記念`;
+  const rows=app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types:{1:'海外レース'},urls:{},commonUrl:''});
+  const res=JSON.parse(JSON.stringify(app.ctx.registerEntryTemplateRows(rows)));
+  const entries=JSON.parse(app.run('JSON.stringify(db.entries)'));
+  const logs=JSON.parse(app.run('JSON.stringify(db.logs)'));
+  check('登録：問題の無い2件だけ登録',res.added===2&&res.skipped===1&&entries.length===2,short({res,entries}));
+  check('登録：手入力と同じ項目で保存',entries[0].charId==='c1'&&entries[0].turn===3&&entries[0].type==='海外レース'&&entries[0].race==='サウジカップ'&&entries[0].note===''&&entries[0].sourceUrl==='https://example.com/t/1'&&entries[0].cancelled===false&&typeof entries[0].id==='string'&&Object.keys(entries[0]).sort().join()==='cancelled,charId,id,note,race,sourceUrl,turn,type',short(entries[0]));
+  check('登録：対象レースと備考',entries[1].type==='対象レース'&&entries[1].turn===5&&entries[1].note==='よろしくお願いします',short(entries[1]));
+  check('登録：開催ログに出走申請が2件',logs.filter(l=>l.category==='出走申請').length===2&&logs[0].body.includes('対象ウマ娘：ソロステージ')&&logs[0].body.includes('レース名：サウジカップ'),short(logs));
+  check('登録：ブラウザに保存される',JSON.parse(app.store.get('ori-uma-manager-v2')).entries.length===2);
+  check('登録：元に戻す1回で読み込んだ分がまとめて消える',(app.run('undo()'),app.run('db.entries.length'))===0);
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
