@@ -311,6 +311,15 @@ const SAMPLE=`【出走者】ソロステージ
   check('その場で登録：登録すると、その行は登録できるようになる',res.added===1&&r[0].problem===''&&!r[0].canAddCharacter,short(r));
   r=JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates('【出走者】\n【時期】3月後半\n【出走レース名】大阪杯').blocks,{types:{},urls:{}})));
   check('その場で登録：名前が空の行にはボタンを出さない',!r[0].canAddCharacter,short(r));
+  // 同じ人が何レース分も申請していても、登録ボタンは最初の行にだけ出す（2つ出ると、2回登録が要るように見えて紛らわしい）
+  const app2=appWith(sampleDb());
+  const two='【出走者】ディアーイド\n【時期】3月後半\n【出走レース名】大阪杯\n\n【出走者】ディアーイド\n【時期】4月後半\n【出走レース名】天皇賞春\n\n【出走者】ハルノヒカリ\n【時期】4月後半\n【出走レース名】天皇賞春';
+  app2.ctx.document.getElementById('entryTemplateText').value=two;
+  app2.ctx.document.getElementById('entryTemplateRead').onclick();
+  const box=app2.ctx.document.getElementById('entryTemplatePreview').innerHTML;
+  const btns=[...box.matchAll(/data-template-addchar="(\d+)"/g)].map(m=>m[1]);
+  check('その場で登録：同じ名前の行が2つあってもボタンは最初の行だけ（別の名前には別に出る）',JSON.stringify(btns)==='["1","9"]',JSON.stringify(btns));
+  check('その場で登録：ボタンの無い同じ名前の行には、上の行で登録できることを書く',box.includes('1行目のボタンで登録すると、この行も確かめ直します'),'');
 }
 
 // ---- 12. URLだけの行を「そのレスのURL」として読む（その下のテンプレートに、次のURLだけの行まで入れる）----
