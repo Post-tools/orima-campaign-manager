@@ -532,5 +532,12 @@ const SAMPLE=`【出走者】ソロステージ
   }
 }
 
+// ---- 使い方の「まずはこの3つだけ」 ----
+{
+  const at=html.indexOf('id="quickStart"'),box=html.slice(at,html.indexOf('</ol>',at));
+  check('使い方：「まずはこの3つだけ」に手順が3つある',at>0&&(box.match(/<li>/g)||[]).length===3);
+  check('使い方：画像が3枚とも、ファイルの中に埋め込まれている',(box.match(/<img alt="[^"]+" width="\d+" height="\d+" src="data:image\/webp;base64,[A-Za-z0-9+/]+=*">/g)||[]).length===3);
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
