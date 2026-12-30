@@ -417,5 +417,49 @@ const SAMPLE=`【出走者】ソロステージ
   check('自動区分：確認の表に「海外レース一覧から」「前回の登録から」の印',box.includes('海外レース一覧から')&&box.includes('前回の登録から'));
 }
 
+// ---- 絆スキル：名称の変更と1人用の登録 ----
+{
+  const d=sampleDb();
+  d.campaign.bondTypeAName='安定型';
+  d.bonds=[{id:'b1',a:'c1',b:'c2',relation:'幼なじみ',type:'安定型（1d5+5）',usedA:true,usedB:false,usedWhenA:'1月前半',usedMemoA:''}];
+  d.logs=[{date:'2026-12-01',category:'絆スキル使用記録',body:'ソロステージ：幼なじみ（安定型（1d5+5））／使用時期：1月前半／メモ：なし'}];
+  const app=appWith(d),$=id=>app.ctx.document.getElementById(id),data=()=>JSON.parse(app.run('JSON.stringify(db)'));
+  check('名称：項目の無い古いデータは「絆スキル」',app.ctx.bondName()==='絆スキル'&&app.ctx.bondListText().startsWith('【絆スキル取得状況一覧】'));
+  $('bondSkillName')._on.change({target:{value:'  共鳴\n'}});
+  check('名称：変えると保存され、コピーの見出しとログの分類の選択肢が変わる',data().campaign.bondSkillName==='共鳴'&&app.ctx.bondListText().startsWith('【共鳴取得状況一覧】')&&$('logCatBondUse').textContent==='共鳴使用記録');
+  check('名称：過去のログは変わらない',data().logs[0].category==='絆スキル使用記録');
+  check('名称：20文字まで・文字以外は空として扱う',app.ctx.cleanBondName('あ'.repeat(30)).length===20&&app.ctx.cleanBondName(5)==='');
+  check('名称：ファイル名に使えない文字を置き換える',(app.run("db.campaign.bondSkillName='A/B:C'"),app.ctx.bondFileName()==='A_B_C'));
+  app.run("db.campaign.bondSkillName='共鳴'");
+  app.ctx.resetBondUse('b1','A');
+  check('名称：変える前に付いた使用記録も、取り消すとログが消える',data().logs.length===0&&data().bonds[0].usedA===false,short(data().logs));
+  // 1人用（キャラクターの選択欄は、身代わりの部品では値を持てないので、値を持つ部品に差し替える）
+  app.els.set('bondA',fakeElement());app.els.set('bondB',fakeElement());
+  $('bondModeSolo').checked=true;$('bondA').value='c1';$('bondB').value='c2';$('bondType').value='安定型（1d5+5）';$('bondRelation').value='';
+  $('addBond').onclick();
+  check('1人用：力の名前が空なら登録しない',data().bonds.length===1&&app.errors.some(e=>e.includes('力の名前を入力')),short(app.errors));
+  $('bondRelation').value='最後の末脚';$('addBond').onclick();
+  let s=data().bonds[1];
+  check('1人用：1人だけで登録され、ログにも1人だけ残る',s&&s.a==='c1'&&s.b===''&&data().logs[0].category==='共鳴取得記録'&&data().logs[0].body.startsWith('取得キャラクター：ソロステージ\n力の名前：最後の末脚'),short(data().logs));
+  $('addBond').onclick();
+  check('1人用：同じキャラクターに同じ名前は登録しない',data().bonds.length===2);
+  $('bondRelation').value='二の脚';$('addBond').onclick();
+  check('1人用：名前が違えば同じキャラクターに登録できる',data().bonds.length===3);
+  $('bondA').value='n1';$('addBond').onclick();
+  check('1人用：NPCは登録できない',data().bonds.length===3);
+  const text=app.ctx.bondListText();
+  check('1人用：コピーと一覧に「不明なキャラクター」が出ない',!text.includes('不明なキャラクター')&&text.includes('力の名前：最後の末脚')&&text.includes('ソロステージ × ミナミカゼ')&&!$('bondList').innerHTML.includes('不明なキャラクター'),text);
+  app.run("db.bonds[0].usedA=true;db.bonds[1].usedA=true");
+  check('1人用：使用回数は2人の組と合わせて数える',app.ctx.countBondUses('c1')===2);
+  $('bondSort').value='usedFirst';
+  check('1人用：使用済みの並び替えは1人分だけで判断する',app.ctx.currentBondRows()[0].relation==='最後の末脚');
+  $('bondSort').value='';
+  app.ctx.delChar('c2');
+  check('1人用：ほかのキャラクターを消しても1人用の登録は残る',data().bonds.length===2&&data().bonds.every(b=>b.b===''));
+  // 名称の無いテンプレートは「絆スキル」に戻る
+  app.ctx.applyTemplate({name:'古い設定',settings:{...sampleDb().campaign}});
+  check('名称：名称の無いテンプレートを呼び出すと「絆スキル」になる',app.ctx.bondName()==='絆スキル');
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
