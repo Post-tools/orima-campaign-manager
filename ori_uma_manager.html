@@ -59,6 +59,15 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 .help-modal ol{margin:4px 0 6px;padding-left:1.4em}
 .help-modal ul ul{margin:2px 0 4px}
 .help-modal code{font-size:12px;background:#f1f4f8;border-radius:4px;padding:1px 4px;word-break:break-all}
+.reg-group{margin:0 0 14px}
+.reg-box{padding:12px 14px;margin:8px 0}
+.reg-box>summary{cursor:pointer;list-style:none;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;user-select:none}
+.reg-box>summary::-webkit-details-marker{display:none}
+.reg-box>summary::before{content:"＋";display:inline-grid;place-items:center;flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:#e4e8ef;color:#315d91;font-weight:800}
+.reg-box[open]>summary::before{content:"－"}
+.reg-box[open]{border-color:#315d91}
+.reg-box>summary .muted{font-weight:400}
+.reg-body{padding-top:6px}
 </style></head>
 <body>
 <header><div><h1>オリウマ・シナリオマネージャー</h1><p>このブラウザ内に自動保存</p></div>
@@ -95,12 +104,13 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <li><b>新しいキャンペーンを開催</b>：設定（対象レース・海外レース名の一覧を含む）・キャラクター・出走予定・絆スキル・開催ログがすべて初期化されます。必要なデータは先にJSONで保存するか、設定をテンプレートに保存してください。</li>
 </ul></details>
 <details><summary>キャラクター</summary><ul>
-<li>キャラクター名とプロフィールURLを登録します。海外レースの事前申請を確認済みかどうかも記録できます。</li>
+<li>登録のしかたは「1人ずつ登録」と「まとめて登録」の2つです。見出しを押したほうだけが開き、もう片方は畳まれます（書きかけの内容は残ります）。最後の開け閉めは、このブラウザで次に開いたときも同じです。</li>
+<li><b>1人ずつ登録</b>：キャラクター名とプロフィールURLを登録します。海外レースの事前申請を確認済みかどうかも記録できます。同じ名前の人がすでに登録されているときは、登録の前に確認が出ます。</li>
 <li><b>一言メモ</b>：キャラクターについての一言を100文字まで書けます（任意）。キャラクターの一覧に表示されます。あとから書き足すときや直すときは、「編集」を押します。<br>「出走者一覧をテキストコピー」と「情報を画像出力」に入れるかどうかは、一覧の上のチェックで別々に選べます（はじめはテキストコピーだけに入ります。選んだ内容はこのブラウザに保存されます）。</li>
 <li>「NPC及び関係者」として登録したキャラクターは、出走管理や絆スキルの選択肢に出ません。</li>
 <li><b>まとめて登録</b>：何人分でも一度に登録できます。
 <ol>
-<li>「まとめて登録」を開き、名前とプロフィールURLを1行に1人ずつ、空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。<br>例：<code>サンプルA https://writening.net/page?xxxx</code></li>
+<li>「まとめて登録」を開き、名前とプロフィールURLを1行に1人ずつ、空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。「記入例を入れる」を押すと、書き方の例が欄に入ります（例のままの行は登録されません）。<br>例：<code>サンプルA https://writening.net/page?xxxx</code></li>
 <li>URLは、掲示板のリンクのカードを右クリック →「リンクのアドレスをコピー」でコピーできます。</li>
 <li>「読み取る」を押すと確認の表が出ます（まだ登録はされません）。すでに登録されている名前や、貼った中で重なった名前は、理由が出て登録されません。</li>
 <li>関係者の人には「NPC及び関係者」、海外レース事前申請を確認済みの人には「海外レース事前申請を確認済み」にチェックを入れます。</li>
@@ -109,7 +119,8 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <li>各キャラクターの横のボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</li>
 </ul></details>
 <details><summary>出走管理</summary><ul>
-<li>出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
+<li>登録のしかたは「1件ずつ登録」と「テンプレートから読み込む」の2つです。見出しを押したほうだけが開きます。</li>
+<li><b>1件ずつ登録</b>：出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
 <li><b>備考（PL申請内容）と一言メモ</b>：備考は申請の内容を書く欄で、長い文章を入れると下に広がります。一言メモは「申請を確認済み」などの追記を100文字まで書ける欄です（任意）。あとから書くときは、出走予定一覧の「修正」を押します。<br>一言メモを、出走予定一覧のテキストコピーと画像（「出走状況を画像出力」とキャラクターの「情報を画像出力」）に入れるかどうかは、出走予定一覧の上のチェックで別々に選べます（はじめはテキストコピーだけに入ります）。</li>
 <li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります。連続出走上限に達するとメッセージで知らせます。</li>
 <li><b>テンプレートから読み込む</b>：掲示板の出走申請を貼り付けて、何人分でもまとめて登録できます。
@@ -202,21 +213,23 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 </section>
 <section id="characters" class="panel hidden">
 <h2>キャラクター管理</h2>
+<div class="reg-group" data-reg="characters"><details class="card reg-box" data-reg-mode="single" id="charSingle" open><summary><span>1人ずつ登録 <span class="muted">一言メモも一緒に書けます</span></span></summary><div class="reg-body">
 <div class="grid"><div><label>キャラクター名</label><input id="charName"></div><div><label>プロフィールURL</label><input id="charUrl" type="url"></div></div>
 <label for="charMemo">一言メモ（任意・100文字まで）</label><input id="charMemo" maxlength="100" placeholder="例：逃げが得意な芦毛の子"><p class="muted" style="margin:2px 0 8px">キャラクターの一覧に表示されます。テキストコピーや画像に入れるかどうかは、一覧の上のチェックで選べます。</p>
 <label><input id="overseasChecked" type="checkbox" style="width:auto"> 海外レース事前申請を確認済み</label>
 <label><input id="npcChecked" type="checkbox" style="width:auto"> NPC及び関係者として登録（任意）</label><p class="muted" style="margin:2px 0 8px">NPC及び関係者として登録したキャラクターは、基本出走管理等の項目で選択候補として登場はしません。</p>
-<div class="actions"><button class="primary" id="addChar">キャラクター登録</button></div><details class="card" id="charBulkImport" style="margin:12px 0"><summary>まとめて登録（名前とプロフィールURLの一覧を貼り付け）</summary><div style="padding-top:10px"><p class="muted">1行に1人ずつ、名前とプロフィールURL（Writeningなど）を空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。「読み取る」を押すと確認の表が出て、まだ登録はされません。すでに登録されている名前は登録しません。NPC及び関係者と、海外レース事前申請の確認は、確認の表で1人ずつチェックできます。</p><label for="charBulkText">名前とURLの一覧</label><textarea id="charBulkText" rows="5" placeholder="サンプルA https://writening.net/page?xxxx&#10;サンプルB https://writening.net/page?yyyy&#10;サンプルC"></textarea><p class="muted" style="margin:2px 0 8px">URLは、掲示板のリンクのカードを右クリック→「リンクのアドレスをコピー」でコピーできます。</p><div class="actions"><button type="button" id="charBulkRead">読み取る</button></div><div id="charBulkPreview"></div></div></details><p class="muted">各キャラクターの名前・プロフィールURLの横にあるボタンから、そのキャラクターの出走情報と<span data-bond-name>絆スキル</span>情報をPNG画像として出力できます。</p><div class="grid"><div><label for="charListSort">出走者一覧の並び替え</label><select id="charListSort"><option value="nameAsc">キャラクター名順</option><option value="nameDesc">キャラクター名（逆順）</option><option value="overseasAsc">海外申請未確認が先</option><option value="overseasDesc">海外申請確認済が先</option><option value="overseasCountDesc">海外レース出走数が多い順</option></select></div></div><label><input id="memoInCopy" type="checkbox" style="width:auto"> 一言メモをテキストコピーに入れる</label><label><input id="memoInImage" type="checkbox" style="width:auto"> 一言メモを「情報を画像出力」の画像に入れる</label><div class="actions"><button type="button" class="small primary" id="copyCharacterList">出走者一覧をテキストコピー</button></div><div id="charList"></div>
+<div class="actions"><button class="primary" id="addChar">キャラクター登録</button></div></div></details><details class="card reg-box" data-reg-mode="bulk" id="charBulkImport"><summary><span>まとめて登録 <span class="muted">名前とプロフィールURLの一覧を貼り付け</span></span></summary><div class="reg-body"><p class="muted">1行に1人ずつ、名前とプロフィールURL（Writeningなど）を空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。「読み取る」を押すと確認の表が出て、まだ登録はされません。すでに登録されている名前は登録しません。NPC及び関係者と、海外レース事前申請の確認は、確認の表で1人ずつチェックできます。</p><label for="charBulkText">名前とURLの一覧</label><textarea id="charBulkText" rows="5" placeholder="サンプルA https://writening.net/page?xxxx&#10;サンプルB https://writening.net/page?yyyy&#10;サンプルC"></textarea><p class="muted" style="margin:2px 0 8px">URLは、掲示板のリンクのカードを右クリック→「リンクのアドレスをコピー」でコピーできます。</p><div class="actions"><button type="button" class="primary" id="charBulkRead">読み取る</button><button type="button" id="charBulkExample">記入例を入れる</button></div><div id="charBulkPreview"></div></div></details></div><p class="muted">各キャラクターの名前・プロフィールURLの横にあるボタンから、そのキャラクターの出走情報と<span data-bond-name>絆スキル</span>情報をPNG画像として出力できます。</p><div class="grid"><div><label for="charListSort">出走者一覧の並び替え</label><select id="charListSort"><option value="nameAsc">キャラクター名順</option><option value="nameDesc">キャラクター名（逆順）</option><option value="overseasAsc">海外申請未確認が先</option><option value="overseasDesc">海外申請確認済が先</option><option value="overseasCountDesc">海外レース出走数が多い順</option></select></div></div><label><input id="memoInCopy" type="checkbox" style="width:auto"> 一言メモをテキストコピーに入れる</label><label><input id="memoInImage" type="checkbox" style="width:auto"> 一言メモを「情報を画像出力」の画像に入れる</label><div class="actions"><button type="button" class="small primary" id="copyCharacterList">出走者一覧をテキストコピー</button></div><div id="charList"></div>
 </section>
 <section id="entries" class="panel hidden">
 <div class="campaign-toolbar"><h2>出走管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('entries')">出走状況を画像出力</button></div></div>
+<div class="reg-group" data-reg="entries"><details class="card reg-box" data-reg-mode="single" id="entrySingle" open><summary><span>1件ずつ登録 <span class="muted">一言メモも一緒に書けます</span></span></summary><div class="reg-body">
 <div class="grid"><div><label>出走者</label><select id="entryChar"></select></div><div><label>出走区分</label><select id="entryType"><option>対象レース</option><option>対象外レース</option><option>海外レース</option></select></div></div>
 <div class="grid"><div><label>開催ターン</label><select id="entryTurn"></select></div><div><label>対象レース</label><select id="targetRaceSelect"></select></div></div>
 <label>対象外・海外レース名（自由入力）</label><input id="otherRace" placeholder="対象外・海外の場合に入力">
 <label>備考（PL申請内容）</label><textarea id="entryNote" class="auto-grow" rows="1" placeholder="絆スキル使用申請など"></textarea>
 <label for="entryMemo">一言メモ（任意・100文字まで）</label><input id="entryMemo" maxlength="100" placeholder="例：申請を確認済み">
 <label>参考URL（任意）</label><input id="entrySourceUrl" type="url" placeholder="https://...">
-<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div><details class="card" id="entryTemplateImport" style="margin:12px 0"><summary>テンプレートから読み込む（掲示板の出走申請を貼り付け）</summary><div style="padding-top:10px"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形の出走予定テンプレートを貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="https://（レスのURL・無くてもよい）&#10;【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><p class="muted" style="margin:2px 0 8px">申請元（掲示板の書き込み）のURLは、レスのURLだけの行をそのレスのテンプレートの上に貼ると、その下のテンプレートすべてに入ります（次のURLだけの行まで）。確認の表で1行ずつ入れることもできます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div style="display:flex;gap:4px 18px;flex-wrap:wrap;margin:6px 0"><label><input id="entryMemoInCopy" type="checkbox" style="width:auto"> 一言メモをテキストコピーに入れる</label><label><input id="entryMemoInImage" type="checkbox" style="width:auto"> 一言メモを画像に入れる</label></div><div id="entryList"></div></details>
+<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div></div></details><details class="card reg-box" data-reg-mode="bulk" id="entryTemplateImport"><summary><span>テンプレートから読み込む <span class="muted">掲示板の出走申請を貼り付け</span></span></summary><div class="reg-body"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形の出走予定テンプレートを貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="https://（レスのURL・無くてもよい）&#10;【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><p class="muted" style="margin:2px 0 8px">申請元（掲示板の書き込み）のURLは、レスのURLだけの行をそのレスのテンプレートの上に貼ると、その下のテンプレートすべてに入ります（次のURLだけの行まで）。確認の表で1行ずつ入れることもできます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" class="primary" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details></div><details class="card" id="overseasLimitDetails" style="margin:12px 0"><summary>海外レースの出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted">海外レースの出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> 海外レース出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの海外レース出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと海外レースの出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div style="display:flex;gap:4px 18px;flex-wrap:wrap;margin:6px 0"><label><input id="entryMemoInCopy" type="checkbox" style="width:auto"> 一言メモをテキストコピーに入れる</label><label><input id="entryMemoInImage" type="checkbox" style="width:auto"> 一言メモを画像に入れる</label></div><div id="entryList"></div></details>
 </section>
 <section id="bonds" class="panel hidden">
 <div class="campaign-toolbar"><h2><span data-bond-name>絆スキル</span>管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('bonds')"><span data-bond-name>絆スキル</span>状況を画像出力</button></div></div>
@@ -923,7 +936,9 @@ document.getElementById('newCampaign').onclick=()=>{
  document.querySelector('.tab[data-tab="campaign"]').click();
  alert('新しいキャンペーンを開始できる状態に初期化しました。キャンペーン名や開始日を設定してください。');
 };
-document.getElementById('addChar').onclick=()=>{let name=document.getElementById('charName').value.trim();if(!name)return alert('名前を入力してください');const npc=document.getElementById('npcChecked').checked,memo=document.getElementById('charMemo').value.trim();db.characters.push({id:crypto.randomUUID(),name,url:document.getElementById('charUrl').value,overseas:npc?false:document.getElementById('overseasChecked').checked,...(npc?{npc:true}:{}),...(memo?{memo}:{})});document.getElementById('charName').value='';document.getElementById('charMemo').value='';document.getElementById('charUrl').value='';document.getElementById('npcChecked').checked=false;document.getElementById('overseasChecked').disabled=false;save()};
+// 同じ名前（全角・半角と空白の違いは同じとみなす。「まとめて登録」と同じ決まり）の登録済みキャラクター。無ければ undefined
+function sameNameCharacter(name){return db.characters.find(c=>templateKey(c.name)===templateKey(name))}
+document.getElementById('addChar').onclick=()=>{let name=document.getElementById('charName').value.trim();if(!name)return alert('名前を入力してください');const same=sameNameCharacter(name);if(same&&!confirm(`「${plainText(same.name)}」は、すでに登録されています。\n同じ名前が2人いると、出走予定の「テンプレートから読み込む」で、どちらの人か区別できません。\n\nそれでも登録しますか？`))return;const npc=document.getElementById('npcChecked').checked,memo=document.getElementById('charMemo').value.trim();db.characters.push({id:crypto.randomUUID(),name,url:document.getElementById('charUrl').value,overseas:npc?false:document.getElementById('overseasChecked').checked,...(npc?{npc:true}:{}),...(memo?{memo}:{})});document.getElementById('charName').value='';document.getElementById('charMemo').value='';document.getElementById('charUrl').value='';document.getElementById('npcChecked').checked=false;document.getElementById('overseasChecked').disabled=false;save()};
 // NPC及び関係者にチェックすると、海外レース事前申請の欄は使えなくする
 document.getElementById('npcChecked').addEventListener('change',e=>{const o=document.getElementById('overseasChecked');o.disabled=e.target.checked;if(e.target.checked)o.checked=false});
 window.editChar=async id=>{const c=db.characters.find(x=>x.id===id);if(!c)return;const r=await openFormModal({title:c.npc?'NPC及び関係者を編集':'キャラクターを編集',subtitle:'現在の登録内容を読み込んでいます',fields:[{key:'name',label:c.npc?'名前':'キャラクター名',value:c.name,required:true},{key:'url',label:'プロフィールURL',value:c.url||'',placeholder:'https://example.com/'},{key:'memo',label:'一言メモ（任意・100文字まで）',value:charMemo(c),maxlength:100,hint:c.npc?'':'キャラクターの一覧に表示されます。テキストコピーや画像に入れるかどうかは、一覧の上のチェックで選べます。'},{key:'overseas',label:'海外レース事前申請を確認済み',type:'checkbox',value:!!c.overseas,show:v=>!v.npc},{key:'npc',label:'NPC及び関係者として扱う',type:'checkbox',value:!!c.npc,hint:'NPC及び関係者として扱うキャラクターは、基本出走管理等の項目で選択候補として登場はしません。'}],
@@ -1191,7 +1206,7 @@ function parseCharacterList(text){
   if(!raw.trim())return;
   const urls=raw.match(URL_RE)||[];
   const name=raw.replace(URL_RE,' ').replace(/[\s　]+/g,' ').trim().replace(/^[:：|｜,、・\-－]+|[:：|｜,、・\-－]+$/g,'').trim();
-  out.push({line:i+1,name,urls});
+  out.push({line:i+1,name,urls,example:CHAR_EXAMPLE.includes(raw.trim())});
  });
  return out;
 }
@@ -1202,7 +1217,8 @@ function resolveCharacterListRows(items,flags={}){
  return items.map(it=>{
   const npc=!!npcF[it.line];
   const row={line:it.line,name:it.name,url:it.urls.length===1?safeSourceUrl(it.urls[0]):'',npc,overseas:npc?false:!!ovF[it.line],problem:''};
-  if(it.urls.length>1)row.problem='URLが2つ以上あります';
+  if(it.example)row.problem='記入例のままの行です。名前とURLを書き換えてください';
+  else if(it.urls.length>1)row.problem='URLが2つ以上あります';
   else if(!it.name)row.problem='名前がありません';
   else if(it.urls.length===1&&!row.url)row.problem='URLは http:// または https:// から始まる形で入れてください';
   else if(db.characters.some(c=>templateKey(c.name)===templateKey(it.name)))row.problem='すでに登録されています';
@@ -1219,6 +1235,24 @@ function registerCharacterRows(rows){
  return {added:ok.length,skipped:rows.length-ok.length};
 }
 // 画面：キャラクター管理の「まとめて登録」
+const CHAR_EXAMPLE=['サンプルA https://writening.net/page?xxxx','サンプルB https://writening.net/page?yyyy','サンプルC'];
+document.getElementById('charBulkExample').onclick=()=>{const t=document.getElementById('charBulkText');if(t.value.trim()&&!confirm('貼り付け欄に書いた内容を消して、記入例に入れ替えますか？'))return;t.value=CHAR_EXAMPLE.join('\n');clearCharBulkImport(true);t.focus()};
+// 登録欄の開け閉め：使うほうだけを開き、最後の開け閉め（両方畳んだ状態も）をこのブラウザに覚えておく（登録データとは別の保存名）
+const REGISTER_MODE_KEY='ori-uma-manager-register-mode-v1';
+(()=>{
+ let modes={};try{const v=JSON.parse(localStorage.getItem(REGISTER_MODE_KEY)||'{}');if(v&&typeof v==='object')modes=v}catch(e){}
+ document.querySelectorAll('.reg-group').forEach(g=>{
+  const boxes=[...g.querySelectorAll('.reg-box')],key=g.dataset.reg,saved=modes[key];
+  if(['single','bulk','none'].includes(saved))boxes.forEach(b=>{b.open=b.dataset.regMode===saved});
+  boxes.forEach(b=>b.querySelector('summary').addEventListener('click',e=>{
+   e.preventDefault();const open=!b.open,top=b.getBoundingClientRect().top;
+   boxes.forEach(x=>{x.open=x===b&&open});
+   window.scrollBy(0,b.getBoundingClientRect().top-top); // 上の欄が畳まれても、押した見出しの位置を動かさない
+   if(open)b.querySelectorAll('textarea.auto-grow').forEach(fitTextarea);
+   modes[key]=open?b.dataset.regMode:'none';try{localStorage.setItem(REGISTER_MODE_KEY,JSON.stringify(modes))}catch(err){} // 覚えられなくても登録には影響しない
+  }));
+ });
+})();
 let charBulkState=null; // {items,npc:{行番号:true},overseas:{行番号:true}}（読み取った一覧と、確認の表のチェック）
 function drawCharBulkPreview(){
  const box=document.getElementById('charBulkPreview');

@@ -485,5 +485,25 @@ const SAMPLE=`【出走者】ソロステージ
   check('出走メモ：前の版で保存した選択はそのまま使える',short(old.run('memoOutput()'))===short({copy:false,image:true,entryCopy:true,entryImage:false}));
 }
 
+// ---- 登録欄の整理（記入例・同じ名前の確認・開け閉め） ----
+{
+  const app=appWith(sampleDb()),$=id=>app.ctx.document.getElementById(id),count=()=>app.run('db.characters.length');
+  const rows=t=>JSON.parse(JSON.stringify(app.ctx.resolveCharacterListRows(app.ctx.parseCharacterList(t))));
+  $('charBulkExample').onclick();
+  check('記入例：空の欄に例が入る',$('charBulkText').value.split('\n').length===3);
+  check('記入例：例のままの行は登録できない',rows($('charBulkText').value).every(r=>r.problem.startsWith('記入例のまま')));
+  check('記入例：書き換えた行は登録できる',rows('サンプルA https://writening.net/page?1')[0].problem==='');
+  app.ctx.confirm=()=>false;$('charBulkText').value='書きかけ';$('charBulkExample').onclick();
+  check('記入例：確認でやめると、書いた内容が残る',$('charBulkText').value==='書きかけ');
+  const name=app.run('db.characters[0].name'),n=count();let asked='';
+  app.ctx.confirm=m=>{asked=m;return false};$('charName').value=' '+name;$('addChar').onclick();
+  check('同じ名前：確認が出て、やめると登録されず入力が残る',asked.includes(name)&&count()===n&&$('charName').value.trim()===name);
+  app.ctx.confirm=()=>true;$('addChar').onclick();
+  check('同じ名前：確認で進めると登録できる',count()===n+1);
+  asked='';app.ctx.confirm=m=>{asked=m;return false};$('charName').value='まだいない人';$('addChar').onclick();
+  check('同じ名前：新しい名前では確認を出さない',asked===''&&count()===n+2);
+  check('登録欄：4つの欄が画面にある',['charSingle','charBulkImport','entrySingle','entryTemplateImport'].every(id=>html.includes(`id="${id}"`))&&(html.match(/data-reg-mode="single"/g)||[]).length===2&&(html.match(/data-reg-mode="bulk"/g)||[]).length===2);
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
