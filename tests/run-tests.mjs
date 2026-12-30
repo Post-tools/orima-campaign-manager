@@ -341,6 +341,26 @@ const SAMPLE=`【出走者】ソロステージ
   check('レスのURL：URLだけの行が無ければ今までどおり空',b[0][2]==='',JSON.stringify(b));
 }
 
+// ---- 一言メモ ----
+{
+  const app=appWith(sampleDb());
+  const saved=()=>JSON.parse(app.store.get('ori-uma-manager-v2')).characters;
+  const list=()=>{app.run('render()');return app.els.get('charList').innerHTML};
+  const add=(name,memo)=>{app.els.get('charName').value=name;app.els.get('charUrl').value='';app.els.get('charMemo').value=memo;app.els.get('addChar').onclick()};
+  check('一言メモ：メモの無いデータでは表示が増えない',!list().includes('メモ：'));
+  ['charName','charUrl','charMemo','addChar','npcChecked'].forEach(id=>app.ctx.document.getElementById(id));
+  add('メモあり',' <b>逃げ</b>が得意 ');
+  check('一言メモ：登録すると保存され、入力欄が空に戻る',saved().at(-1).memo==='<b>逃げ</b>が得意'&&app.els.get('charMemo').value==='',short(saved().at(-1)));
+  check('一言メモ：一覧に記号がそのままの文字で出る',list().includes('メモ：&lt;b&gt;逃げ&lt;/b&gt;が得意'));
+  add('メモなし','  ');
+  check('一言メモ：書かなければ保存データに項目が増えない',!('memo' in saved().at(-1)),short(saved().at(-1)));
+  const edit=async(id,memo)=>{app.ctx.__r=memo;app.run("openFormModal=async o=>({...Object.fromEntries(o.fields.map(f=>[f.key,f.value])),memo:__r})");await app.run(`editChar('${id}')`)};
+  await edit('n1','担当トレーナー');
+  check('一言メモ：編集で書ける（NPCも）',saved().find(c=>c.id==='n1').memo==='担当トレーナー'&&saved().find(c=>c.id==='n1').npc===true&&list().includes('メモ：担当トレーナー'));
+  await edit('n1','');
+  check('一言メモ：編集で空にすると消える',!('memo' in saved().find(c=>c.id==='n1')));
+}
+
 // ---- 13. 区分の自動振り分け（海外レース一覧 → 前回の登録 → 上の行、の順。どれも無ければ手で選ぶ）----
 {
   const d=sampleDb();
