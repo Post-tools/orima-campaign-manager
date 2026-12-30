@@ -307,12 +307,41 @@ function save(){syncTargetRaceDates();const current=JSON.stringify(db);let pushe
 const TEMPLATE_KEY='ori-uma-manager-campaign-templates-v1';
 function readTemplates(){try{const v=JSON.parse(localStorage.getItem(TEMPLATE_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function writeTemplates(list){try{localStorage.setItem(TEMPLATE_KEY,JSON.stringify(list));return true}catch(e){alert('テンプレートを保存できませんでした。ブラウザの保存容量を確認してください。');return false}}
+// 日数・上限などの欄のうち、直す必要があるものを返す（key は欄の id と保存データの項目名の両方。問題が無ければ空）
+function campaignFieldProblems(){
+ const at=id=>document.getElementById(id),out=[];
+ const need=(key,label,min,blankOk)=>{const raw=String(at(key).value).trim();if(raw===''&&blankOk)return;const v=Number(raw);if(raw===''||!Number.isInteger(v)||v<min)out.push({key,text:`${label}：${min}以上の整数を入れてください（今は${raw===''?'空欄か、数字ではない文字':`「${raw}」`}）`})};
+ need('perTurn','1ターンあたりの出走上限',1);need('streakLimit','連続出走上限（通常ターン）',1);
+ const start=at('startDate').value;if(start&&!/^\d{4}-\d{2}-\d{2}$/.test(start))out.push({key:'startDate',text:'開催開始日：日付を選び直すか、空欄にしてください'});
+ need('preDays','プレ・オープニング日数',0,true);need('turnCount','通常ターン数',1);need('daysPerTurn','1ターンあたりの現実の経過日数',1);need('storyDaysPerTurn','1ターンあたりの作中経過日数',1,true);
+ if(at('manageBonds').checked)need('bondUseLimit',`キャラクター1人あたりの${bondName()}使用上限`,1);
+ if(at('manageOverseasLimit').checked)need('overseasEntryLimit','キャラクター1人あたりの海外レース出走上限',1);
+ return out;
+}
+function campaignProblemText(problems){return '次の欄を直してください。\n\n'+problems.map(p=>'・'+p.text).join('\n')}
 function captureCampaignSettings(){
+ const problems=campaignFieldProblems();
+ if(problems.length){alert(campaignProblemText(problems));return null}
+ return readCampaignForm();
+}
+function readCampaignForm(){
  const n=Number(document.getElementById('turnCount').value),preDaysRaw=document.getElementById('preDays').value.trim(),p=preDaysRaw===''?0:Number(preDaysRaw),per=Number(document.getElementById('perTurn').value),lim=Number(document.getElementById('streakLimit').value),days=Number(document.getElementById('daysPerTurn').value),storyDaysRaw=document.getElementById('storyDaysPerTurn').value.trim(),storyDays=storyDaysRaw===''?null:Number(storyDaysRaw),start=document.getElementById('startDate').value,bondLimit=Number(document.getElementById('bondUseLimit').value),manageBonds=document.getElementById('manageBonds').checked,overseasLimit=Number(document.getElementById('overseasEntryLimit').value);
- if(!Number.isInteger(n)||n<1||!Number.isInteger(p)||p<0||!Number.isInteger(per)||per<1||!Number.isInteger(lim)||lim<1||!Number.isInteger(days)||days<1||(storyDays!==null&&(!Number.isInteger(storyDays)||storyDays<1))||(manageBonds&&(!Number.isInteger(bondLimit)||bondLimit<1))||(document.getElementById('manageOverseasLimit').checked&&(!Number.isInteger(overseasLimit)||overseasLimit<1))||(start&&!/^\d{4}-\d{2}-\d{2}$/.test(start))){alert('日数・上限、または開催開始日の形式を確認してください。');return null}
  return {name:document.getElementById('campaignName').value.trim()||'キャンペーン',perTurn:per,streakLimit:lim,startDate:start,preDays:p,turnCount:n,daysPerTurn:days,storyDaysPerTurn:storyDays,bondUseLimit:bondLimit,manageBonds,bondSkillName:cleanBondName(document.getElementById('bondSkillName').value),customBondTypes:document.getElementById('customBondTypes').checked,bondTypeAName:document.getElementById('bondTypeAName').value.trim()||'安定型',bondTypeAFormula:document.getElementById('bondTypeAFormula').value.trim()||'1d5+5',bondTypeBName:document.getElementById('bondTypeBName').value.trim()||'ギャンブル型',bondTypeBFormula:document.getElementById('bondTypeBFormula').value.trim()||'1d15',manageOverseasLimit:document.getElementById('manageOverseasLimit').checked,overseasEntryLimit:overseasLimit,turnNames:Array.from({length:n},(_,i)=>document.getElementById(`turnName_${i+1}`)?.value??turnName(i)),turnNameManual:Array.from({length:n},(_,i)=>!!db.campaign.turnNameManual?.[i]),turnNamePattern:document.getElementById('turnNamePattern').value,turnNameDivisions:Number(document.getElementById('turnNameDivisions').value)||2,turnNameBaseMonth:Number(document.getElementById('turnNameBaseMonth').value)||1,turnNameFifthWeeks:[...(db.campaign.turnNameFifthWeeks||[])],noTurnDates:[...noTurnDates()],targetRaces:getTargets().map(t=>({...t}))};
 }
-function commitCampaignDraft(){const settings=captureCampaignSettings();if(!settings)return false;db.campaign={...db.campaign,...settings};refreshAutomaticTurnNames(false);syncTargetRaceDates();save();return true;}
+// 1つの欄を変えたときの保存。ほかの欄が未入力・誤りでも（作ったばかりでターン数が0など）、変えた欄は保存する。
+// 注意を出すのは変えた欄そのものに誤りがあるときだけ。誤りのある他の欄は、前に保存した値のままにする。
+function draftCampaignSettings(changedId){
+ const problems=campaignFieldProblems(),own=problems.find(p=>p.key===changedId);
+ if(own){alert(campaignProblemText([own]));return null}
+ const settings=readCampaignForm();
+ if(!problems.length)return settings;
+ problems.forEach(p=>{settings[p.key]=db.campaign[p.key]});
+ settings.name=document.getElementById('campaignName').value.trim();
+ if(problems.some(p=>p.key==='turnCount')){settings.turnNames=[...(db.campaign.turnNames||[])];settings.turnNameManual=[...(db.campaign.turnNameManual||[])]}
+ return settings;
+}
+// changedId を渡すと変えた欄の保存、渡さないと全部の欄を点検してからの保存（テンプレートの保存用）
+function commitCampaignDraft(changedId){const settings=changedId?draftCampaignSettings(changedId):captureCampaignSettings();if(!settings)return false;db.campaign={...db.campaign,...settings};refreshAutomaticTurnNames(false);syncTargetRaceDates();save();return true;}
 function refreshTemplateSelect(selected=''){const sel=document.getElementById('campaignTemplateSelect');if(!sel)return;const list=readTemplates();sel.innerHTML='<option value="">テンプレートを選択</option>'+list.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');if(selected)sel.value=selected;}
 function selectedTemplate(){const id=document.getElementById('campaignTemplateSelect').value;return readTemplates().find(t=>t.id===id)}
 function applyTemplate(t){
@@ -581,7 +610,7 @@ window.updateTurnName=(i,value)=>{if(!Array.isArray(db.campaign.turnNames))db.ca
 function generatedNames(pattern,count,divisions,baseMonth,fifthWeeks=[]){if(pattern!=='division')return [];const d=Math.max(1,Math.min(4,Number(divisions)||2)),base=Math.max(1,Math.min(12,Number(baseMonth)||1));const labels=d===1?['']:d===2?['前半','後半']:d===3?['上旬','中旬','下旬']:['第1週','第2週','第3週','第4週'];const extras=new Set((Array.isArray(fifthWeeks)?fifthWeeks:[]).map(Number).filter(m=>Number.isInteger(m)&&m>=1&&m<=12));const result=[];let monthOffset=0;while(result.length<count){const month=((base-1+monthOffset)%12)+1;const monthLabels=d===4&&extras.has(month)?[...labels,'第5週']:labels;for(const label of monthLabels){if(result.length>=count)break;result.push(`${month}月${label}`)}monthOffset++;}return result}
 function refreshAutomaticTurnNames(force=false){const pattern=db.campaign.turnNamePattern||'manual';if(pattern!=='division')return;const count=Number(db.campaign.turnCount)||1,generated=generatedNames(pattern,count,db.campaign.turnNameDivisions,db.campaign.turnNameBaseMonth,db.campaign.turnNameFifthWeeks);if(!Array.isArray(db.campaign.turnNameManual))db.campaign.turnNameManual=[];if(!Array.isArray(db.campaign.turnNames))db.campaign.turnNames=[];for(let i=0;i<count;i++){if(force||!db.campaign.turnNameManual[i]){db.campaign.turnNames[i]=generated[i];db.campaign.turnNameManual[i]=false;}}db.campaign.turnNames.length=count;db.campaign.turnNameManual.length=count}
 function defaultTurnName(i){return `第${i+1}ターン`}
-window.applyTurnNamePattern=pattern=>{const settings=captureCampaignSettings();if(!settings)return;db.campaign={...db.campaign,...settings,turnNamePattern:pattern};refreshAutomaticTurnNames(true);renderScheduleOnly();save()};
+window.applyTurnNamePattern=pattern=>{const settings=draftCampaignSettings('turnNamePattern');if(!settings)return;db.campaign={...db.campaign,...settings,turnNamePattern:pattern};refreshAutomaticTurnNames(true);renderScheduleOnly();save()};
 function renderFifthWeekControls(){const box=document.getElementById('fifthWeekControls');if(!box)return;const enabled=db.campaign.turnNamePattern==='division'&&Number(db.campaign.turnNameDivisions)===4;box.style.display=enabled?'block':'none';if(!enabled)return;const added=[...(db.campaign.turnNameFifthWeeks||[])].map(Number).filter(m=>Number.isInteger(m)&&m>=1&&m<=12).sort((a,b)=>a-b);const select=document.getElementById('fifthWeekMonth');if(select){const current=Number(select.value)||1;select.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${added.includes(i+1)?'disabled':''}>${i+1}月${added.includes(i+1)?'（追加済み）':''}</option>`).join('');select.value=String(added.includes(current)?Array.from({length:12},(_,i)=>i+1).find(m=>!added.includes(m))||1:current)}document.getElementById('fifthWeekList').innerHTML=added.length?`<div class="muted">追加済み：${added.map(m=>`<span class="pill">${m}月第5週 <button type="button" class="small danger" onclick="removeFifthWeek(${m})">削除</button></span>`).join(' ')}</div>`:'<p class="muted">第5週は追加されていません。</p>'}
 window.addFifthWeek=()=>{if(db.campaign.turnNamePattern!=='division'||Number(db.campaign.turnNameDivisions)!==4)return;const month=Number(document.getElementById('fifthWeekMonth').value);if(!Number.isInteger(month)||month<1||month>12)return;if(!Array.isArray(db.campaign.turnNameFifthWeeks))db.campaign.turnNameFifthWeeks=[];if(db.campaign.turnNameFifthWeeks.includes(month))return alert(`${month}月には既に第5週が追加されています。`);if(!confirm(`${month}月に第5週を追加します。以降の自動生成ターン名称が順番に繰り下がります。よろしいですか？`))return;db.campaign.turnNameFifthWeeks.push(month);refreshAutomaticTurnNames(false);renderScheduleOnly();save()};
 window.removeFifthWeek=month=>{if(!confirm(`${month}月第5週を削除します。以降の自動生成ターン名称を詰めます。よろしいですか？`))return;db.campaign.turnNameFifthWeeks=(db.campaign.turnNameFifthWeeks||[]).filter(m=>Number(m)!==Number(month));refreshAutomaticTurnNames(false);renderScheduleOnly();save()};
@@ -895,8 +924,8 @@ function checkEntryScheduleIssues(){
  return issues;
 }
 document.getElementById('saveCampaign').onclick=()=>{
- const n=+document.getElementById('turnCount').value,preDaysRaw=document.getElementById('preDays').value.trim(),p=preDaysRaw===''?0:Number(preDaysRaw),lim=+document.getElementById('streakLimit').value,per=+document.getElementById('perTurn').value,days=+document.getElementById('daysPerTurn').value,storyDaysRaw=document.getElementById('storyDaysPerTurn').value.trim(),storyDays=storyDaysRaw===''?null:Number(storyDaysRaw),bondLimit=+document.getElementById('bondUseLimit').value,manageBonds=document.getElementById('manageBonds').checked,overseasLimit=+document.getElementById('overseasEntryLimit').value,start=document.getElementById('startDate').value;
- if(!n||n<1||p<0||lim<1||per<1||!Number.isInteger(days)||days<1||(storyDays!==null&&(!Number.isInteger(storyDays)||storyDays<1))||(manageBonds&&(!Number.isInteger(bondLimit)||bondLimit<1))||(document.getElementById('manageOverseasLimit').checked&&(!Number.isInteger(overseasLimit)||overseasLimit<1))||(start&&!/^\d{4}-\d{2}-\d{2}$/.test(start))){alert('日数・上限、または開催開始日の形式を確認してください');return}
+ const n=+document.getElementById('turnCount').value,p=Number(document.getElementById('preDays').value.trim()),days=+document.getElementById('daysPerTurn').value,start=document.getElementById('startDate').value;
+ const problems=campaignFieldProblems();if(problems.length){alert(campaignProblemText(problems));return}
  if(!confirm(scheduleConfirmation(start,p,n,noTurnDates(),days,Array.from({length:n},(_,i)=>document.getElementById(`turnName_${i+1}`)?.value||turnName(i)))))return;
  // 設定値と対象レース情報を先に確定・保存し、その新しい条件で出走予定を検査する。
  const settings=captureCampaignSettings();if(!settings)return;db.campaign={...db.campaign,...settings};refreshAutomaticTurnNames(false);save();
@@ -1418,16 +1447,16 @@ document.getElementById('redoAction').addEventListener('click',redo);
 document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.isContentEditable||(tg.matches&&tg.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select'))))return; // 入力欄の中では文字の取り消しを優先し、データの元に戻すは動かさない
 if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();redo()}});
 // 変更確定時にフォーム値を共通データへ反映し、他機能が古い設定を参照しないようにする。
-['campaignName','perTurn','streakLimit','startDate','preDays','turnCount','daysPerTurn','storyDaysPerTurn','bondUseLimit','manageOverseasLimit','overseasEntryLimit'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>commitCampaignDraft());});
-document.getElementById('manageBonds').addEventListener('change',()=>{updateBondFeatureUI();commitCampaignDraft()});
+['campaignName','perTurn','streakLimit','startDate','preDays','turnCount','daysPerTurn','storyDaysPerTurn','bondUseLimit','manageOverseasLimit','overseasEntryLimit'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>commitCampaignDraft(id));});
+document.getElementById('manageBonds').addEventListener('change',()=>{updateBondFeatureUI();commitCampaignDraft('manageBonds')});
 // 名称だけを直接保存する（ターン数などが未設定のうちでも、名称を先に決められるように）
 document.getElementById('bondSkillName').addEventListener('change',e=>{db.campaign.bondSkillName=cleanBondName(e.target.value);save()});
 ['bondModePair','bondModeSolo'].forEach(id=>document.getElementById(id).addEventListener('change',updateBondModeUI));
-document.getElementById('customBondTypes').addEventListener('change',()=>{updateCustomBondTypeUI();commitCampaignDraft()});
-['bondTypeAName','bondTypeAFormula','bondTypeBName','bondTypeBFormula'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{commitCampaignDraft();refreshBondTypeOptions()}));
+document.getElementById('customBondTypes').addEventListener('change',()=>{updateCustomBondTypeUI();commitCampaignDraft('customBondTypes')});
+['bondTypeAName','bondTypeAFormula','bondTypeBName','bondTypeBFormula'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{commitCampaignDraft(id);refreshBondTypeOptions()}));
 document.getElementById('turnNamePattern').addEventListener('change',e=>applyTurnNamePattern(e.target.value));
-document.getElementById('turnNameDivisions').addEventListener('change',()=>{commitCampaignDraft();refreshAutomaticTurnNames(false);renderScheduleOnly();save()});
-document.getElementById('turnNameBaseMonth').addEventListener('change',()=>{commitCampaignDraft();refreshAutomaticTurnNames(false);renderScheduleOnly();save()});
+document.getElementById('turnNameDivisions').addEventListener('change',()=>{commitCampaignDraft('turnNameDivisions');refreshAutomaticTurnNames(false);renderScheduleOnly();save()});
+document.getElementById('turnNameBaseMonth').addEventListener('change',()=>{commitCampaignDraft('turnNameBaseMonth');refreshAutomaticTurnNames(false);renderScheduleOnly();save()});
 document.getElementById('addFifthWeek').addEventListener('click',addFifthWeek);
 document.getElementById('schedule').addEventListener('change',e=>{if(e.target.matches('input[id^="turnName_"]'))save();});
 document.getElementById('regenerateTurnNames').addEventListener('click',()=>{if(!confirm('全ターンの名称を選択中のパターンで再生成します。個別編集した名称もすべて上書きされます。よろしいですか？'))return;refreshAutomaticTurnNames(true);renderScheduleOnly();save();});
