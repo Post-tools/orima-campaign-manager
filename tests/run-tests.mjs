@@ -341,6 +341,36 @@ const SAMPLE=`【出走者】ソロステージ
   check('レスのURL：URLだけの行が無ければ今までどおり空',b[0][2]==='',JSON.stringify(b));
 }
 
+// ---- 一言メモ ----
+{
+  const app=appWith(sampleDb());
+  const saved=()=>JSON.parse(app.store.get('ori-uma-manager-v2')).characters;
+  const list=()=>{app.run('render()');return app.els.get('charList').innerHTML};
+  const add=(name,memo)=>{app.els.get('charName').value=name;app.els.get('charUrl').value='';app.els.get('charMemo').value=memo;app.els.get('addChar').onclick()};
+  check('一言メモ：メモの無いデータでは表示が増えない',!list().includes('メモ：'));
+  ['charName','charUrl','charMemo','addChar','npcChecked'].forEach(id=>app.ctx.document.getElementById(id));
+  add('メモあり',' <b>逃げ</b>が得意 ');
+  check('一言メモ：登録すると保存され、入力欄が空に戻る',saved().at(-1).memo==='<b>逃げ</b>が得意'&&app.els.get('charMemo').value==='',short(saved().at(-1)));
+  check('一言メモ：一覧に記号がそのままの文字で出る',list().includes('メモ：&lt;b&gt;逃げ&lt;/b&gt;が得意'));
+  add('メモなし','  ');
+  check('一言メモ：書かなければ保存データに項目が増えない',!('memo' in saved().at(-1)),short(saved().at(-1)));
+  const edit=async(id,memo)=>{app.ctx.__r=memo;app.run("openFormModal=async o=>({...Object.fromEntries(o.fields.map(f=>[f.key,f.value])),memo:__r})");await app.run(`editChar('${id}')`)};
+  await edit('n1','担当トレーナー');
+  check('一言メモ：編集で書ける（NPCも）',saved().find(c=>c.id==='n1').memo==='担当トレーナー'&&saved().find(c=>c.id==='n1').npc===true&&list().includes('メモ：担当トレーナー'));
+  await edit('n1','');
+  check('一言メモ：編集で空にすると消える',!('memo' in saved().find(c=>c.id==='n1')));
+  const K='ori-uma-manager-memo-output-v1',text=()=>app.run('characterListText()'),box=id=>app.ctx.document.getElementById(id);
+  check('一言メモ：はじめはコピーに入り、画像には入らない',box('memoInCopy').checked===true&&box('memoInImage').checked===false&&text().includes('   メモ：')&&app.run('memoOutput().image')===false);
+  const before=app.store.get('ori-uma-manager-v2');
+  box('memoInCopy').checked=false;box('memoInImage').checked=true;box('memoInCopy').onchange();
+  check('一言メモ：チェックを外すとコピーに入らず、画像は別に選べる',!text().includes('メモ：')&&app.run('memoOutput().image')===true);
+  check('一言メモ：出力の選択でキャンペーンのデータは変わらない',app.store.get('ori-uma-manager-v2')===before);
+  const again=loadApp({[K]:app.store.get(K)});
+  check('一言メモ：選択は開き直しても残る',again.els.get('memoInCopy').checked===false&&again.els.get('memoInImage').checked===true);
+  const broken=loadApp({[K]:'こわれた'});
+  check('一言メモ：選択の保存が壊れていても開ける',broken.errors.length===0&&broken.els.get('memoInCopy').checked===true);
+}
+
 // ---- 13. 区分の自動振り分け（海外レース一覧 → 前回の登録 → 上の行、の順。どれも無ければ手で選ぶ）----
 {
   const d=sampleDb();
