@@ -775,6 +775,7 @@ function exportCharacterImage(id){
  ctx.fillStyle='#f4f6f9';ctx.fillRect(0,0,width,height);ctx.fillStyle='#233247';ctx.fillRect(0,0,width,18);
  let y=pad;
  for(const item of lines){
+  if(item.type==='footer')continue; // 出力日は下の行で右下に1回だけ書く
   const size=item.type==='title'?27:item.type==='name'?43:item.type==='section'?30:item.type==='small'?22:25;
   const isHead=['title','name','section'].includes(item.type);ctx.font=`${isHead?'700':'400'} ${size}px sans-serif`;
   if(item.type==='section'){y+=10;ctx.fillStyle='#e5edf6';ctx.fillRect(pad-12,y-27,width-pad*2+24,48);ctx.fillStyle='#24466b';}
