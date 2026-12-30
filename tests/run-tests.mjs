@@ -505,5 +505,32 @@ const SAMPLE=`【出走者】ソロステージ
   check('登録欄：4つの欄が画面にある',['charSingle','charBulkImport','entrySingle','entryTemplateImport'].every(id=>html.includes(`id="${id}"`))&&(html.match(/data-reg-mode="single"/g)||[]).length===2&&(html.match(/data-reg-mode="bulk"/g)||[]).length===2);
 }
 
+// ---- 設定の欄を変えたときの保存と注意 ----
+{
+  const start=d=>{const app=d?appWith(d):loadApp(),$=id=>app.ctx.document.getElementById(id);
+    return {app,$,saved:()=>JSON.parse(app.store.get('ori-uma-manager-v2')||'{"campaign":{}}').campaign,
+      text:()=>app.els.forEach(e=>{e.value=String(e.value)}), // 本物の入力欄の値はいつも文字
+      change(id,v){this.text();const e=$(id);if(typeof v==='boolean')e.checked=v;else e.value=v;e._on.change({target:e})}}};
+  const changes=[['customBondTypes',true],['bondTypeAName','攻め型'],['bondTypeAFormula','2d6'],['bondTypeBName','守り型'],['bondTypeBFormula','1d20'],['bondUseLimit','3'],['manageBonds',false],['campaignName','大会'],['perTurn','2'],['streakLimit','3'],['startDate','2027-01-01'],['preDays','2'],['daysPerTurn','3'],['storyDaysPerTurn','7'],['manageOverseasLimit',true],['overseasEntryLimit','4'],['turnNamePattern','division'],['turnNameDivisions','4'],['turnNameBaseMonth','5']];
+  for(const [id,v] of changes){
+    const x=start();x.change(id,v);
+    check(`設定：ターン数が未定でも「${id}」が保存され、注意が出ない`,x.app.errors.length===0&&String(x.saved()[id==='campaignName'?'name':id])===String(v)&&x.saved().turnCount===0,short([x.app.errors,x.saved()]));
+  }
+  let x=start();changes.forEach(([id,v])=>x.change(id,v));
+  check('設定：続けて変えても、前に変えた欄が消えない',x.app.errors.length===0&&changes.every(([id,v])=>String(x.saved()[id==='campaignName'?'name':id])===String(v)),short(x.saved()));
+  x=start();x.change('bondTypeAName','攻め型');
+  check('設定：キャンペーン名が空のまま、勝手に名前を付けない',x.saved().name==='');
+  x=start(sampleDb());x.change('perTurn','0');
+  check('設定：変えた欄に誤りがあれば、その欄の名前で注意が出て保存されない',x.app.errors.length===1&&x.app.errors[0].includes('1ターンあたりの出走上限')&&!x.app.errors[0].includes('通常ターン数')&&x.saved().perTurn===1,short(x.app.errors));
+  x.app.errors.length=0;x.change('bondTypeAName','攻め型');
+  check('設定：ほかの欄に誤りがあっても、変えた欄は保存され、誤った値は入らない',x.app.errors.length===0&&x.saved().bondTypeAName==='攻め型'&&x.saved().perTurn===1,short(x.app.errors));
+  x=start(sampleDb());x.change('turnCount','0');x.app.errors.length=0;x.change('bondTypeAName','攻め型');
+  check('設定：ターン数を誤ったままほかの欄を変えても、ターン数とターン名称が残る',x.saved().turnCount===8&&x.saved().turnNames.length===8&&x.saved().turnNames[0]==='1月前半',short(x.saved()));
+  for(const id of ['saveCampaign','templateSaveNew']){
+    x=start();x.text();await x.$(id).onclick();
+    check(`設定：「${id}」ではターン数が未定なら注意が出て止まる`,x.app.errors.length===1&&x.app.errors[0].includes('通常ターン数')&&!x.app.store.has('ori-uma-manager-v2')&&!x.app.store.has('ori-uma-manager-campaign-templates-v1'),short(x.app.errors));
+  }
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
