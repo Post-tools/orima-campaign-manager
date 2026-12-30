@@ -96,7 +96,7 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 </ul></details>
 <details><summary>キャラクター</summary><ul>
 <li>キャラクター名とプロフィールURLを登録します。海外レースの事前申請を確認済みかどうかも記録できます。</li>
-<li><b>一言メモ</b>：キャラクターについての一言を100文字まで書けます（任意）。一覧と「情報を画像出力」の画像に表示されます。あとから書き足すときや直すときは、「編集」を押します。「出走者一覧をテキストコピー」には入りません。</li>
+<li><b>一言メモ</b>：キャラクターについての一言を100文字まで書けます（任意）。キャラクターの一覧に表示されます。あとから書き足すときや直すときは、「編集」を押します。<br>「出走者一覧をテキストコピー」と「情報を画像出力」に入れるかどうかは、一覧の上のチェックで別々に選べます（はじめはテキストコピーだけに入ります。選んだ内容はこのブラウザに保存されます）。</li>
 <li>「NPC及び関係者」として登録したキャラクターは、出走管理や絆スキルの選択肢に出ません。</li>
 <li><b>まとめて登録</b>：何人分でも一度に登録できます。
 <ol>
@@ -200,10 +200,10 @@ header.compact .header-tools{flex-direction:row;align-items:center;gap:6px}
 <section id="characters" class="panel hidden">
 <h2>キャラクター管理</h2>
 <div class="grid"><div><label>キャラクター名</label><input id="charName"></div><div><label>プロフィールURL</label><input id="charUrl" type="url"></div></div>
-<label for="charMemo">一言メモ（任意・100文字まで）</label><input id="charMemo" maxlength="100" placeholder="例：逃げが得意な芦毛の子"><p class="muted" style="margin:2px 0 8px">キャラクターの一覧と、「情報を画像出力」の画像に表示されます。</p>
+<label for="charMemo">一言メモ（任意・100文字まで）</label><input id="charMemo" maxlength="100" placeholder="例：逃げが得意な芦毛の子"><p class="muted" style="margin:2px 0 8px">キャラクターの一覧に表示されます。テキストコピーや画像に入れるかどうかは、一覧の上のチェックで選べます。</p>
 <label><input id="overseasChecked" type="checkbox" style="width:auto"> 海外レース事前申請を確認済み</label>
 <label><input id="npcChecked" type="checkbox" style="width:auto"> NPC及び関係者として登録（任意）</label><p class="muted" style="margin:2px 0 8px">NPC及び関係者として登録したキャラクターは、基本出走管理等の項目で選択候補として登場はしません。</p>
-<div class="actions"><button class="primary" id="addChar">キャラクター登録</button></div><details class="card" id="charBulkImport" style="margin:12px 0"><summary>まとめて登録（名前とプロフィールURLの一覧を貼り付け）</summary><div style="padding-top:10px"><p class="muted">1行に1人ずつ、名前とプロフィールURL（Writeningなど）を空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。「読み取る」を押すと確認の表が出て、まだ登録はされません。すでに登録されている名前は登録しません。NPC及び関係者と、海外レース事前申請の確認は、確認の表で1人ずつチェックできます。</p><label for="charBulkText">名前とURLの一覧</label><textarea id="charBulkText" rows="5" placeholder="サンプルA https://writening.net/page?xxxx&#10;サンプルB https://writening.net/page?yyyy&#10;サンプルC"></textarea><p class="muted" style="margin:2px 0 8px">URLは、掲示板のリンクのカードを右クリック→「リンクのアドレスをコピー」でコピーできます。</p><div class="actions"><button type="button" id="charBulkRead">読み取る</button></div><div id="charBulkPreview"></div></div></details><p class="muted">各キャラクターの名前・プロフィールURLの横にあるボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</p><div class="grid"><div><label for="charListSort">出走者一覧の並び替え</label><select id="charListSort"><option value="nameAsc">キャラクター名順</option><option value="nameDesc">キャラクター名（逆順）</option><option value="overseasAsc">海外申請未確認が先</option><option value="overseasDesc">海外申請確認済が先</option><option value="overseasCountDesc">海外レース出走数が多い順</option></select></div></div><div class="actions"><button type="button" class="small primary" id="copyCharacterList">出走者一覧をテキストコピー</button></div><div id="charList"></div>
+<div class="actions"><button class="primary" id="addChar">キャラクター登録</button></div><details class="card" id="charBulkImport" style="margin:12px 0"><summary>まとめて登録（名前とプロフィールURLの一覧を貼り付け）</summary><div style="padding-top:10px"><p class="muted">1行に1人ずつ、名前とプロフィールURL（Writeningなど）を空白で区切って貼り付けます。URLが無い人は名前だけで大丈夫です。「読み取る」を押すと確認の表が出て、まだ登録はされません。すでに登録されている名前は登録しません。NPC及び関係者と、海外レース事前申請の確認は、確認の表で1人ずつチェックできます。</p><label for="charBulkText">名前とURLの一覧</label><textarea id="charBulkText" rows="5" placeholder="サンプルA https://writening.net/page?xxxx&#10;サンプルB https://writening.net/page?yyyy&#10;サンプルC"></textarea><p class="muted" style="margin:2px 0 8px">URLは、掲示板のリンクのカードを右クリック→「リンクのアドレスをコピー」でコピーできます。</p><div class="actions"><button type="button" id="charBulkRead">読み取る</button></div><div id="charBulkPreview"></div></div></details><p class="muted">各キャラクターの名前・プロフィールURLの横にあるボタンから、そのキャラクターの出走情報と絆スキル情報をPNG画像として出力できます。</p><div class="grid"><div><label for="charListSort">出走者一覧の並び替え</label><select id="charListSort"><option value="nameAsc">キャラクター名順</option><option value="nameDesc">キャラクター名（逆順）</option><option value="overseasAsc">海外申請未確認が先</option><option value="overseasDesc">海外申請確認済が先</option><option value="overseasCountDesc">海外レース出走数が多い順</option></select></div></div><label><input id="memoInCopy" type="checkbox" style="width:auto"> 一言メモをテキストコピーに入れる</label><label><input id="memoInImage" type="checkbox" style="width:auto"> 一言メモを「情報を画像出力」の画像に入れる</label><div class="actions"><button type="button" class="small primary" id="copyCharacterList">出走者一覧をテキストコピー</button></div><div id="charList"></div>
 </section>
 <section id="entries" class="panel hidden">
 <div class="campaign-toolbar"><h2>出走管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('entries')">出走状況を画像出力</button></div></div>
@@ -637,6 +637,14 @@ async function copyListText(text,successMessage){
 // 一言メモは任意の項目。メモの無い（古いデータの）キャラクターでは空になる
 function charMemo(c){return String(c?.memo||'').trim()}
 function charMemoHtml(c){const memo=charMemo(c);return memo?`<div style="margin-top:4px;overflow-wrap:anywhere">メモ：${esc(memo)}</div>`:''}
+// 一言メモを出力に入れるかの選択。キャンペーンのデータとは別に、このブラウザに保存する（無い・壊れているときは、コピーだけに入れる）
+const MEMO_OUTPUT_KEY='ori-uma-manager-memo-output-v1';
+function memoOutput(){let v=null;try{v=JSON.parse(localStorage.getItem(MEMO_OUTPUT_KEY)||'null')}catch(e){}return {copy:v?.copy!==false,image:v?.image===true}}
+function setupMemoOutput(){
+ const copy=document.getElementById('memoInCopy'),image=document.getElementById('memoInImage'),now=memoOutput();
+ copy.checked=now.copy;image.checked=now.image;
+ copy.onchange=image.onchange=()=>{try{localStorage.setItem(MEMO_OUTPUT_KEY,JSON.stringify({copy:copy.checked,image:image.checked}))}catch(e){alert('一言メモの出力の選択を保存できませんでした。ブラウザの保存容量を確認してください。');const saved=memoOutput();copy.checked=saved.copy;image.checked=saved.image}};
+}
 function npcSectionHtml(){
  const rows=db.characters.filter(c=>c.npc).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
  if(!rows.length)return '';
@@ -662,8 +670,8 @@ function currentBondRows(){
  list.sort((a,b)=>{switch(sort){case'nameDesc':return pairName(b).localeCompare(pairName(a),'ja');case'relationAsc':return (a.relation||'').localeCompare(b.relation||'','ja');case'typeAsc':return (a.type||'').localeCompare(b.type||'','ja');case'unusedFirst':return Number(a.usedA&&a.usedB)-Number(b.usedA&&b.usedB)||pairName(a).localeCompare(pairName(b),'ja');case'usedFirst':return Number(b.usedA&&b.usedB)-Number(a.usedA&&a.usedB)||pairName(a).localeCompare(pairName(b),'ja');default:return pairName(a).localeCompare(pairName(b),'ja')}});return list;
 }
 function characterListText(){
- const rows=currentCharacterRows(),limit=Number(db.campaign.overseasEntryLimit)||2;
- return [`【出走者一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`表示件数：${rows.length}人`,'',...rows.flatMap((c,i)=>{const overseas=db.entries.filter(e=>e.charId===c.id&&e.type==='海外レース'&&!e.cancelled).length;return [`${i+1}. ${plainText(c.name)}`,`   海外申請：${c.overseas?'確認済み':'未確認'}`,`   海外レース出走：${db.campaign.manageOverseasLimit===false?`${overseas}回（回数制限なし）`:`${overseas}/${limit}回`}`,...(c.url?[`   プロフィール：${plainText(c.url)}`]:[])]})].join('\n');
+ const rows=currentCharacterRows(),limit=Number(db.campaign.overseasEntryLimit)||2,withMemo=memoOutput().copy;
+ return [`【出走者一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`表示件数：${rows.length}人`,'',...rows.flatMap((c,i)=>{const overseas=db.entries.filter(e=>e.charId===c.id&&e.type==='海外レース'&&!e.cancelled).length;return [`${i+1}. ${plainText(c.name)}`,`   海外申請：${c.overseas?'確認済み':'未確認'}`,`   海外レース出走：${db.campaign.manageOverseasLimit===false?`${overseas}回（回数制限なし）`:`${overseas}/${limit}回`}`,...(c.url?[`   プロフィール：${plainText(c.url)}`]:[]),...(withMemo&&charMemo(c)?[`   メモ：${plainText(charMemo(c))}`]:[])]})].join('\n');
 }
 function entryListText(){
  const rows=currentEntryRows(),filter=document.getElementById('entryFilterChar')?.value||'',sortLabel=document.getElementById('entrySort')?.selectedOptions?.[0]?.textContent||'';
@@ -734,7 +742,7 @@ function exportCharacterImage(id){
  lines.push({type:'name',text:c.name});
  lines.push({type:'normal',text:`海外レース事前申請：${c.overseas?'確認済み':'未確認'}`});
  if(c.url)lines.push({type:'normal',text:`プロフィール：${c.url}`});
- if(charMemo(c))lines.push({type:'normal',text:`メモ：${charMemo(c)}`});
+ if(charMemo(c)&&memoOutput().image)lines.push({type:'normal',text:`メモ：${charMemo(c)}`});
  lines.push({type:'section',text:`出走情報（${entries.length}件）`});
  if(!entries.length)lines.push({type:'normal',text:'出走情報はありません。'});
  entries.forEach(e=>{const t=turns()[e.turn-1];lines.push({type:'entry',text:`${t?.name||`ターン${e.turn}`}｜${t?.date||'日付未設定'}\n${e.type}：${e.race}${e.cancelled?'【取消済】':''}`});if(e.note)lines.push({type:'small',text:`備考：${e.note}`});if(e.cancelled&&e.cancelReason)lines.push({type:'small',text:`取消理由：${e.cancelReason}`})});
@@ -889,7 +897,7 @@ document.getElementById('newCampaign').onclick=()=>{
 document.getElementById('addChar').onclick=()=>{let name=document.getElementById('charName').value.trim();if(!name)return alert('名前を入力してください');const npc=document.getElementById('npcChecked').checked,memo=document.getElementById('charMemo').value.trim();db.characters.push({id:crypto.randomUUID(),name,url:document.getElementById('charUrl').value,overseas:npc?false:document.getElementById('overseasChecked').checked,...(npc?{npc:true}:{}),...(memo?{memo}:{})});document.getElementById('charName').value='';document.getElementById('charMemo').value='';document.getElementById('charUrl').value='';document.getElementById('npcChecked').checked=false;document.getElementById('overseasChecked').disabled=false;save()};
 // NPC及び関係者にチェックすると、海外レース事前申請の欄は使えなくする
 document.getElementById('npcChecked').addEventListener('change',e=>{const o=document.getElementById('overseasChecked');o.disabled=e.target.checked;if(e.target.checked)o.checked=false});
-window.editChar=async id=>{const c=db.characters.find(x=>x.id===id);if(!c)return;const r=await openFormModal({title:c.npc?'NPC及び関係者を編集':'キャラクターを編集',subtitle:'現在の登録内容を読み込んでいます',fields:[{key:'name',label:c.npc?'名前':'キャラクター名',value:c.name,required:true},{key:'url',label:'プロフィールURL',value:c.url||'',placeholder:'https://example.com/'},{key:'memo',label:'一言メモ（任意・100文字まで）',value:charMemo(c),maxlength:100,hint:c.npc?'':'キャラクターの一覧と、「情報を画像出力」の画像に表示されます。'},{key:'overseas',label:'海外レース事前申請を確認済み',type:'checkbox',value:!!c.overseas,show:v=>!v.npc},{key:'npc',label:'NPC及び関係者として扱う',type:'checkbox',value:!!c.npc,hint:'NPC及び関係者として扱うキャラクターは、基本出走管理等の項目で選択候補として登場はしません。'}],
+window.editChar=async id=>{const c=db.characters.find(x=>x.id===id);if(!c)return;const r=await openFormModal({title:c.npc?'NPC及び関係者を編集':'キャラクターを編集',subtitle:'現在の登録内容を読み込んでいます',fields:[{key:'name',label:c.npc?'名前':'キャラクター名',value:c.name,required:true},{key:'url',label:'プロフィールURL',value:c.url||'',placeholder:'https://example.com/'},{key:'memo',label:'一言メモ（任意・100文字まで）',value:charMemo(c),maxlength:100,hint:c.npc?'':'キャラクターの一覧に表示されます。テキストコピーや画像に入れるかどうかは、一覧の上のチェックで選べます。'},{key:'overseas',label:'海外レース事前申請を確認済み',type:'checkbox',value:!!c.overseas,show:v=>!v.npc},{key:'npc',label:'NPC及び関係者として扱う',type:'checkbox',value:!!c.npc,hint:'NPC及び関係者として扱うキャラクターは、基本出走管理等の項目で選択候補として登場はしません。'}],
  validate:v=>{if(v.npc&&!c.npc){const n=db.entries.filter(e=>e.charId===c.id).length,b=db.bonds.filter(x=>x.a===c.id||x.b===c.id).length;if(n||b)return {npc:`出走予定${n}件・絆スキル${b}件が登録されているため、NPC及び関係者にはできません。先に削除してください。`}}return null}});
  if(!r)return;c.name=r.name;c.url=r.url;const memo=String(r.memo||'').trim();if(memo)c.memo=memo;else delete c.memo;if(r.npc){c.npc=true;c.overseas=false}else{delete c.npc;c.overseas=r.overseas}save()};
 window.delChar=id=>{const target=db.characters.find(c=>c.id===id);if(!confirm(target&&target.npc?'NPC及び関係者を削除します。よろしいですか？':'キャラクターを削除すると、関連する出走情報と絆スキルの登録は解除されます。絆スキルの取得・使用履歴は開催ログに残ります。よろしいですか？'))return;db.characters=db.characters.filter(c=>c.id!==id);db.entries=db.entries.filter(e=>e.charId!==id);db.bonds=db.bonds.filter(b=>b.a!==id&&b.b!==id);save()};
@@ -1360,6 +1368,7 @@ document.getElementById('regenerateTurnNames').addEventListener('click',()=>{if(
 document.getElementById('bondSearch').addEventListener('input',drawBondList);
 document.getElementById('bondSort').addEventListener('change',drawBondList);
 document.getElementById('charListSort').addEventListener('change',render);
+setupMemoOutput();
 document.getElementById('copyCharacterList').addEventListener('click',()=>copyListText(characterListText(),'出走者一覧'));
 document.getElementById('copyEntryList').addEventListener('click',()=>copyListText(entryListCompactText(),'出走予定一覧（簡潔形式）'));
 document.getElementById('copyEntryListDetail').addEventListener('click',()=>copyListText(entryListText(),'出走予定一覧（詳細形式）'));
