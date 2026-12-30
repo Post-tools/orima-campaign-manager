@@ -461,5 +461,29 @@ const SAMPLE=`【出走者】ソロステージ
   check('名称：名称の無いテンプレートを呼び出すと「絆スキル」になる',app.ctx.bondName()==='絆スキル');
 }
 
+// ---- 出走予定の一言メモ ----
+{
+  const d=sampleDb();
+  d.characters[0].memo='逃げが得意';
+  d.entries=[{id:'e1',charId:'c1',turn:1,type:'対象外レース',race:'有マ記念',note:'申請の文章',sourceUrl:'',cancelled:false}];
+  const app=appWith(d),$=id=>app.ctx.document.getElementById(id),saved=()=>JSON.parse(app.store.get('ori-uma-manager-v2')).entries;
+  const compact=()=>app.ctx.entryListCompactText(),detail=()=>app.ctx.entryListText();
+  check('出走メモ：メモの無い古いデータでは何も増えない',!$('entryList').innerHTML.includes('メモ：')&&!compact().includes('メモ：')&&!detail().includes('メモ：'));
+  app.els.set('entryChar',fakeElement());app.els.set('entryTurn',fakeElement());app.els.set('entryType',fakeElement());
+  const add=(turn,memo)=>{$('entryChar').value='c2';$('entryTurn').value=String(turn);$('entryType').value='対象外レース';$('otherRace').value='レース'+turn;$('entryNote').value='申請'+turn;$('entryMemo').value=memo;$('addEntry').onclick()};
+  add(1,' <b>確認</b>済み ');
+  check('出走メモ：備考と別に保存され、欄が空に戻る',saved().at(-1).memo==='<b>確認</b>済み'&&saved().at(-1).note==='申請1'&&$('entryMemo').value==='',short(saved()));
+  check('出走メモ：一覧に記号がそのままの文字で出る',$('entryList').innerHTML.includes('メモ：&lt;b&gt;確認&lt;/b&gt;済み'));
+  check('出走メモ：開催ログには載らない',!JSON.parse(app.store.get('ori-uma-manager-v2')).logs.some(l=>l.body.includes('確認')));
+  add(3,' ');
+  check('出走メモ：書かなければ項目が増えない',saved().length===3&&!('memo' in saved().at(-1)));
+  check('出走メモ：はじめは2種類のコピーに入り、画像には入らない',compact().includes('  メモ：')&&detail().includes('   メモ：')&&app.run('memoOutput().entryImage')===false);
+  $('entryMemoInCopy').checked=false;$('entryMemoInCopy').onchange();$('entryMemoInImage').checked=true;$('entryMemoInImage').onchange();
+  check('出走メモ：チェックを外すとコピーに入らず、備考は残る',!compact().includes('メモ：')&&!detail().includes('メモ：')&&compact().includes('備考：申請1'));
+  check('出走メモ：キャラクターの一言メモの選択は変わらない',short(app.run('memoOutput()'))===short({copy:true,image:false,entryCopy:false,entryImage:true})&&app.ctx.characterListText().includes('メモ：逃げが得意'));
+  const old=loadApp({'ori-uma-manager-memo-output-v1':'{"copy":false,"image":true}'});
+  check('出走メモ：前の版で保存した選択はそのまま使える',short(old.run('memoOutput()'))===short({copy:false,image:true,entryCopy:true,entryImage:false}));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
