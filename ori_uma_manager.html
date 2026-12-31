@@ -1168,10 +1168,12 @@ function bondRequestOf(note){
  // 「絆スキル」と書かれた申請は基本2人用、それ以外の名前（アオハル魂など）は1人用として扱う（本人の決定）
  const forTwo=t=>templateKey(t).includes('絆スキル');
  const label=t=>templateKey(t).includes('アオハル魂')?'アオハル魂':bondName(); // 申請に力の名前が無いときに使う呼び名
- if(kept.length){const text=kept.map(k=>k.text).join('\n');return {level:BOND_DOUBT.test(text)?'maybe':'yes',sentence:false,text,label:label(kept[0].head),pair:kept.some(k=>forTwo(k.head+k.text))}}
+ // 1つのキャンペーンで使う力は基本1種類。例外で2種類が一緒に書かれていたら、片方を黙って落とさないよう、自動では選ばずに知らせる
+ const all=kept.map(k=>k.head+k.text).join('\n')+'\n'+rest,mixed=forTwo(all)&&names.some(n=>!n.includes('絆スキル')&&templateKey(all).includes(n));
+ if(kept.length){const text=kept.map(k=>k.text).join('\n');return {level:BOND_DOUBT.test(text)?'maybe':'yes',sentence:false,text,label:label(kept[0].head),pair:kept.some(k=>forTwo(k.head+k.text)),mixed}}
  if(!has(rest))return null;
  const sure=rest.split(/[。\n]/).some(t=>has(t)&&BOND_USE.test(templateKey(t)))&&!BOND_DOUBT.test(rest);
- return {level:sure?'yes':'maybe',sentence:true,text:rest.trim(),label:label(rest),pair:forTwo(rest)};
+ return {level:sure?'yes':'maybe',sentence:true,text:rest.trim(),label:label(rest),pair:forTwo(rest),mixed};
 }
 // 1人用の力を申請から新しく登録するときの、力の名前と型を読む。名前は「…」の中、（名前／型）、【見出し】末脚 のように名前だけ、「絆スキルの末脚を使用」の順に探す。
 // 返り値：{name:申請に書かれた名前か '',types:[書かれていた型の名前]}
@@ -1203,6 +1205,8 @@ function resolveBondRequest(note,charId,choice,uses,edit={}){
  const forPair=others.length>0||/との|と\s*$|×/m.test(req.text); // 相手が書かれている＝2人用の申請。1人用としては登録しない
  const power=soloPowerOf(req);
  out.canNew=!forPair;
+ const both='2種類の力が書かれています。自動では1つも選びません。使うものを確かめてください';
+ if(!free.length&&forPair&&req.mixed){out.message=both;return out}
  if(!free.length&&forPair){out.message=owned.length?`使える${bondName()}がありません（使用済み）。出走予定だけを登録します`:`2人用の${bondName()}の登録がありません。出走予定だけを登録します`;return out}
  const startNew=()=>{
   const taken=n=>!!sameSoloBond(charId,n)||uses.some(u=>u.charId===charId&&u.newName===n);
@@ -1213,6 +1217,7 @@ function resolveBondRequest(note,charId,choice,uses,edit={}){
   else out.pick='new';
  };
  if(choice!==undefined){if(choice==='new'&&out.canNew)startNew();else out.pick=out.options.some(o=>o.key===choice)?choice:'';return out}
+ if(req.mixed){out.hint=both;return out}
  if(req.level!=='yes')return out;
  // 相手の名前、無ければ関係性名・力の名前で候補をしぼる。1つに決まるときだけ自動で選ぶ
  const partner=o=>bondSolo(o.b)?'':templateKey(nameOf(o.s==='A'?o.b.b:o.b.a));
