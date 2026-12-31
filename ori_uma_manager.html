@@ -192,7 +192,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li><b>テンプレートから読み込む</b>：掲示板の出走申請を貼り付けて、何人分でもまとめて登録できます。
 <ol>
 <li>「テンプレートから読み込む」を開き、申請を貼り付けます。1レースにつき1つのテンプレートです（同じ人が何レース申請しても、テンプレートを繰り返す形）。<br>例：<br><code>https://（そのレスのURL）<br>【出走者】サンプルA<br>【時期】3月後半<br>【出走レース名】大阪杯<br>【備考】</code></li>
-<li><b>【氏名】【希望レース】【希望ダイス】【アオハル魂】の書式</b>も読めます。2つの書式を混ぜて貼っても大丈夫です。希望ダイスとアオハル魂は備考に入ります（空欄なら入りません）。時期は、対象レースなら登録してある開催ターンが自動で入り、それ以外のレースは確認の表で選びます（下の「アプリの日程」を使うと、対象レース以外も自動で入ります）。</li>
+<li><b>【氏名】【希望レース】【希望ダイス】【<span data-bond-name>絆スキル</span>】の書式</b>も読めます。2つの書式を混ぜて貼っても大丈夫です。【<span data-bond-name>絆スキル</span>】の所は、「この力の名称」に付けた名前の見出しです。希望ダイスや、ほかの見出し（【意気込み】など）の内容は、見出しつきで備考に入ります（空欄なら入りません）。時期は、対象レースなら登録してある開催ターンが自動で入り、それ以外のレースは確認の表で選びます（下の「アプリの日程」を使うと、対象レース以外も自動で入ります）。</li>
 <li><b>アプリの日程から時期を入れる（任意）</b>：「キャンペーン」タブのスケジュール設定で、ターン名称を自動生成の「1/2（前半・後半）」にして「アプリ「ウマ娘」のレース日程を使う」にチェックを入れると、時期の書かれていない申請に、アプリの日程から時期が入ります（はじめはオフです）。
 <ul>
 <li><b>優先する順番</b>：申請に書かれた時期 → 対象レースに登録した開催ターン → アプリの日程、の順です。アプリの日程で入った時期は、確認の表で変えられます。</li>
@@ -202,10 +202,10 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li>「日本ダービー」と「東京優駿」のような別名や、「ホープフルS」のような略し方も読みます。サウジカップなど日程に無いレースは、表で選びます。</li>
 <li>日程はこのツールの中に持っているので、アプリの更新では自動で変わりません。違うときは、対象レースに正しい開催ターンで登録すると、そちらが使われます。実際の競馬の日程とは違う所があります。</li>
 </ul></li>
-<li><b>絆スキルの使用申請</b>：備考の「〇〇との絆スキル（関係性／型）を使用いたします」のような文や【絆スキル申請】のような見出しの行、【アオハル魂】の欄に申請があると、確認の表の備考の下に出ます。使う絆スキルが1つに決まれば自動で選ばれ、決まらないときは表で選びます。「登録する」を押すと、出走予定と一緒に使用済みになります（使用時期とレース名も入ります）。
+<li><b>絆スキルの使用申請</b>：備考の「〇〇との絆スキル（関係性／型）を使用いたします」のような文や【絆スキル申請】のような見出しの行、「この力の名称」に付けた名前の見出し（【<span data-bond-name>絆スキル</span>】）に申請があると、確認の表の備考の下に出ます。使う絆スキルが1つに決まれば自動で選ばれ、決まらないときは表で選びます。「登録する」を押すと、出走予定と一緒に使用済みになります（使用時期とレース名も入ります）。
 <ul>
 <li>見出しの無い文章は、相手の名前か関係性名が登録と合い、「使用します」と言い切っているときだけ自動で選ばれます。型が違うときは選ばれません。「使用しません」「次回使います」「使えますか？」などは「申請かもしれません」と出るので、使用済みにするかどうかを選んでください。</li>
-<li><b>1人用と2人用の見分け方</b>：「絆スキル」と書かれた申請は2人用、アオハル魂など別の名前の申請は1人用として扱います。1人用は、先に登録しておかなくても、申請から新しく登録して使用済みにします。そのときは「1人用として新しく登録し、使用済みにします」と黄色い枠で出て、力の名前と型を直せます（申請に型が無ければ「型なし」になります）。絆スキルの申請に相手の名前が無いときは、お知らせだけが出ます。</li>
+<li><b>1人用と2人用の見分け方</b>：「絆スキル」と書かれた申請は2人用、それ以外の名前の申請は1人用として扱います。1人用は、先に登録しておかなくても、申請から新しく登録して使用済みにします。そのときは「1人用として新しく登録し、使用済みにします」と黄色い枠で出て、力の名前と型を直せます（申請に型が無ければ「型なし」になります）。絆スキルの申請に相手の名前が無いときは、お知らせだけが出ます。</li>
 <li><b>使用回数</b>：「2回使用します」のように書かれていれば、その回数分を使用済みにします。書かれていなければ1回分です（「2回目」は1回分）。回数は確認の表で変えられます。相手が2人書かれた絆スキルの申請は、1レースで2回まで使える設定なら、両方が選ばれます。</li>
 <li>申請の回数が使用上限を超えるときや、回数がはっきり読み取れないときは、自動では選ばずにお知らせします。</li>
 <li>2人用で登録がまだ無い人と、使用上限（キャンペーン全体・1レース）に達している人は、出走予定だけが登録されます。</li>
@@ -321,7 +321,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <label>備考（PL申請内容）</label><textarea id="entryNote" class="auto-grow" rows="1" placeholder="絆スキル使用申請など"></textarea>
 <label for="entryMemo">一言メモ（任意・100文字まで）</label><input id="entryMemo" maxlength="100" placeholder="例：申請を確認済み">
 <label>参考URL（任意）</label><input id="entrySourceUrl" type="url" placeholder="https://...">
-<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div></div></details><details class="card reg-box" data-reg-mode="bulk" id="entryTemplateImport"><summary><span>テンプレートから読み込む <span class="muted">掲示板の出走申請を貼り付け</span></span></summary><div class="reg-body"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形か、【氏名】【希望レース】【希望ダイス】【アオハル魂】の形の申請を貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="https://（レスのURL・無くてもよい）&#10;【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><p class="muted" style="margin:2px 0 8px">申請元（掲示板の書き込み）のURLは、レスのURLだけの行をそのレスのテンプレートの上に貼ると、その下のテンプレートすべてに入ります（次のURLだけの行まで）。確認の表で1行ずつ入れることもできます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" class="primary" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details></div><details class="card" id="overseasLimitDetails" data-race-show="海外レース" style="margin:12px 0"><summary><span data-race-text="overseas">海外レース</span>の出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted"><span data-race-text="overseas">海外レース</span>の出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> <span data-race-text="overseas">海外レース</span>出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの<span data-race-text="overseas">海外レース</span>出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと<span data-race-text="overseas">海外レース</span>の出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div style="display:flex;gap:4px 18px;flex-wrap:wrap;margin:6px 0"><label><input id="entryMemoInCopy" type="checkbox" style="width:auto"> 一言メモをテキストコピーに入れる</label><label><input id="entryMemoInImage" type="checkbox" style="width:auto"> 一言メモを画像に入れる</label><label><input id="finishedOutCopy" type="checkbox" style="width:auto"> 開催済みをテキストコピーに入れない</label><label><input id="finishedOutImage" type="checkbox" style="width:auto"> 開催済みを画像に入れない</label></div><div id="finishedOutBox" style="display:none;margin:6px 0"><label for="finishedTurn">どこまで開催済みにするか</label><select id="finishedTurn"></select><p class="muted" id="finishedOutNote" style="margin:4px 0 8px"></p></div><div id="entryList"></div></details>
+<div class="actions"><button class="primary" id="addEntry">出走予定を登録</button></div></div></details><details class="card reg-box" data-reg-mode="bulk" id="entryTemplateImport"><summary><span>テンプレートから読み込む <span class="muted">掲示板の出走申請を貼り付け</span></span></summary><div class="reg-body"><p class="muted">【出走者】【時期】【出走レース名】【備考】の形か、【氏名】【希望レース】【希望ダイス】【<span data-bond-name>絆スキル</span>】の形の申請を貼り付けます。何人分を続けて貼っても読めます。「読み取る」を押すと確認の表が出て、まだ登録はされません。</p><label for="entryTemplateText">テンプレート</label><textarea id="entryTemplateText" rows="6" placeholder="https://（レスのURL・無くてもよい）&#10;【出走者】キャラクター名&#10;【時期】2月前半&#10;【出走レース名】レース名&#10;【備考】"></textarea><p class="muted" style="margin:2px 0 8px">申請元（掲示板の書き込み）のURLは、レスのURLだけの行をそのレスのテンプレートの上に貼ると、その下のテンプレートすべてに入ります（次のURLだけの行まで）。確認の表で1行ずつ入れることもできます。テンプレートに【申請元】の行があれば、それを使います。</p><div class="actions"><button type="button" class="primary" id="entryTemplateRead">読み取る</button></div><div id="entryTemplatePreview"></div></div></details></div><details class="card" id="overseasLimitDetails" data-race-show="海外レース" style="margin:12px 0"><summary><span data-race-text="overseas">海外レース</span>の出走数管理（任意設定）</summary><div style="padding-top:10px"><p class="muted"><span data-race-text="overseas">海外レース</span>の出走回数に関する制限を設定します。</p><div class="card"><label><input id="manageOverseasLimit" type="checkbox" style="width:auto"> <span data-race-text="overseas">海外レース</span>出走可能数を管理する</label><div class="grid"><div><label for="overseasEntryLimit">キャラクター1人あたりの<span data-race-text="overseas">海外レース</span>出走上限</label><input id="overseasEntryLimit" type="number" min="1" step="1" value="2"></div><div class="muted" style="align-self:end;padding:8px 0">チェックを外すと<span data-race-text="overseas">海外レース</span>の出走回数を制限しません。</div></div></div></div></details><details class="card" id="entryScheduleDetails"><summary>出走予定一覧（クリックして開く）</summary><div class="grid"><div><label>閲覧するキャラクター</label><select id="entryFilterChar"><option value="">全キャラクター</option></select></div><div><label>並び替え</label><select id="entrySort"><option value="turnAsc">開催順（早い順）</option><option value="turnDesc">開催順（遅い順）</option><option value="charAsc">キャラクター名順</option><option value="raceAsc">レース名順</option><option value="typeAsc">出走区分順</option></select></div></div><div class="muted" id="entryCount"></div><div class="actions"><button type="button" class="small primary" id="copyEntryList">出走予定一覧をテキストコピー</button><button type="button" class="small" id="copyEntryListDetail">出走予定一覧を詳細形式でコピー</button></div><div style="display:flex;gap:4px 18px;flex-wrap:wrap;margin:6px 0"><label><input id="entryMemoInCopy" type="checkbox" style="width:auto"> 一言メモをテキストコピーに入れる</label><label><input id="entryMemoInImage" type="checkbox" style="width:auto"> 一言メモを画像に入れる</label><label><input id="finishedOutCopy" type="checkbox" style="width:auto"> 開催済みをテキストコピーに入れない</label><label><input id="finishedOutImage" type="checkbox" style="width:auto"> 開催済みを画像に入れない</label></div><div id="finishedOutBox" style="display:none;margin:6px 0"><label for="finishedTurn">どこまで開催済みにするか</label><select id="finishedTurn"></select><p class="muted" id="finishedOutNote" style="margin:4px 0 8px"></p></div><div id="entryList"></div></details>
 </section>
 <section id="bonds" class="panel hidden">
 <div class="campaign-toolbar"><h2><span data-bond-name>絆スキル</span>管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('bonds')"><span data-bond-name>絆スキル</span>状況を画像出力</button></div></div>
@@ -1438,6 +1438,7 @@ function entryRuleProblem(entries,c,turn,type,race){
 const ENTRY_TEMPLATE_KEYS={'出走者':'name','時期':'period','出走レース名':'race','レース名':'race','備考':'note','申請元':'sourceUrl','参考URL':'sourceUrl','URL':'sourceUrl'};
 // 「【氏名】／【希望レース】／【希望ダイス】／【アオハル魂】」の書式の見出し。【氏名】の行も1件の始まりになる。希望ダイスとアオハル魂は、見出しつきで備考に入れる。
 // 今までの書式の備考の中に【希望ダイス】などがあるときは、今まで通り備考の続きとして残す（【氏名】だけは、次の人の申請の始まりとして読む）
+// それ以外の見出し（「この力の名称」に付けた名前の見出しや【意気込み】など）は extras に入れ、見出しつきで備考に残す（使用申請かどうかは bondRequestOf が見出しの名前で見分ける）
 const ENTRY_REQUEST_KEYS={'氏名':'name','希望レース':'race','希望ダイス':'dice','アオハル魂':'power'};
 // 見出しの後ろに残っている募集側の説明書き。この文のときだけ消す（参加者が書いた（…）は消さない）
 const ENTRY_REQUEST_HINTS={dice:/[（(]\s*G2以下のレースで振るスパートダイスの最大数\s*[）)]/i,power:/[（(]\s*オート燃焼が必要な場合のみ\s*[）)]/};
@@ -1458,7 +1459,8 @@ function parseEntryTemplates(text){
    let k=ENTRY_TEMPLATE_KEYS[head.toUpperCase()]||ENTRY_TEMPLATE_KEYS[m[1].trim()]||null;
    if(req&&(req==='name'||(cur&&(cur.request||key!=='note'))))k=req;
    if(!k&&cur&&key==='note'){cur.note+='\n'+raw;return} // 備考の中の「【絆スキル申請】…」のような行は、備考の続きとして残す
-   if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:postUrl,multipleRaces:false,request:req==='name',dice:'',power:'',seen:{}};blocks.push(cur)}
+   if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:postUrl,multipleRaces:false,request:req==='name',dice:'',power:'',extras:[],seen:{}};blocks.push(cur)}
+   if(!k&&cur){cur.extras.push({head:m[1].trim(),text:m[2].trim()});key='extra';return} // 知らない見出しも、黙って捨てない
    key=cur?k:null;
    if(cur&&k){
     // 申請は1レースにつき1テンプレート。【時期】【出走レース名】が2回出てきたら、上書きして黙ってレースを落とさず、あとで問題として知らせる
@@ -1467,14 +1469,15 @@ function parseEntryTemplates(text){
    }
    return;
   }
+  if(cur&&key==='extra'){cur.extras.at(-1).text+='\n'+raw;return}
   if(cur&&['note','dice','power'].includes(key)){cur[key]+='\n'+raw;return} // 備考・希望ダイス・アオハル魂は、次の【…】行の前まで続けて読む
   // 【氏名】の書式では、見出しの次の行に書かれた名前・レース名も読む。レース名が2行あるときは、黙って落とさず問題として知らせる
   if(cur&&cur.request&&u&&['name','race','period'].includes(key)){if(!cur[key])cur[key]=u;else if(key==='race')cur.multipleRaces=true}
  });
  blocks.forEach(b=>{
   b.dice=cleanRequestValue('dice',b.dice);b.power=cleanRequestValue('power',b.power);
-  b.note=[b.note.trim(),b.dice&&`【希望ダイス】${b.dice}`,b.power&&`【アオハル魂】${b.power}`].filter(Boolean).join('\n'); // 空欄の項目は備考に入れない
-  delete b.seen;
+  b.note=[b.note.trim(),b.dice&&`【希望ダイス】${b.dice}`,b.power&&`【アオハル魂】${b.power}`,...b.extras.map(x=>({head:x.head,text:cleanRequestValue('power',x.text)})).filter(x=>x.text).map(x=>`【${x.head}】${x.text}`)].filter(Boolean).join('\n'); // 空欄の項目は備考に入れない
+  delete b.seen;delete b.extras;
  });
  return {blocks,errors:blocks.length?[]:['【出走者】または【氏名】の行が見つかりません']};
 }
