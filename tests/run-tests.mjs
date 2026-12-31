@@ -526,6 +526,16 @@ const SAMPLE=`【出走者】ソロステージ
   check('設定：ほかの欄に誤りがあっても、変えた欄は保存され、誤った値は入らない',x.app.errors.length===0&&x.saved().bondTypeAName==='攻め型'&&x.saved().perTurn===1,short(x.app.errors));
   x=start(sampleDb());x.change('turnCount','0');x.app.errors.length=0;x.change('bondTypeAName','攻め型');
   check('設定：ターン数を誤ったままほかの欄を変えても、ターン数とターン名称が残る',x.saved().turnCount===8&&x.saved().turnNames.length===8&&x.saved().turnNames[0]==='1月前半',short(x.saved()));
+  x=start(sampleDb());x.change('bondUseLimit','5');x.change('bondRaceLimit','2');x.change('bondRaceLimit','');
+  check('設定：1レースの使用上限を空欄にすると、注意は出ず1回になる',x.app.errors.length===0&&x.saved().bondUseLimit===5&&x.saved().bondRaceLimit===1&&x.app.ctx.bondRaceLimit()===1&&!x.$('bondRaceLimit').disabled,short([x.app.errors,x.saved()]));
+  check('設定：使用上限の折りたたみの見出しに、今の回数が出る',x.$('bondLimitNow').textContent==='（今は全体5回・1レース1回）'&&/<details class="card" id="bondLimitDetails"[^>]*>/.test(html)&&!/id="bondLimitDetails"[^>]* open/.test(html),x.$('bondLimitNow').textContent);
+  x.change('bondUseLimit','');
+  check('設定：全体が1回なら、見出しは「今は1回」',x.$('bondLimitNow').textContent==='（今は1回）');
+  check('設定：全体の使用上限を空欄にすると、注意は出ず1回になり、1レースの欄は選べなくなる',x.app.errors.length===0&&x.saved().bondUseLimit===1&&x.app.ctx.bondLimit()===1&&x.$('bondRaceLimit').disabled&&!x.app.ctx.bondListText().includes('1レース'),short([x.app.errors,x.saved()]));
+  x.change('bondUseLimit','0');
+  check('設定：使用上限の0は、今までどおり注意が出て保存されない',x.app.errors.length===1&&x.saved().bondUseLimit===1);
+  x=start(sampleDb());x.text();x.$('bondUseLimit').value='';x.$('bondRaceLimit').value='';await x.$('saveCampaign').onclick();
+  check('設定：空欄のまま「設定を保存」しても1回になる',!x.app.errors.some(e=>e.includes('使用上限'))&&x.saved().bondUseLimit===1&&x.saved().bondRaceLimit===1,short(x.app.errors));
   for(const id of ['saveCampaign','templateSaveNew']){
     x=start();x.text();await x.$(id).onclick();
     check(`設定：「${id}」ではターン数が未定なら注意が出て止まる`,x.app.errors.length===1&&x.app.errors[0].includes('通常ターン数')&&!x.app.store.has('ori-uma-manager-v2')&&!x.app.store.has('ori-uma-manager-campaign-templates-v1'),short(x.app.errors));
