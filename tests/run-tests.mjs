@@ -981,6 +981,67 @@ const SAMPLE=`【出走者】ソロステージ
   check('数えない：空にすると項目が消える',!('uncountedRaceNames' in a.run('db.campaign')));
 }
 
+// ---- 1ターンあたりの出走上限 ----
+{
+  const E=(id,turn,race,type='対象外レース')=>({id,charId:'c1',turn,type,race,cancelled:false});
+  const make=(perTurn,entries,names)=>{const d=sampleDb();d.campaign.perTurn=perTurn;if(names)d.campaign.uncountedRaceNames=names;d.entries=entries;return appWith(d)};
+  const P=(a,turn,race)=>a.run(`entryRuleProblem(db.entries,db.characters.find(c=>c.id==='c1'),${turn},'対象外レース','${race}')`);
+  for(const v of [1,0,'x',null])check(`1ターンの上限：${v}は1レースまで（今まで通りの文）`,P(make(v,[E('1',1,'A')]),1,'B')==='同じターンに登録済みです');
+  let a=make(2,[E('1',1,'A')]);
+  check('1ターンの上限：2なら別のレースをもう1つ・同じレースは不可',P(a,1,'B')===''&&P(a,1,'A')==='同じターンに登録済みです');
+  a=make(2,[E('1',1,'A'),E('2',1,'B')],['チーム戦']);
+  check('1ターンの上限：3つ目は止まり、数えないレースは足せる',P(a,1,'C')==='1ターンあたりの出走上限（2レース）を超えます'&&P(a,1,'チーム戦')==='');
+  check('1ターンの上限：上限内なら点検で知らせない',a.run('checkEntryScheduleIssues().length')===0);
+  a.run('db.campaign.perTurn=1');
+  check('1ターンの上限：1に戻すと点検で知らせる',a.run('checkEntryScheduleIssues()[0]').endsWith('ターン1に2件（A／B）'));
+  // 連続出走はターンで数え、記録は1回だけ
+  a=make(2,[E('1',1,'A')]);
+  const add=(t,n)=>a.run(`pushEntryRecord('c1',${t},'対象外レース','${n}','','')`),logs=()=>a.run("db.logs.filter(l=>l.category==='連続出走上限到達').map(l=>l.body)");
+  add(1,'B');const n0=logs().length;add(2,'C');add(2,'D');
+  check('1ターンの上限：連続出走はターンで数え、到達の記録は1回だけで、両方のレース名が載る',n0===0&&logs().length===1&&logs()[0].includes('A・B → ')&&a.run('streakStatus(db.entries[3])').startsWith('連続出走 2回')&&P(a,3,'X')==='連続出走上限を超えます',short(logs()));
+  // 申請の読み込み
+  a=make(2,[]);a.ctx.__t=['A','B','C'].map(n=>`【出走者】ソロステージ\n【時期】1月前半\n【出走レース名】${n}\n【備考】`).join('\n');
+  const rows=a.run("(()=>{const b=parseEntryTemplates(__t).blocks;return resolveEntryTemplateRows(b,{types:Object.fromEntries(b.map(x=>[x.line,'対象外レース']))}).map(r=>r.problem)})()");
+  check('1ターンの上限：申請の読み込みも2つまで',rows[0]===''&&rows[1]===''&&rows[2].includes('（2レース）を超えます'),short(rows));
+}
+
+// ---- 1レースの使用上限を、レースごとに数える ----
+{
+  const E=(id,turn,race,type='対象外レース')=>({id,charId:'c1',turn,type,race,cancelled:false});
+  const U=(n,turn,memo='',extra={})=>({id:'b'+n,a:'c1',b:'',relation:n===1?'アオハル魂':`アオハル魂（${n}回目）`,type:'型なし',usedA:true,usedTurnA:turn,usedWhenA:'',usedMemoA:memo,...extra});
+  const make=(entries,bonds,extra={})=>{const d=sampleDb();Object.assign(d.campaign,{perTurn:2,bondUseLimit:5,bondRaceLimit:2},extra);d.entries=entries;d.bonds=bonds;return appWith(d)};
+  const n=(a,race)=>a.run(`countBondRaceUses('c1',1,'${race}')`);
+  let a=make([E('1',1,'A')],[U(1,1,'逃げた'),U(2,1,'A')]);
+  check('レースごと：1レースだけのターンは今まで通り時期で数え、欄も出ない',n(a,'A')===2&&a.run("bondRaceFields('c1',turns()).length")===0&&a.run("bondUseRaceText(db.bonds[0],'A')")==='');
+  a=make([E('1',1,'A'),E('2',1,'B')],[U(1,1,'A'),U(2,1,'',{usedEntryRaceA:'A'}),U(3,1,'メモ')]);
+  check('レースごと：記録したレース名とメモで見分け、決められない記録はどちらにも数える',n(a,'A')===3&&n(a,'B')===1,`${n(a,'A')},${n(a,'B')}`);
+  check('レースごと：一覧の文字（メモと同じなら出さない・未選択を知らせる）',a.run("bondUseRaceText(db.bonds[0],'A')")===''&&a.run("bondUseRaceText(db.bonds[1],'A')")==='使用したレース：A'&&a.run("bondUseRaceText(db.bonds[2],'A')").includes('未選択'));
+  a.run('db.campaign.bondUseLimit=1');
+  check('レースごと：全体が1回なら欄も文字も出ない',a.run("bondRaceFields('c1',turns()).length")===0&&a.run("bondUseRaceText(db.bonds[1],'A')")===''&&a.run("bondRaceProblem('c1',turns(),{when:'0'})")===null);
+  // 「使用済みにする」画面
+  const V=(app,v,rest='')=>app.run(`bondRaceProblem('c1',turns(),${JSON.stringify(v)}${rest})`);
+  a=make([E('1',1,'A'),E('2',1,'B')],[U(1,1,'',{usedEntryRaceA:'A'}),U(2,1,'',{usedEntryRaceA:'A'})]);
+  const f=a.run("bondRaceFields('c1',turns())");
+  check('レースごと：2レース出ている時期だけ欄が出て、必須になる',f.length===1&&f[0].key==='race_0'&&f[0].required&&f[0].show({when:'0'})&&!f[0].show({when:'1'})&&f[0].options.map(o=>o.label).join()==='選択してください,A,B');
+  check('レースごと：上限に達したレースだけ止まる',V(a,{when:'0',race_0:'0'}).race_0.includes('「A」では、もう2回')&&V(a,{when:'0',race_0:'1'})===null);
+  // どのレースか決まらない古い記録が上限より多くても、編集で1つずつ直せる
+  a=make([E('1',1,'A'),E('2',1,'B')],[U(1,1),U(2,1),U(3,1)]);
+  check('レースごと：未選択の記録で止まるときは直し方を知らせ、編集では選べる',V(a,{when:'0',race_0:'1'}).race_0.includes('未選択の記録')&&V(a,{when:'0',race_0:'1'},",{b:db.bonds[0],side:'A'},true")===null);
+  // 2レース目を足す前に、今のレース名を残す
+  a=make([E('1',1,'A')],[U(1,1,'逃げた')]);
+  a.run("pushEntryRecord('c1',1,'対象外レース','B','','')");
+  check('レースごと：2レース目を登録しても、前の使用は元のレースの分のまま',n(a,'A')===1&&n(a,'B')===0&&a.run('db.bonds[0].usedEntryRaceA')==='A');
+  a=make([E('1',1,'A')],[U(1,1)],{bondUseLimit:1});a.run("pushEntryRecord('c1',1,'対象外レース','B','','')");
+  check('レースごと：全体が1回のキャンペーンでは、保存データに項目が増えない',!('usedEntryRaceA' in a.run('db.bonds[0]')));
+  // 申請の読み込み：同じターンの2レースで、それぞれ2回まで
+  a=make([],[]);a.ctx.__t=['A','B'].map(r=>`【氏名】ソロステージ\n【時期】1月前半\n【希望レース】${r}\n【希望ダイス】\n【アオハル魂】2回使用`).join('\n');
+  const res=a.run("(()=>{const b=parseEntryTemplates(__t).blocks,rows=resolveEntryTemplateRows(b,{types:Object.fromEntries(b.map(x=>[x.line,'対象外レース']))});return {p:rows.map(r=>[r.problem,r.bond&&r.bond.count,r.bond&&r.bond.message]),r:registerEntryTemplateRows(rows)}})()");
+  check('レースごと：申請の読み込みで、レースごとに2回ずつ使える',res.r.bondsUsed===4&&n(a,'A')===2&&n(a,'B')===2&&a.run('db.bonds.map(b=>b.usedEntryRaceA).join()')==='A,A,B,B',short(res));
+  // 取り消し・対象レースの改名
+  a.run("resetBondUse(db.bonds[3].id,'A')");
+  check('レースごと：使用を取り消すと、レース名も消える',!('usedEntryRaceA' in a.run('db.bonds[3]'))&&n(a,'B')===1);
+}
+
 // ---- 使い方の「まずはこの3つだけ」 ----
 {
   const at=html.indexOf('id="quickStart"'),box=html.slice(at,html.indexOf('</ol>',at));

@@ -138,7 +138,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li>キーボードでは Ctrl+Z（元に戻す）、Ctrl+Y（やり直し）でも操作できます。入力欄で文字を入力している間は、文字の取り消しが優先されます。</li>
 </ul></details>
 <details><summary>キャンペーン</summary><ul>
-<li><b>キャンペーン基本設定</b>：キャンペーン名、1ターンあたりの出走上限、連続出走上限、開催開始日、ターン数などを決めます。開催開始日は空欄でも進められます（その場合はターン番号で進行します）。</li>
+<li><b>キャンペーン基本設定</b>：キャンペーン名、1ターンあたりの出走上限、連続出走上限、開催開始日、ターン数などを決めます。開催開始日は空欄でも進められます（その場合はターン番号で進行します）。1ターンあたりの出走上限を2以上にすると、同じターンに別のレースをその数まで登録できます。連続出走は、レースの数ではなくターンで数えます。</li>
 <li><b>スケジュール設定</b>：ターンを進めない休止日や、ターンの名称（1/1〜1/4分割、第5週の追加など）を設定します。</li>
 <li><b>ターンの日程と名称</b>：13ターン以上あるときは、年ごとに折りたたまれます（月の無い名称なら12ターンごと）。見出しを押すと開き、名称を変えられます。</li>
 <li><b>対象レース設定</b>：対象レースの名前と開催ターンを登録します。</li>
@@ -154,7 +154,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li>書いたレースは、同じターンに別のレースとも登録でき、連続出走上限と海外レースの出走上限にも数えません。同じレースへの二重登録と、海外レースの事前申請の確認は、今まで通り働きます。</li>
 <li>レース名は、出走予定に登録する名前と同じに書いてください。「チーム戦 第1戦」「チーム戦 第2戦」のように名前が違うときは、それぞれ書きます。</li>
 <li>書いたレース名を消すと、登録済みの出走予定も数えるようになります。消したあとは「日程を点検する」で確認してください。</li>
-<li>絆スキルの「1レースで」の使用上限は、同じターンの分を合わせて数えます。</li>
+<li>絆スキルの「1レースで」の使用上限では、ここに書いたレースも1つのレースとして数えます。</li>
 </ul></li>
 <li><b>区分の名称を変える（任意）</b>：同じ「オプション」の中にあります。「対象レース」「対象外レース」「海外レース」の呼び名を、キャンペーンごとに変えられます。何もしなければ、この3つの名称のままです。
 <ul>
@@ -188,7 +188,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li><b>1件ずつ登録</b>：出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
 <li><b>出走予定一覧の折りたたみ</b>：13ターン以上のキャンペーンで11件以上あるときは、開催順の一覧が年ごと・ターンごとに折りたたまれ、今日のターン（日程が無ければ、いちばん後ろの出走予定）だけ開いています。閉じていても、テキストコピーや画像には全部入ります。</li>
 <li><b>備考（PL申請内容）と一言メモ</b>：備考は申請の内容を書く欄で、長い文章を入れると下に広がります。一言メモは「申請を確認済み」などの追記を100文字まで書ける欄です（任意）。あとから書くときは、出走予定一覧の「修正」を押します。<br>一言メモを、出走予定一覧のテキストコピーと画像（「出走状況を画像出力」とキャラクターの「情報を画像出力」）に入れるかどうかは、出走予定一覧の上のチェックで別々に選べます（はじめはテキストコピーだけに入ります）。</li>
-<li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります（「出走回数に数えないレース」に書いたレースは除きます）。連続出走上限に達するとメッセージで知らせます。</li>
+<li>同じレースへの二重登録や、1ターンあたりの出走上限・連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります（「出走回数に数えないレース」に書いたレースは除きます）。連続出走上限に達するとメッセージで知らせます。</li>
 <li><b>テンプレートから読み込む</b>：掲示板の出走申請を貼り付けて、何人分でもまとめて登録できます。
 <ol>
 <li>「テンプレートから読み込む」を開き、申請を貼り付けます。1レースにつき1つのテンプレートです（同じ人が何レース申請しても、テンプレートを繰り返す形）。<br>例：<br><code>https://（そのレスのURL）<br>【出走者】サンプルA<br>【時期】3月後半<br>【出走レース名】大阪杯<br>【備考】</code></li>
@@ -225,7 +225,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <details><summary>絆スキル（名称は変更できます）</summary><ul>
 <li>「絆スキル」は、シナリオの中で使う特別な力の総称です。別の名前で使うシナリオでは、「絆スキルの使用設定」の「この力の名称」で呼び名を変えられます（キャンペーンごとに保存され、過去の開催ログは変わりません）。</li>
 <li>同じ「絆スキルの使用設定」で、このキャンペーンで管理するか、使用上限、型とダイス式（効果）を決めます。</li>
-<li><b>使用上限</b>は、「使用上限を変える」を開くと、「キャンペーン全体で」と「1レースで」を別々に決められます（空欄なら、どちらも1回。全体が1回のときは、1レースの上限は使いません）。どちらも、キャラクターごとに、2人の組と1人の登録を合わせて数えます。同じ使用時期の分を同じレースとして数えるので、出走予定の時期を変えたときは、絆スキルの画面で使用記録の時期も直してください。</li>
+<li><b>使用上限</b>は、「使用上限を変える」を開くと、「キャンペーン全体で」と「1レースで」を別々に決められます（空欄なら、どちらも1回。全体が1回のときは、1レースの上限は使いません）。どちらも、キャラクターごとに、2人の組と1人の登録を合わせて数えます。「1レースで」は、同じターンに1レースだけ出ている人は使用時期で数えます。2レース以上出ている人は、使用済みにするときに「使用したレース」を選ぶ欄が出て、レースごとに数えます（申請の読み込みでは、申請のレースが自動で入ります）。出走予定の時期やレース名を変えたときは、絆スキルの画面で使用記録も直してください。</li>
 <li>1人だけの力を2回以上使えるキャンペーンでは、一覧の1枚の中に「1回目」「2回目」とまとまって並び、「もう1回使う」で足せます。2人の組は、1つの関係性につき1人1回です。</li>
 <li>キャラクターA・B、関係性名、スキル型（安定型 1d5+5／ギャンブル型 1d15）を入れて「関係性を登録」します。</li>
 <li>1人だけで持つ力は、「登録のしかた」で「1人」を選び、力の名前を入れて登録します。登録したあとで「1人」と「2人の組」は切り替えられないので、変えるときは削除して登録し直してください。</li>
@@ -298,7 +298,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <div data-race-show="対象レース"><p class="muted"><span data-race-text="targetRaceName">対象レース名</span>と開催ターンを編集できます。開催ターンを変更すると、表示日付も自動更新されます。</p>
 <div class="grid"><div><label for="targetRaceSort"><span data-race-text="target">対象レース</span>の並び替え</label><select id="targetRaceSort"><option value="turnAsc">開催順（早い順）</option><option value="registration">登録順</option><option value="turnDesc">開催順（遅い順）</option><option value="nameAsc">レース名順</option></select></div></div>
 <div class="grid"><div><label>レース名</label><input id="newTargetRaceName" placeholder="対象レース名"></div><div><label>開催ターン</label><select id="newTargetRaceTurn"></select></div></div>
-<div class="actions"><button id="addTargetRace"><span data-race-text="target">対象レース</span>を追加</button></div><div id="targetRaces"></div></div><details class="card" id="raceOptions" style="margin:12px 0"><summary>オプション<span class="muted" id="raceOptionsNow">（海外レース名の一覧／回数に数えないレース／区分の名称）</span></summary><div data-race-show="海外レース" style="margin-top:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #dce1e8"><h4 style="margin:0 0 6px;font-size:15px"><span data-race-text="overseasRaceName">海外レース名</span>の一覧（任意）</h4><p class="muted">ここに書いたレース名は、「テンプレートから読み込む」で自動的に「<span data-race-text="overseas">海外レース</span>」になります。空のままでも進行できます（そのときは、このキャンペーンで前に登録した区分を使います）。1行に1レース名を、申請でよく使われる書き方で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="overseasRaceNames" data-race-text="overseasRaceName">海外レース名</label><textarea id="overseasRaceNames" rows="5" placeholder="サウジカップ&#10;ドバイシーマクラシック&#10;香港カップ"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div><div style="margin-top:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #dce1e8"><h4 style="margin:0 0 6px;font-size:15px">出走回数に数えないレース（任意）</h4><p class="muted">チーム戦など、ここに書いたレースは、「同じターンに1レースまで」「連続出走上限」<span data-race-show="海外レース">「<span data-race-text="overseas">海外レース</span>の出走上限」</span>のどれにも数えません。どの区分のレースでも使えます。1行に1レース名を、出走予定に登録する名前で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="uncountedRaceNames">数えないレース名</label><textarea id="uncountedRaceNames" rows="3" placeholder="チーム戦 第1戦&#10;チーム戦 第2戦"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div><div style="margin-top:12px"><h4 style="margin:0 0 6px;font-size:15px">区分の名称を変える（任意）</h4><p class="muted">出走区分の呼び名を、このキャンペーンだけ変えられます（それぞれ20文字まで）。名前を消した区分は、選択肢や設定に出なくなります。もう一度名前を入れると元に戻ります。</p><div class="grid"><div><label for="raceTypeTarget">対象レースの名称</label><input id="raceTypeTarget" data-race-type-input="対象レース" maxlength="20" value="対象レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOther">対象外レースの名称</label><input id="raceTypeOther" data-race-type-input="対象外レース" maxlength="20" value="対象外レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOverseas">海外レースの名称</label><input id="raceTypeOverseas" data-race-type-input="海外レース" maxlength="20" value="海外レース" placeholder="使わない（出しません）"></div></div><p class="muted">画面・テキストコピー・画像・CSV・これから付く開催ログに使われ、過去の開催ログの文字は変わりません。変わるのは呼び名だけで、「海外レース」の事前申請や出走上限の働きは同じです。</p><div class="actions"><button type="button" class="small" id="raceTypeNamesReset">3つとも元の名称に戻す</button></div></div></details></div>
+<div class="actions"><button id="addTargetRace"><span data-race-text="target">対象レース</span>を追加</button></div><div id="targetRaces"></div></div><details class="card" id="raceOptions" style="margin:12px 0"><summary>オプション<span class="muted" id="raceOptionsNow">（海外レース名の一覧／回数に数えないレース／区分の名称）</span></summary><div data-race-show="海外レース" style="margin-top:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #dce1e8"><h4 style="margin:0 0 6px;font-size:15px"><span data-race-text="overseasRaceName">海外レース名</span>の一覧（任意）</h4><p class="muted">ここに書いたレース名は、「テンプレートから読み込む」で自動的に「<span data-race-text="overseas">海外レース</span>」になります。空のままでも進行できます（そのときは、このキャンペーンで前に登録した区分を使います）。1行に1レース名を、申請でよく使われる書き方で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="overseasRaceNames" data-race-text="overseasRaceName">海外レース名</label><textarea id="overseasRaceNames" rows="5" placeholder="サウジカップ&#10;ドバイシーマクラシック&#10;香港カップ"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div><div style="margin-top:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #dce1e8"><h4 style="margin:0 0 6px;font-size:15px">出走回数に数えないレース（任意）</h4><p class="muted">チーム戦など、ここに書いたレースは、「1ターンあたりの出走上限」「連続出走上限」<span data-race-show="海外レース">「<span data-race-text="overseas">海外レース</span>の出走上限」</span>のどれにも数えません。どの区分のレースでも使えます。1行に1レース名を、出走予定に登録する名前で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="uncountedRaceNames">数えないレース名</label><textarea id="uncountedRaceNames" rows="3" placeholder="チーム戦 第1戦&#10;チーム戦 第2戦"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div><div style="margin-top:12px"><h4 style="margin:0 0 6px;font-size:15px">区分の名称を変える（任意）</h4><p class="muted">出走区分の呼び名を、このキャンペーンだけ変えられます（それぞれ20文字まで）。名前を消した区分は、選択肢や設定に出なくなります。もう一度名前を入れると元に戻ります。</p><div class="grid"><div><label for="raceTypeTarget">対象レースの名称</label><input id="raceTypeTarget" data-race-type-input="対象レース" maxlength="20" value="対象レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOther">対象外レースの名称</label><input id="raceTypeOther" data-race-type-input="対象外レース" maxlength="20" value="対象外レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOverseas">海外レースの名称</label><input id="raceTypeOverseas" data-race-type-input="海外レース" maxlength="20" value="海外レース" placeholder="使わない（出しません）"></div></div><p class="muted">画面・テキストコピー・画像・CSV・これから付く開催ログに使われ、過去の開催ログの文字は変わりません。変わるのは呼び名だけで、「海外レース」の事前申請や出走上限の働きは同じです。</p><div class="actions"><button type="button" class="small" id="raceTypeNamesReset">3つとも元の名称に戻す</button></div></div></details></div>
 </section>
 <section id="characters" class="panel hidden">
 <h2>キャラクター管理</h2>
@@ -877,8 +877,37 @@ function bondUseTurn(b,side,schedule=turns()){
  const when=String(b['usedWhen'+side]||''),name=when.replace(/（[^（）]*）$/,'');
  return (schedule.find(t=>bondWhenLabel(t)===when)||schedule.find(t=>t.name===name)||{index:0}).index;
 }
-// 1レースで使った回数。1人が同じターンに出られるのは、回数に数えないレースを除いて1レースだけ（entryRuleProblem）なので、同じターンの使用を同じレースとして数える（数えないレースにも出るときは、合わせて数える）
-function countBondRaceUses(charId,turn,except){const schedule=turns();return db.bonds.reduce((n,b)=>n+bondSides(b).filter(s=>b[s.toLowerCase()]===charId&&b['used'+s]&&!(except&&except.b===b&&except.side===s)&&bondUseTurn(b,s,schedule)===turn).length,0)}
+// ----- どのレースで使ったか（使用記録の任意項目 usedEntryRaceA・usedEntryRaceB。出走予定のレース名） -----
+// その人がそのターンに出ているレース名（取消は除く。回数に数えないレースも、レースとしては別なので入れる）
+function racesInTurn(charId,turn){const seen=new Map();db.entries.forEach(e=>{if(e.charId===charId&&!e.cancelled&&Number(e.turn)===Number(turn)&&!seen.has(templateKey(e.race)))seen.set(templateKey(e.race),e.race)});return [...seen.values()]}
+// 使用記録のレース名。決められなければ ''。出走が1つだけのターンはそのレース、2つ以上なら記録したレース名（無い古い記録は、メモがレース名と同じとき）で見分ける
+function bondUseRace(b,side,turn=bondUseTurn(b,side)){
+ const races=racesInTurn(b[side.toLowerCase()],turn);if(races.length===1)return races[0];
+ const k=templateKey(b['usedEntryRace'+side]||b['usedMemo'+side]||b['usedRace'+side]);
+ return races.find(x=>templateKey(x)===k)||'';
+}
+// 1レースで使った回数。同じターンに2レース以上出ている人は、レースごとに数える（本人の決定）。どのレースか決められない記録は、使いすぎを防ぐため、どのレースでも1回分に数える（known を true にすると数えない）
+function countBondRaceUses(charId,turn,race,except,known=false){
+ const schedule=turns(),k=templateKey(race);
+ return db.bonds.reduce((n,b)=>n+bondSides(b).filter(s=>{
+  if(b[s.toLowerCase()]!==charId||!b['used'+s]||(except&&except.b===b&&except.side===s)||bondUseTurn(b,s,schedule)!==turn)return false;
+  const used=k?bondUseRace(b,s,turn):'';return used?templateKey(used)===k:!known;
+ }).length,0);
+}
+// 使用記録にレース名を残す。全体の上限が1回のキャンペーンでは使わないので、項目を増やさない
+function setBondUseRace(b,side,race){if(race&&bondLimit()>1)b['usedEntryRace'+side]=race;else delete b['usedEntryRace'+side]}
+// 出走が増えたり名前が変わったりする前に、今わかっているレース名を使用記録に残す（あとから見分けられなくなるのを防ぐ）
+function keepBondUseRaces(charId,turn){
+ if(bondLimit()===1)return;const schedule=turns();
+ db.bonds.forEach(b=>bondSides(b).forEach(s=>{if(b[s.toLowerCase()]===charId&&b['used'+s]&&bondUseTurn(b,s,schedule)===Number(turn)){const race=bondUseRace(b,s,Number(turn));if(race)setBondUseRace(b,s,race)}}));
+}
+// 一覧・コピー・画像に出す「使用したレース」。同じターンに2レース以上出ていて、メモだけではわからないときだけ文字を返す
+function bondUseRaceText(b,side){
+ if(bondLimit()===1||!b['used'+side])return '';
+ const turn=bondUseTurn(b,side);if(!turn||racesInTurn(b[side.toLowerCase()],turn).length<2)return '';
+ const race=bondUseRace(b,side,turn);
+ return race&&templateKey(race)===templateKey(b['usedMemo'+side]||b['usedRace'+side])?'':`使用したレース：${race||'未選択（「使用内容を編集」で選べます）'}`;
+}
 // 1人で何回も使う力は、使うたびに1件ずつ「アオハル魂」「アオハル魂（2回目）」…と保存されている（保存の形は変えない）。画面とコピーでは、同じ人・同じ名前・同じ型のものを1つにまとめる
 function bondBaseName(relation){return String(relation||'').replace(/（\d+回目）$/,'')}
 function groupBonds(list){
@@ -895,7 +924,7 @@ function nextBondName(base,taken){let name=base;for(let i=2;taken(name);i++)name
 function drawBondList(){
  const groups=currentBondGroups(),limit=bondLimit();
  document.getElementById('bondCount').textContent=`表示：${groups.length}件／登録：${groupBonds(db.bonds).length}件`;
- const useHtml=(b,side)=>`<div class="muted">使用時期：${esc(b['usedWhen'+side]||'未記録')}</div><div class="muted">メモ：${esc(b['usedMemo'+side]||b['usedRace'+side]||'なし')}</div>${sourceLink(b['usedSourceUrl'+side])}<button class="small" onclick="editBondUse('${b.id}','${side}')">使用内容を編集</button><button class="small danger" onclick="resetBondUse('${b.id}','${side}')">使用記録を取り消す</button>`;
+ const useHtml=(b,side)=>`<div class="muted">使用時期：${esc(b['usedWhen'+side]||'未記録')}</div>${bondUseRaceText(b,side)?`<div class="muted">${esc(bondUseRaceText(b,side))}</div>`:''}<div class="muted">メモ：${esc(b['usedMemo'+side]||b['usedRace'+side]||'なし')}</div>${sourceLink(b['usedSourceUrl'+side])}<button class="small" onclick="editBondUse('${b.id}','${side}')">使用内容を編集</button><button class="small danger" onclick="resetBondUse('${b.id}','${side}')">使用記録を取り消す</button>`;
  const full='<div class="muted">このキャンペーンの使用上限に達しているため、追加使用できません。</div>';
  const pairSide=(b,side)=>{const used=!!b['used'+side],charId=b[side.toLowerCase()],count=countBondUses(charId),exhausted=count>=limit;return `<div><div><b>${esc(nameOf(charId))}</b></div><div class="muted">使用回数：${count}／${limit}回</div><div class="muted">${used?'この関係性では使用済み':exhausted?'使用上限到達':'使用可能'}</div>${used?useHtml(b,side):exhausted?full:`<button class="small notused" onclick="markBondUsed('${b.id}','${side}')">使用する</button>`}</div>`};
  const soloBody=g=>{const uses=bondGroupUses(g),count=countBondUses(g[0].a),exhausted=count>=limit;return `<div><div><b>${esc(nameOf(g[0].a))}</b></div><div class="muted">使用回数：${count}／${limit}回</div>${limit===1||!uses.length||exhausted?`<div class="muted">${limit===1&&uses.length?'使用済み':exhausted?'使用上限到達':'使用可能'}</div>`:''}${uses.map((b,i)=>uses.length>1||limit>1?`<div style="margin-top:8px"><b>${i+1}回目</b>${useHtml(b,'A')}</div>`:useHtml(b,'A')).join('')}${exhausted?(uses.length&&limit===1?'':full):`<div style="margin-top:8px"><button class="small notused" onclick="useSoloBond('${g[0].id}')">${uses.length?'もう1回使う':'使用する'}</button></div>`}</div>`};
@@ -950,11 +979,19 @@ updateBackupStatus();
 // 出走予定には印を付けず、名前で毎回見分ける。数えない出走のターンは、連続出走では「出ていないターン」として扱う
 function uncountedRaceNames(){const v=db.campaign&&db.campaign.uncountedRaceNames;return Array.isArray(v)?v.map(x=>String(x??'').trim()).filter(Boolean):[]}
 function isUncountedRace(race){const k=templateKey(race);return !!k&&uncountedRaceNames().some(n=>templateKey(n)===k)}
-// 同じターンに両方は登録できない組み合わせか。片方でも数えないレースなら両方出られるが、同じレースへの二重登録は止める
-function sameTurnClash(raceA,raceB){return templateKey(raceA)===templateKey(raceB)||(!isUncountedRace(raceA)&&!isUncountedRace(raceB))}
+// 1ターンあたりの出走上限（キャンペーン基本設定）。項目が無い・正しくない古いデータは1レースとして扱う
+function perTurnLimit(){return Math.max(1,Math.floor(Number(db.campaign.perTurn))||1)}
+// そのターンにもう登録してあるレース（races）に、race を足せるか。足せるなら ''、同じレースの二重登録なら 'same'、1ターンの上限なら 'limit'。
+// 数えないレースは上限に関わらず足せて、上限の数にも入らない
+function sameTurnProblem(races,race){
+ if(races.some(x=>templateKey(x)===templateKey(race)))return 'same';
+ return !isUncountedRace(race)&&races.filter(x=>!isUncountedRace(x)).length>=perTurnLimit()?'limit':'';
+}
+function perTurnMessage(){return `1ターンあたりの出走上限（${perTurnLimit()}レース）を超えます`}
 function countedOverseas(charId,entries=db.entries){return entries.filter(e=>e.charId===charId&&e.type==='海外レース'&&!e.cancelled&&!isUncountedRace(e.race)).length}
 // 連続出走を数えるターン（取消・数えないレースを除き、重なりなし・小さい順）
 function countedTurns(entries){return [...new Set(entries.filter(e=>!e.cancelled&&!isUncountedRace(e.race)).map(e=>Number(e.turn)))].sort((a,b)=>a-b)}
+function countedInTurn(charId,turn){return db.entries.filter(e=>e.charId===charId&&!e.cancelled&&Number(e.turn)===Number(turn)&&!isUncountedRace(e.race))}
 function streakStatus({charId,turn,race}){
  if(isUncountedRace(race))return '出走回数に数えないレース';
  const seq=countedTurns(db.entries.filter(e=>e.charId===charId&&e.turn<=turn));
@@ -1073,7 +1110,7 @@ function entryListCompactText(){
 }
 function bondListText(){
  const groups=currentBondGroups(),limit=bondLimit(),sortLabel=document.getElementById('bondSort')?.selectedOptions?.[0]?.textContent||'',query=document.getElementById('bondSearch')?.value||'';
- const use=(b,s)=>[`      使用時期：${plainText(b['usedWhen'+s]||'未記録')}`,`      メモ：${plainText(b['usedMemo'+s]||b['usedRace'+s]||'なし')}`,...(b['usedSourceUrl'+s]?[`      使用時参考URL：${plainText(b['usedSourceUrl'+s])}`]:[])];
+ const use=(b,s)=>[`      使用時期：${plainText(b['usedWhen'+s]||'未記録')}`,...(bondUseRaceText(b,s)?[`      ${plainText(bondUseRaceText(b,s))}`]:[]),`      メモ：${plainText(b['usedMemo'+s]||b['usedRace'+s]||'なし')}`,...(b['usedSourceUrl'+s]?[`      使用時参考URL：${plainText(b['usedSourceUrl'+s])}`]:[])];
  const side=(b,s)=>{const id=b[s.toLowerCase()],used=!!b['used'+s],count=countBondUses(id);return [`   ${plainText(nameOf(id))}：${used?'使用済み':count>=limit?'使用上限到達':'未使用' }（${count}/${limit}回）`,...(used?use(b,s):[])]};
  const many=g=>[`   ${plainText(nameOf(g[0].a))}：使用済み（${countBondUses(g[0].a)}/${limit}回）`,...bondGroupUses(g).flatMap((b,i)=>[`    ${i+1}回目`,...use(b,'A')])];
  return [`【${bondName()}取得状況一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`検索条件：${plainText(query)||'なし'}`,`並び替え：${sortLabel}`,`表示件数：${groups.length}件`,...bondLimitLines(),'',...groups.flatMap((g,i)=>{const b=g[0],src=g.find(x=>x.sourceUrl);return [`【${i+1}】${plainText(bondTitle(b))}`,`   ${bondRelationWord(b)}：${plainText(bondGroupName(g))}`,`   スキル型：${plainText(b.type)}`,...(src?[`   参考URL：${plainText(src.sourceUrl)}`]:[]),...(bondGroupUses(g).length>1&&bondSolo(b)?many(g):bondSides(b).flatMap(s=>side(g.find(x=>x['used'+s])||b,s))),'']})].join('\n').trim();
@@ -1128,7 +1165,7 @@ function exportCharacterImage(id){
  entries.forEach(e=>{const t=turns()[e.turn-1];lines.push({type:'entry',text:`${t?.name||`ターン${e.turn}`}｜${t?.date||'日付未設定'}\n${raceTypeName(e.type)}：${e.race}${e.cancelled?'【取消済】':''}`});if(e.note)lines.push({type:'small',text:`備考：${e.note}`});if(charMemo(e)&&memoOutput().entryImage)lines.push({type:'small',text:`メモ：${charMemo(e)}`});if(e.cancelled&&e.cancelReason)lines.push({type:'small',text:`取消理由：${e.cancelReason}`})});
  lines.push({type:'section',text:`${bondName()}情報（${bonds.length}件）`});
  if(!bonds.length)lines.push({type:'normal',text:`登録された${bondName()}はありません。`});
- bonds.forEach(g=>{const b=g[0],side=b.a===id?'A':'B',uses=bondSolo(b)?bondGroupUses(g):g.filter(x=>x['used'+side]);lines.push({type:'bond',text:`${bondTitle(b)}｜${bondGroupName(g)||bondRelationWord(b)+'なし'}\n${b.type}\n${c.name}：${uses.length>1?`${uses.length}回使用済み`:uses.length?'使用済み':'未使用'}`});uses.forEach((u,i)=>{lines.push({type:'small',text:`${uses.length>1?`${i+1}回目｜`:''}使用時期：${u['usedWhen'+side]||'未記録'}`});lines.push({type:'small',text:`使用メモ：${u['usedMemo'+side]||u['usedRace'+side]||'なし'}`});if(u['usedSourceUrl'+side])lines.push({type:'small',text:`参考URL：${u['usedSourceUrl'+side]}`})})});
+ bonds.forEach(g=>{const b=g[0],side=b.a===id?'A':'B',uses=bondSolo(b)?bondGroupUses(g):g.filter(x=>x['used'+side]);lines.push({type:'bond',text:`${bondTitle(b)}｜${bondGroupName(g)||bondRelationWord(b)+'なし'}\n${b.type}\n${c.name}：${uses.length>1?`${uses.length}回使用済み`:uses.length?'使用済み':'未使用'}`});uses.forEach((u,i)=>{lines.push({type:'small',text:`${uses.length>1?`${i+1}回目｜`:''}使用時期：${u['usedWhen'+side]||'未記録'}`});if(bondUseRaceText(u,side))lines.push({type:'small',text:bondUseRaceText(u,side)});lines.push({type:'small',text:`使用メモ：${u['usedMemo'+side]||u['usedRace'+side]||'なし'}`});if(u['usedSourceUrl'+side])lines.push({type:'small',text:`参考URL：${u['usedSourceUrl'+side]}`})})});
  lines.push({type:'footer',text:`出力日：${new Date().toLocaleDateString('ja-JP')}｜オリウマ・シナリオマネージャー`});
  const width=1200,pad=64,lineHeight=34,contentWidth=width-pad*2;
  const measure=document.createElement('canvas').getContext('2d');let height=pad;
@@ -1187,7 +1224,7 @@ function exportStatusImage(kind){
   const limit=bondLimit();
   lines.push(...bondLimitLines(),'');
   if(!db.bonds.length)lines.push(`${bondName()}は登録されていません。`);
-  const useLines=(b,side)=>[`  使用時期：${b['usedWhen'+side]||'未記録'}`,`  メモ：${b['usedMemo'+side]||b['usedRace'+side]||'なし'}`,...(b['usedSourceUrl'+side]?[`  使用申請参考URL：${b['usedSourceUrl'+side]}`]:[])];
+  const useLines=(b,side)=>[`  使用時期：${b['usedWhen'+side]||'未記録'}`,...(bondUseRaceText(b,side)?[`  ${bondUseRaceText(b,side)}`]:[]),`  メモ：${b['usedMemo'+side]||b['usedRace'+side]||'なし'}`,...(b['usedSourceUrl'+side]?[`  使用申請参考URL：${b['usedSourceUrl'+side]}`]:[])];
   groupBonds(db.bonds).forEach(g=>{const b=g[0],src=g.find(x=>x.sourceUrl),uses=bondSolo(b)?bondGroupUses(g):[];lines.push(`${bondTitle(b)}｜${bondGroupName(g)||bondRelationWord(b)+'なし'}`,`${b.type}`);if(src)lines.push(`参考URL：${src.sourceUrl}`);
    if(uses.length>1){lines.push(`・${nameOf(b.a)}：${countBondUses(b.a)}/${limit}回｜使用済み`);uses.forEach((u,i)=>lines.push(` ${i+1}回目`,...useLines(u,'A')))}
    else for(const side of bondSides(b)){const x=g.find(y=>y['used'+side])||b,id=b[side.toLowerCase()],count=countBondUses(id),used=!!x['used'+side];lines.push(`・${nameOf(id)}：${count}/${limit}回｜${used?(bondSolo(b)?'使用済み':'この関係性で使用済み'):count>=limit?'使用上限到達':'使用可能'}`);if(used)lines.push(...useLines(x,side))}
@@ -1238,9 +1275,9 @@ function checkEntryScheduleIssues(){
   byCharTurn.get(key).push(e);
  }
  for(const list of byCharTurn.values()){
-  if(list.some((x,i)=>list.slice(i+1).some(y=>sameTurnClash(x.race,y.race)))){
+  if(list.some((x,i)=>sameTurnProblem(list.slice(0,i).map(y=>y.race),x.race))){
    const e=list[0];
-   issues.push(`【同一ターンの重複】${nameOf(e.charId)}：ターン${e.turn}に${list.length}件（${list.map(x=>x.race).join('／')}）`);
+   issues.push(`【同一ターンの重複】${nameOf(e.charId)}：ターン${e.turn}に${list.length}件（${list.map(x=>x.race).join('／')}${perTurnLimit()>1?`。1ターンあたりの上限は${perTurnLimit()}レース`:''}）`);
   }
  }
  const targetByName=new Map(getTargets().map(t=>[t.name,t]));
@@ -1346,7 +1383,10 @@ window.editTargetRace=async i=>{const t=getTargets()[i];if(!t)return;
   {key:'name',label:raceNameWord('対象レース'),value:t.name,required:true,hint:`名前を変えると、この${raceTypeName('対象レース')}の登録済み出走予定（現在${linked.length}件、取消済みを含む）のレース名も一緒に更新されます。開催ターンを変えても出走予定のターンは更新されないため、その状態で「日程を点検する」を押すと、ターンが一致しなくなった${raceTypeName('対象レース')}の出走予定は削除されます。`},
   {key:'turn',label:'開催ターン',type:'select',value:String(t.turn),required:true,options:turnOptions}],
   validate:v=>{const n=Number(v.turn),errs={};if(getTargets().some(x=>x!==t&&x.name===v.name))errs.name=`同じ名前の${raceTypeName('対象レース')}が登録済みです`;if(!Number.isInteger(n)||n<1||n>db.campaign.turnCount)errs.turn='開催ターンが現在のスケジュールにありません。選び直してください';return errs}});
- if(!r)return;const oldName=t.name;t.name=r.name;t.turn=Number(r.turn);if(oldName!==t.name){linked.forEach(e=>{e.race=t.name});if(isUncountedRace(oldName)&&!sharedName)db.campaign.uncountedRaceNames=parseOverseasRaceNames(uncountedRaceNames().map(n=>templateKey(n)===templateKey(oldName)?t.name:n).join('\n'))}save()};
+ if(!r)return;const oldName=t.name;t.name=r.name;t.turn=Number(r.turn);if(oldName!==t.name){
+  linked.forEach(e=>{if(!e.cancelled)keepBondUseRaces(e.charId,e.turn)});
+  const schedule=turns();db.bonds.forEach(b=>bondSides(b).forEach(s=>{if(b['usedEntryRace'+s]===oldName&&linked.some(e=>e.charId===b[s.toLowerCase()]&&Number(e.turn)===bondUseTurn(b,s,schedule)))b['usedEntryRace'+s]=t.name}));
+  linked.forEach(e=>{e.race=t.name});if(isUncountedRace(oldName)&&!sharedName)db.campaign.uncountedRaceNames=parseOverseasRaceNames(uncountedRaceNames().map(n=>templateKey(n)===templateKey(oldName)?t.name:n).join('\n'))}save()};
 window.deleteTargetRace=i=>{const t=getTargets()[i];if(!t)return;if(!confirm(`「${t.name}」を${raceTypeName('対象レース')}一覧から削除しますか？既存の出走記録は残ります。`))return;db.campaign.targetRaces.splice(i,1);save()};
 
 function createStreakAchievementLog(charId,completedTurn){
@@ -1361,7 +1401,7 @@ function createStreakAchievementLog(charId,completedTurn){
  if(segment.length!==limit)return;
  completedTurn=segment[segment.length-1].turn;
  const schedule=turns();
- const details=segment.map(e=>{const t=schedule.find(x=>x.index===e.turn);return `${t?.name||`ターン${e.turn}`}：${e.race}`;}).join(' → ');
+ const details=segment.map(e=>{const t=schedule.find(x=>x.index===e.turn);return `${t?.name||`ターン${e.turn}`}：${countedInTurn(charId,e.turn).map(x=>x.race).join('・')}`;}).join(' → ');
  const turnInfo=schedule.find(x=>x.index===completedTurn);
  const date=turnInfo?.date||localToday();
  db.logs.push({date,category:'連続出走上限到達',body:`対象ウマ娘：${nameOf(charId)}
@@ -1375,7 +1415,8 @@ function createStreakAchievementLog(charId,completedTurn){
 function entryRuleProblem(entries,c,turn,type,race){
  const id=c.id,active=entries.filter(e=>e.charId===id&&!e.cancelled);
  if(c.npc)return 'NPC及び関係者には出走予定を登録できません';
- if(active.some(e=>e.turn===turn&&sameTurnClash(e.race,race)))return '同じターンに登録済みです';
+ const inTurn=sameTurnProblem(active.filter(e=>e.turn===turn).map(e=>e.race),race);
+ if(inTurn)return inTurn==='limit'&&perTurnLimit()>1?perTurnMessage():'同じターンに登録済みです';
  if(!race)return 'レース名を入力してください';
  if(type==='海外レース'&&!c.overseas)return raceTypeName('海外レース')+'事前申請の確認が必要です';
  if(isUncountedRace(race))return '';
@@ -1610,11 +1651,11 @@ function partnersListed(text,partners,label){
 // extra={count:表で選んだ回数,more:[表で選んだ2つ目からの2人用]}
 // 返り値：null か {level,options:[{key,label}],pick,auto,message,max,count,plan,…}。key は「登録のid|A か B」。'new' は、1人用として新しく登録してから使用済みにする（isNew。fresh に力の名前と型。cont は、前に使った力の続き）。
 // plan が実際に使用済みにする分（1回の使用につき1つ。{key} か {name,type}）。pick が空なら plan も空で、使用済みにしない。max はこの行で使える回数。
-function resolveBondRequest(note,charId,choice,uses,edit={},turn=0,extra={}){
+function resolveBondRequest(note,charId,choice,uses,edit={},turn=0,extra={},race=''){
  if(db.campaign.manageBonds===false)return null;
  const req=bondRequestOf(note);if(!req)return null;
  const out={level:req.level,options:[],pick:'',auto:false,declined:choice==='none',message:'',hint:'',canNew:false,isNew:false,fresh:null,cont:'',max:0,count:0,solo:false,more:[],moreOptions:[],plan:[]};
- const limit=bondLimit(),raceLimit=bondRaceLimit(),left=limit-countBondUses(charId)-uses.filter(u=>u.charId===charId).length,raceLeft=raceLimit-countBondRaceUses(charId,turn);
+ const limit=bondLimit(),raceLimit=bondRaceLimit(),left=limit-countBondUses(charId)-uses.filter(u=>u.charId===charId).length,raceLeft=raceLimit-countBondRaceUses(charId,turn,race);
  if(left<=0){out.message=`${bondName()}の使用上限（${limit}回）に達しています。使用済みにはしません`;return out}
  if(raceLeft<=0){out.message=`${bondName()}の1レースの使用上限（${raceLimit}回）に達しています。使用済みにはしません`;return out}
  out.max=Math.min(left,raceLeft);
@@ -1802,7 +1843,7 @@ function resolveEntryTemplateRows(blocks,choices={}){
   const p=entryRuleProblem(db.entries.concat(accepted),c,row.turn,row.type,row.race);
   if(p)return fail(p);
   row.sourceUrl=safeSourceUrl(row.sourceUrl);
-  row.bond=resolveBondRequest(row.note,c.id,bondPicks[b.line],bondUses,bondNew[b.line],row.turn,bondExtra[b.line]);
+  row.bond=resolveBondRequest(row.note,c.id,bondPicks[b.line],bondUses,bondNew[b.line],row.turn,bondExtra[b.line],row.race);
   if(row.bond)row.bond.plan.forEach(p=>bondUses.push({charId:c.id,key:p.key||'new',newName:p.name||'',type:p.type}));
   accepted.push({charId:c.id,turn:row.turn,type:row.type,race:row.race,cancelled:false});
   return row;
@@ -1811,10 +1852,12 @@ function resolveEntryTemplateRows(blocks,choices={}){
 document.getElementById('addEntry').onclick=()=>{let id=document.getElementById('entryChar').value,turn=+document.getElementById('entryTurn').value,type=document.getElementById('entryType').value;let c=db.characters.find(x=>x.id===id);if(!c)return alert('先にキャラクターを登録してください');let race=type==='対象レース'?document.getElementById('targetRaceSelect').value:document.getElementById('otherRace').value.trim();const problem=entryRuleProblem(db.entries,c,turn,type,race);if(problem)return alert(problem);const sourceUrl=safeSourceUrl(document.getElementById('entrySourceUrl').value);if(document.getElementById('entrySourceUrl').value.trim()&&!sourceUrl)return alert('参考URLは http:// または https:// から始まるURLを入力してください');const note=document.getElementById('entryNote').value.trim();pushEntryRecord(id,turn,type,race,note,sourceUrl,document.getElementById('entryMemo').value.trim());document.getElementById('entrySourceUrl').value='';document.getElementById('entryMemo').value='';save()};
 // 出走予定を1件足し、開催ログ（出走申請・連続出走上限到達）を残す。保存（save）は呼ぶ側で行う。
 function pushEntryRecord(id,turn,type,race,note,sourceUrl,memo=''){
+ keepBondUseRaces(id,turn);
  db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false,...(memo?{memo}:{})});
  const turnInfo=turns().find(t=>t.index===turn);
  db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${raceTypeName(type)}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});
- if(!isUncountedRace(race))createStreakAchievementLog(id,turn);
+ // 同じターンの2レース目からは、連続出走の数が変わらないので記録しない
+ if(!isUncountedRace(race)&&countedInTurn(id,turn).length===1)createStreakAchievementLog(id,turn);
 }
 // 確認の表。読み取った内容と、表で選んだ区分・URLを覚えておき、変えるたびに照らし合わせ直す。
 let entryTemplateState=null;
@@ -2026,10 +2069,10 @@ function registerEntryTemplateRows(rows){
    if(!p.key){
     // 1人用の力は取得の申請が無く、使用の申請だけが届く。取得のログは付けず、使用のログだけを残す
     const b=newSoloBond(r.charId,p.name,p.type);
-    db.bonds.push(b);recordBondUse(b,'A',turn,r.race,r.sourceUrl);bondsUsed++;return;
+    db.bonds.push(b);recordBondUse(b,'A',turn,r.race,r.sourceUrl,r.race);bondsUsed++;return;
    }
    const at=p.key.lastIndexOf('|'),b=db.bonds.find(x=>x.id===p.key.slice(0,at));
-   if(b&&turn&&recordBondUse(b,p.key.slice(at+1),turn,r.race,r.sourceUrl))bondsUsed++;
+   if(b&&turn&&recordBondUse(b,p.key.slice(at+1),turn,r.race,r.sourceUrl,r.race))bondsUsed++;
   });
  });
  if(ok.length)save();
@@ -2065,7 +2108,8 @@ window.editEntry=async id=>{
    if(Object.keys(errs).length)return errs;
    if(v.type==='海外レース'&&!c.overseas)errs.type=`このキャラクターは${raceTypeName('海外レース')}事前申請が未確認です`;
    const turnKey=v.type==='対象レース'?'target':'turn',race=v.type==='対象レース'?targets[Number(v.target)].name:v.race,others=db.entries.filter(x=>x.id!==id&&!x.cancelled&&x.charId===c.id);
-   if(others.some(x=>x.turn===turn&&sameTurnClash(x.race,race)))errs[turnKey]='同じターンにこのキャラクターの出走予定が既にあります';
+   const inTurn=sameTurnProblem(others.filter(x=>x.turn===turn).map(x=>x.race),race);
+   if(inTurn)errs[turnKey]=inTurn==='limit'&&perTurnLimit()>1?perTurnMessage():'同じターンにこのキャラクターの出走予定が既にあります';
    if(isUncountedRace(race))return errs;
    const limit=Number(db.campaign.overseasEntryLimit||2),overseasCount=countedOverseas(c.id,others)+(v.type==='海外レース'?1:0);
    if(db.campaign.manageOverseasLimit!==false&&overseasCount>limit&&!errs.type)errs.type=`${raceTypeName('海外レース')}は最大${limit}つです`;
@@ -2076,6 +2120,7 @@ window.editEntry=async id=>{
   }});
  if(!r)return;
  const c=db.characters.find(x=>x.id===r.charId);
+ keepBondUseRaces(c.id,entryTurnOf(r));
  e.charId=c.id;e.type=r.type;e.turn=entryTurnOf(r);e.race=r.type==='対象レース'?targets[Number(r.target)].name:r.race;e.note=r.note;if(r.memo)e.memo=r.memo;else delete e.memo;e.sourceUrl=safeSourceUrl(r.sourceUrl);
  save();
 };
@@ -2094,23 +2139,26 @@ window.editBond=async id=>{const b=db.bonds.find(x=>x.id===id);if(!b)return;
   {key:'sourceUrl',label:'参考URL',type:'url',value:(group.find(x=>x.sourceUrl)||b).sourceUrl||'',placeholder:'https://example.com/',hint:'任意。http:// または https:// から始まるURL'}]});
  if(!r)return;group.forEach(x=>{x.sourceUrl=safeSourceUrl(r.sourceUrl);x.relation=renamed(x,r.relation);x.type=r.type==='N'?BOND_NO_TYPE:r.type==='A'?typeA:typeB});save()};
 window.deleteBond=id=>{const target=db.bonds.find(x=>x.id===id);if(!target)return;const group=bondGroupOf(target),used=bondSolo(target)?bondGroupUses(group).length:0;if(!confirm(bondSolo(target)?`この登録と使用記録${used>1?`（${used}回分）`:''}を削除しますか？`:'この関係性と使用記録を削除しますか？'))return;db.bonds=db.bonds.filter(x=>!group.includes(x));save()};
-window.resetBondUse=(id,side)=>{const b=db.bonds.find(x=>x.id===id);if(!b||!b['used'+side])return;if(!confirm(`${nameOf(b[side.toLowerCase()])}の${bondName()}使用記録を取り消しますか？使用権が戻ります。関連する自動ログも削除します。`))return;const who=b[side.toLowerCase()],when=b['usedWhen'+side]||'';const ix=bondUseLogIndex(who,b,when);if(ix>=0)db.logs.splice(ix,1);b['used'+side]=false;b['usedWhen'+side]='';delete b['usedTurn'+side];b['usedMemo'+side]='';b['usedRace'+side]='';b['usedSourceUrl'+side]='';b['req'+side]=false;save()};
+window.resetBondUse=(id,side)=>{const b=db.bonds.find(x=>x.id===id);if(!b||!b['used'+side])return;if(!confirm(`${nameOf(b[side.toLowerCase()])}の${bondName()}使用記録を取り消しますか？使用権が戻ります。関連する自動ログも削除します。`))return;const who=b[side.toLowerCase()],when=b['usedWhen'+side]||'';const ix=bondUseLogIndex(who,b,when);if(ix>=0)db.logs.splice(ix,1);b['used'+side]=false;b['usedWhen'+side]='';delete b['usedTurn'+side];delete b['usedEntryRace'+side];b['usedMemo'+side]='';b['usedRace'+side]='';b['usedSourceUrl'+side]='';b['req'+side]=false;save()};
 
 window.editBondUse=async(id,side)=>{
  const b=db.bonds.find(x=>x.id===id);
  if(!b||!b['used'+side])return;
  const schedule=turns(),who=b[side.toLowerCase()];
  const currentIndex=schedule.findIndex(t=>t.index===bondUseTurn(b,side,schedule));
+ const currentRace=currentIndex<0?'':bondUseRace(b,side,schedule[currentIndex].index);
  const options=schedule.map((t,i)=>({value:String(i),label:bondWhenLabel(t)}));
  if(currentIndex<0)options.unshift({value:'',label:'選択してください'});
- const r=await openFormModal({title:bondName()+'使用記録を編集',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,validate:v=>Number(v.when)===currentIndex?null:bondRaceProblem(who,schedule[Number(v.when)],{b,side}),fields:[
+ const r=await openFormModal({title:bondName()+'使用記録を編集',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,validate:v=>{const same=Number(v.when)===currentIndex;return same&&pickedBondRace(who,schedule,v)===currentRace?null:bondRaceProblem(who,schedule,v,{b,side},same)},fields:[
   {key:'when',label:'使用時期',type:'select',value:currentIndex>=0?String(currentIndex):'',required:true,options},
+  ...bondRaceFields(who,schedule,{index:currentIndex,race:currentRace}),
   {key:'memo',label:'メモ（使用したレース名や状況など）',value:b['usedMemo'+side]||b['usedRace'+side]||''},
   {key:'sourceUrl',label:'参考URL',type:'url',value:b['usedSourceUrl'+side]||'',placeholder:'https://example.com/',hint:'任意。http:// または https:// から始まるURL'}]});
  if(!r)return;
  const picked=schedule[Number(r.when)],memo=r.memo,sourceUrl=safeSourceUrl(r.sourceUrl);
  const oldWhen=b['usedWhen'+side]||'';
  b['usedWhen'+side]=bondWhenLabel(picked);b['usedTurn'+side]=picked.index;
+ setBondUseRace(b,side,pickedBondRace(who,schedule,r));
  b['usedMemo'+side]=memo;
  b['usedSourceUrl'+side]=sourceUrl;
  // 対応する直近の自動ログが見つかれば内容も更新する
@@ -2120,10 +2168,11 @@ window.editBondUse=async(id,side)=>{
 };
 
 // 使用済みの記録と開催ログを付ける（「使用する」ボタンと、テンプレートの読み込みで共通）。保存（save）は呼ぶ側で行う。
-function recordBondUse(b,side,turn,memo,sourceUrl){
+function recordBondUse(b,side,turn,memo,sourceUrl,race=''){
  if(b['used'+side])return false;
  b['used'+side]=true;
  b['usedWhen'+side]=bondWhenLabel(turn);b['usedTurn'+side]=turn.index;
+ setBondUseRace(b,side,race);
  b['usedMemo'+side]=memo;
  b['usedSourceUrl'+side]=sourceUrl;
  b['req'+side]=false;
@@ -2135,20 +2184,41 @@ function recordBondUse(b,side,turn,memo,sourceUrl){
  return true;
 }
 function newSoloBond(charId,relation,type){return {id:crypto.randomUUID(),a:charId,b:'',relation,type,sourceUrl:'',reqA:false,reqB:false,usedA:false,usedB:false}}
-// 1レースの使用上限の確認（openFormModal の validate 用。問題が無ければ null）
-function bondRaceProblem(charId,turn,except){return turn&&countBondRaceUses(charId,turn.index,except)>=bondRaceLimit()?{when:`「${turn.name}」のレースでは、もう${bondRaceLimit()}回使っています（1レースの使用上限）`}:null}
+// 「使用したレース」の欄。同じターンに2レース以上出ている時期を選んだときだけ出す（時期ごとに1つ作り、選んだ時期の分だけ見せる）
+// open={index,race}：編集のとき、今の時期の番号（schedule の並び）とレース名。レース名が決まっていない記録は、選ばないままでも保存できる
+function bondRaceFields(charId,schedule,open=null){
+ if(bondLimit()===1)return [];
+ return schedule.flatMap((t,i)=>{
+  const races=racesInTurn(charId,t.index);if(races.length<2)return [];
+  const now=open&&open.index===i,unknown=now&&!open.race;
+  return [{key:'race_'+i,label:'使用したレース',type:'select',required:!unknown,value:now&&open.race?String(races.indexOf(open.race)):'',show:v=>v.when===String(i),
+   options:[{value:'',label:unknown?'決めない（どのレースでも1回分に数える）':'選択してください'},...races.map((x,n)=>({value:String(n),label:x}))]}];
+ });
+}
+// 画面で選んだ時期（v.when）とレース。出走が1つだけの時期は、そのレースになる
+function pickedBondRace(charId,schedule,v){const t=schedule[Number(v.when)];if(!t||v.when==='')return '';const races=racesInTurn(charId,t.index);return races.length===1?races[0]:races[Number(v['race_'+v.when]||NaN)]||''}
+// 1レースの使用上限の確認（openFormModal の validate 用。問題が無ければ null）。known は countBondRaceUses と同じ
+function bondRaceProblem(charId,schedule,v,except,known=false){
+ const turn=schedule[Number(v.when)];if(!turn||bondRaceLimit()===Infinity)return null;
+ const several=racesInTurn(charId,turn.index).length>1,race=several?pickedBondRace(charId,schedule,v):'';
+ if(countBondRaceUses(charId,turn.index,race,except,known)<bondRaceLimit())return null;
+ if(!several)return {when:`「${turn.name}」のレースでは、もう${bondRaceLimit()}回使っています（1レースの使用上限）`};
+ const unsure=countBondRaceUses(charId,turn.index,race,except,true)<bondRaceLimit();
+ return {['race_'+v.when]:`「${race}」では、もう${bondRaceLimit()}回使っています（1レースの使用上限）${unsure?'。使用したレースが未選択の記録も数えています。その記録の「使用内容を編集」でレースを選んでください':''}`};
+}
 // 使用時期などを聞いて、使用済みにする。b がまだ登録に無いとき（1人の力の2回目から）は、ここで登録に足す
 async function askBondUse(b,side){
  const who=b[side.toLowerCase()],limit=bondLimit();
  if(countBondUses(who)>=limit)return alert(`このキャラクターは${bondName()}の使用上限（${limit}回）に達しています。`);
  const schedule=turns();
- const r=await openFormModal({title:bondName()+'を使用済みにする',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,submitLabel:'使用済みにする',validate:v=>bondRaceProblem(who,schedule[Number(v.when)]),fields:[
+ const r=await openFormModal({title:bondName()+'を使用済みにする',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,submitLabel:'使用済みにする',validate:v=>bondRaceProblem(who,schedule,v),fields:[
   {key:'when',label:'使用した時期',type:'select',value:'',required:true,options:[{value:'',label:'選択してください'},...schedule.map((t,i)=>({value:String(i),label:bondWhenLabel(t)}))]},
+  ...bondRaceFields(who,schedule),
   {key:'memo',label:'メモ（使用したレース名や状況など・任意）',value:''},
   {key:'sourceUrl',label:'参考URL',type:'url',value:'',placeholder:'https://example.com/',hint:'任意。http:// または https:// から始まるURL'}]});
  if(!r)return;
  if(!db.bonds.includes(b))db.bonds.push(b);
- recordBondUse(b,side,schedule[Number(r.when)],r.memo,safeSourceUrl(r.sourceUrl));
+ recordBondUse(b,side,schedule[Number(r.when)],r.memo,safeSourceUrl(r.sourceUrl),pickedBondRace(who,schedule,r));
  save();
 }
 window.markBondUsed=async(id,side)=>{const b=db.bonds.find(x=>x.id===id);if(b&&!b['used'+side])await askBondUse(b,side)};
