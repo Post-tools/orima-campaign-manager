@@ -107,7 +107,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 </div>
 <details open><summary>はじめに（データの保存）</summary><ul>
 <li>入力した内容は、このブラウザの中に自動で保存されます。サーバーには送信されません。</li>
-<li>別の端末やブラウザには引き継がれません。ブラウザのデータ削除や端末の故障で消えることもあるので、定期的に「バックアップ・復元」タブでバックアップのファイル（JSON）を作ってください。</li>
+<li>別の端末やブラウザには引き継がれません。ブラウザのデータ削除や端末の故障で消えることもあるので、定期的に「バックアップ・復元」タブでJSONファイルに保存してください。</li>
 </ul></details>
 <details><summary>元に戻す・やり直し</summary><ul>
 <li>「元に戻す」で直前の操作を取り消し、「やり直し」で取り消した操作をもう一度行います。</li>
@@ -134,7 +134,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 </ul></li>
 <li><b>日程を点検する</b>：設定は欄から離れると自動で保存されます。ターン数や対象レースの開催ターンを変えたあとにこのボタンを押すと、日程と出走予定を点検します。日程が合わなくなった対象レースの出走予定は削除され、件数と内容が表示されます。</li>
 <li><b>テンプレート</b>：開催条件・スケジュール・対象レース・区分の名称・海外レース名の一覧をテンプレートとして保存し、次のキャンペーンで呼び出せます。キャラクターや出走予定は含まれません。</li>
-<li><b>新しいキャンペーンを開催</b>：設定（対象レース・海外レース名の一覧を含む）・キャラクター・出走予定・絆スキル・開催ログがすべて初期化されます。必要なデータは先に「バックアップ・復元」タブでファイルにしておくか、設定をテンプレートに保存してください。</li>
+<li><b>新しいキャンペーンを開催</b>：設定（対象レース・海外レース名の一覧を含む）・キャラクター・出走予定・絆スキル・開催ログがすべて初期化されます。必要なデータは先に「バックアップ・復元」タブでJSONファイルに保存しておくか、設定をテンプレートに保存してください。</li>
 </ul></details>
 <details><summary>キャラクター</summary><ul>
 <li>登録のしかたは「1人ずつ登録」と「まとめて登録」の2つです。見出しを押したほうだけが開き、もう片方は畳まれます（書きかけの内容は残ります）。最後の開け閉めは、このブラウザで次に開いたときも同じです。</li>
@@ -202,7 +202,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li>自動記録は操作した時点の内容です。あとで出走情報や絆スキルを直しても、過去のログは変わりません。</li>
 </ul></details>
 <details><summary>バックアップ・復元</summary><ul>
-<li><b>バックアップのファイルを作る</b>：キャンペーン設定・キャラクター・出走情報・絆スキル・開催ログを1つのファイルにまとめて保存します。バックアップや別端末への引っ越しに使います。</li>
+<li><b>プロジェクト全体をJSONファイルに保存</b>：キャンペーン設定・キャラクター・出走情報・絆スキル・開催ログを1つのファイルにまとめて保存します。バックアップや別端末への引っ越しに使います。</li>
 <li><b>JSONから復元</b>：保存したファイルを読み込んで元に戻します。復元すると今のデータは置き換わるので、必要なら先に今のデータも保存してください。</li>
 <li><b>出走履歴CSV</b>：表計算ソフトで見るためのファイルです。バックアップには使えません。</li>
 </ul></details>
@@ -217,7 +217,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 </div></div>
 <div class="top-layout">
 <div class="top-menu">
-<div class="notice">保存先はこの端末・このブラウザです。別端末やブラウザには自動同期されません。定期的に「バックアップ・復元」タブでファイルを作ってください。</div>
+<div class="notice">保存先はこの端末・このブラウザです。別端末やブラウザには自動同期されません。定期的に「バックアップ・復元」タブでJSONファイルに保存してください。</div>
 <nav class="tabs">
 <button class="tab active" data-tab="campaign">キャンペーン</button><button class="tab" data-tab="characters">キャラクター</button><button class="tab" data-tab="entries">出走管理</button><button class="tab" data-tab="bonds"><span data-bond-name>絆スキル</span></button><button class="tab" data-tab="logs">開催ログ</button><button class="tab" data-tab="backup">バックアップ・復元</button>
 </nav>
@@ -256,7 +256,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <div class="grid"><div><label>1ターンあたりの現実の経過日数</label><input id="daysPerTurn" type="number" min="1" value="1"></div><div><label>1ターンあたりの作中経過日数（記録用）</label><input id="storyDaysPerTurn" type="number" min="1" placeholder="未記載可"><p class="muted">作中の経過日数が分かる場合のみ入力してください。不明な場合は空欄のまま保存できます。ターン名称や開催日程には使用しません。</p></div></div>
 
 <p class="muted">現実の経過日数は開催スケジュールの計算に使用します。作中経過日数は物語・RP上で経過する日数として独立して記録し、開催日程には影響しません。</p>
-<p class="muted">「新しいキャンペーンを開催」を押すと、現在のキャンペーン設定・キャラクター・出走予定・<span data-bond-name>絆スキル</span>・開催ログがすべて初期化されます。必要なデータは事前に「バックアップ・復元」タブでファイルにしておいてください。</p></div>
+<p class="muted">「新しいキャンペーンを開催」を押すと、現在のキャンペーン設定・キャラクター・出走予定・<span data-bond-name>絆スキル</span>・開催ログがすべて初期化されます。必要なデータは事前に「バックアップ・復元」タブでJSONファイルに保存してください。</p></div>
 <div class="section-card" id="campaignScheduleSection"><h3>スケジュール設定</h3><p class="muted section-help">休止日、ターン名称パターン、各ターンの日程と名称を設定します。</p><h3>ターン進行しない日（任意）</h3><p class="muted">通常は1日1ターンで進行します。特定の日を休止日に指定すると、その日はターンを進めず、以降の日程が1日ずつ後ろへ移動します。指定しなければ従来どおり毎日進行します。</p><div class="grid"><div><label>休止日</label><input id="noTurnDate" type="date"></div><div class="actions" style="align-items:end"><button id="addNoTurnDate">休止日を追加</button></div></div><div id="noTurnDateList"></div>
 <h3>スケジュール・ターン名称</h3><p class="muted">開催開始日を入力すると、プレ・オープニング日数・1ターンあたりの日数を基準に開催日程を自動計算します。開催開始日が未入力でも、ターン名称は設定・編集できます。名称パターンを選ぶと、全ターンの名称をまとめて設定できます。各ターンの名称は個別に変更することもできます。</p><p class="muted">実際のカレンダーは開催日程と通常ターン数の計算だけに使用します。ターン名称は開催日や作中経過日数に左右されず、指定した基準月と「1か月の分割数」から順番に生成します。</p><div class="grid"><div><label for="turnNamePattern">ターン名称</label><p class="muted" style="margin:4px 0 8px">ターン名称は「1か月を何分割するか」で決まります。実際の開催日・作中経過日数とは独立して設定します。</p><select id="turnNamePattern"><option value="manual">任意入力（個別に設定）</option><option value="division">月の分割数に基づいて自動生成</option></select></div></div><div id="autoNamingOptions" style="display:none"><div class="grid"><div><label for="turnNameDivisions">1か月の分割数</label><select id="turnNameDivisions"><option value="1">1/1（月単位：1月、2月、3月…）</option><option value="2">1/2（前半・後半）</option><option value="3">1/3（上旬・中旬・下旬）</option><option value="4">1/4（第1週・第2週・第3週・第4週）</option></select></div></div><div class="grid"><div><label for="turnNameBaseMonth">第1ターンの基準月</label><select id="turnNameBaseMonth"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></div><div class="muted" style="align-self:end;padding:8px 0">自動生成を選択した場合のみ使用します。1ターンごとに1区分ずつ進み、指定した分割数に達すると翌月になります。</div></div><div id="appScheduleControls" class="card" style="display:none;margin-top:12px"><label><input id="appRaceSchedule" type="checkbox" style="width:auto"> アプリ「ウマ娘」のレース日程を使う（任意）</label><p class="muted" style="margin:2px 0 8px">時期の書かれていない出走申請を「テンプレートから読み込む」で読むとき、アプリの日程から開催ターンを入れます。申請に書かれた時期と、<span data-race-text="target">対象レース</span>に登録した開催ターンのほうを優先します。入った時期は、確認の表で変えられます。</p><div id="appRaceClassField" style="display:none"><label for="appRaceStartClass">第1ターンの階級</label><select id="appRaceStartClass"><option value="">決めない（何年目かを表で選ぶ）</option><option value="junior">ジュニア級</option><option value="classic">クラシック級</option><option value="senior">シニア級</option></select><p class="muted" style="margin:2px 0 0">1月になるたびに次の階級へ進みます（シニア級のあとは、ずっとシニア級）。決めておくと、皐月賞はクラシック級の年、のように絞り込みます。</p></div></div><details id="fifthWeekControls" class="card fifth-week-details" style="display:none;margin-top:12px"><summary><strong>第5週の追加（4分割専用）</strong><span class="muted">必要な場合のみ開いて設定</span></summary><div class="fifth-week-body"><p class="muted">追加したい月を選んでください。追加すると、その月に第5週を挿入し、それ以降の自動生成名称を順番に補完します。同じ月に重複して追加することはできません。</p><div class="actions"><select id="fifthWeekMonth" aria-label="第5週を追加する月"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><button type="button" id="addFifthWeek">選択した月に第5週を追加</button></div><div id="fifthWeekList"></div></div></details></div><div class="actions"><button type="button" id="regenerateTurnNames">全ターン名称を再生成</button></div><div id="schedule"></div></div>
 <div class="section-card" id="targetRaceSection"><h3 data-race-text="targetSection">対象レース設定</h3>
@@ -302,7 +302,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <section id="backup" class="panel hidden">
 <h2>バックアップ・復元</h2>
 <div class="notice"><strong>バックアップの基本</strong><br>編集内容はこのブラウザ内に自動保存されます。ただし、ブラウザのデータ削除・端末故障などで失われる可能性があります。大切なプロジェクトは、定期的にJSONファイルとして書き出し、パソコン本体とは別の場所（外付けドライブやクラウドストレージ等）にも保管してください。</div>
-<div class="section-card"><h3>1. バックアップのファイルを作る（JSON）</h3><p class="muted">キャンペーン設定・ターン名称・第5週設定・キャラクター・出走情報・<span data-bond-name>絆スキル</span>・開催ログを、1つのJSONファイルにまとめて保存します。</p><div class="actions"><button class="primary" id="exportJson">バックアップのファイルを作る</button></div><p class="muted">保存前にJSONとして再読み込みできる形式か検証します。ボタンを押すとブラウザにダウンロードを依頼します。ダウンロード完了後、保存先にファイルが存在することを確認してください。</p></div>
+<div class="section-card"><h3>1. プロジェクト全体をJSONファイルに保存</h3><p class="muted">キャンペーン設定・ターン名称・第5週設定・キャラクター・出走情報・<span data-bond-name>絆スキル</span>・開催ログを、1つのJSONファイルにまとめて保存します。</p><div class="actions"><button class="primary" id="exportJson">プロジェクト全体をJSONファイルに保存</button></div><p class="muted">保存前にJSONとして再読み込みできる形式か検証します。ボタンを押すとブラウザにダウンロードを依頼します。ダウンロード完了後、保存先にファイルが存在することを確認してください。</p></div>
 <div class="section-card"><h3>2. JSONからプロジェクト全体を復元</h3><p class="muted">読み込むJSONの構造を検証してから復元します。必要な場合だけ、復元前に現在のプロジェクトを安全用JSONとしてダウンロードできます。</p><label style="display:flex;align-items:center;gap:8px;font-weight:600;margin:10px 0"><input id="backupBeforeImport" type="checkbox" style="width:auto;flex:0 0 auto">復元前に現在のプロジェクトをJSONバックアップする</label><p class="muted">チェックを入れた場合のみ、現在のプロジェクトのバックアップをダウンロードし、ファイルの保存確認を行います。チェックを外した場合は、この手順を省略して復元できます。</p><div class="actions"><label style="display:inline-block;margin:0"><button type="button" onclick="document.getElementById('importFile').click()">JSONバックアップからプロジェクト全体を復元</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></label></div><p class="muted">復元方法の選択画面で「既存キャンペーンを更新」は現在のデータを置き換えます。「新規キャンペーンとして切り替え」は読み込んだデータを現在の作業領域に切り替えます。複数キャンペーンを同時に保存する機能ではありません。</p></div>
 <div class="section-card"><h3>3. 出走履歴だけを書き出す</h3><p class="muted">表計算ソフト等で確認するためのCSVです。プロジェクト全体のバックアップには使用できません。</p><div class="actions"><button id="exportCsv">出走履歴CSVを書き出す</button></div></div>
 <p id="backupStatus" class="muted" role="status" aria-live="polite">この画面を開くと、現在のプロジェクトの登録件数を表示します。</p>
