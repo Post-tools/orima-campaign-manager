@@ -435,7 +435,7 @@ const SAMPLE=`【出走者】ソロステージ
   check('名称：変える前に付いた使用記録も、取り消すとログが消える',data().logs.length===0&&data().bonds[0].usedA===false,short(data().logs));
   // 1人用（キャラクターの選択欄は、身代わりの部品では値を持てないので、値を持つ部品に差し替える）
   app.els.set('bondA',fakeElement());app.els.set('bondB',fakeElement());
-  $('bondModeSolo').checked=true;$('bondA').value='c1';$('bondB').value='c2';$('bondType').value='安定型（1d5+5）';$('bondRelation').value='';
+  $('bondModeSolo')._on.change({target:$('bondModeSolo')});$('bondA').value='c1';$('bondB').value='c2';$('bondType').value='安定型（1d5+5）';$('bondRelation').value='';
   $('addBond').onclick();
   check('1人用：力の名前が空なら登録しない',data().bonds.length===1&&app.errors.some(e=>e.includes('力の名前を入力')),short(app.errors));
   $('bondRelation').value='最後の末脚';$('addBond').onclick();
@@ -505,6 +505,26 @@ const SAMPLE=`【出走者】ソロステージ
   check('登録欄：4つの欄が画面にある',['charSingle','charBulkImport','entrySingle','entryTemplateImport'].every(id=>html.includes(`id="${id}"`))&&(html.match(/data-reg-mode="single"/g)||[]).length===2&&(html.match(/data-reg-mode="bulk"/g)||[]).length===2);
 }
 
+// ---- この力を持つ人数（登録欄を1人用にするか） ----
+{
+  const app=appWith(sampleDb()),$=id=>app.ctx.document.getElementById(id),camp=()=>JSON.parse(app.run('JSON.stringify(db.campaign)')),pick=id=>$(id)._on.change({target:$(id)});
+  const before=app.run('JSON.stringify(db.bonds)');
+  check('人数：項目の無い古いデータは2人の組で、項目も増えない',!app.ctx.bondSoloRegister()&&!('bondSoloRegister' in camp())&&$('bondModePair').checked&&$('addBond').textContent==='関係性を登録');
+  const listBefore=app.ctx.bondListText();
+  pick('bondModeSolo');
+  check('人数：1人を選ぶと保存され、登録欄が1人用になる',JSON.parse(app.store.get('ori-uma-manager-v2')).campaign.bondSoloRegister===true&&$('bondModeSolo').checked&&$('bondBField').style.display==='none'&&$('addBond').textContent==='1人の力を登録'&&$('bondModeNow').textContent.startsWith('1人用の登録欄'));
+  check('人数：切り替えても、登録済みの力とコピーは変わらない',app.run('JSON.stringify(db.bonds)')===before&&app.ctx.bondListText()===listBefore);
+  const again=appWith(JSON.parse(app.store.get('ori-uma-manager-v2')));
+  check('人数：開き直しても1人のまま',again.ctx.bondSoloRegister()&&again.els.get('bondModeSolo').checked);
+  const saved=JSON.parse(app.run('JSON.stringify(templateSettings())'));
+  pick('bondModePair');
+  check('人数：2人の組に戻すと項目が消える',!('bondSoloRegister' in camp())&&$('bondBField').style.display==='');
+  const plain=JSON.parse(app.run('JSON.stringify(templateSettings())'));
+  app.ctx.applyTemplate({name:'T',settings:saved});const on=app.ctx.bondSoloRegister();
+  app.ctx.applyTemplate({name:'T',settings:plain});
+  check('人数：テンプレートにも入り、項目の無いテンプレートでは2人の組になる',on&&!app.ctx.bondSoloRegister(),short([on,camp().bondSoloRegister]));
+}
+
 // ---- 設定の欄を変えたときの保存と注意 ----
 {
   const start=d=>{const app=d?appWith(d):loadApp(),$=id=>app.ctx.document.getElementById(id);
@@ -518,7 +538,7 @@ const SAMPLE=`【出走者】ソロステージ
   }
   let x=start();changes.forEach(([id,v])=>x.change(id,v));
   check('設定：続けて変えても、前に変えた欄が消えない',x.app.errors.length===0&&changes.every(([id,v])=>String(x.saved()[id==='campaignName'?'name':id])===String(v)),short(x.saved()));
-  check('設定：型の折りたたみの見出しに、今の型の名称が出る',x.$('bondTypesNow').textContent==='（今は攻め型・守り型）'&&!html.includes('id="customBondTypes"'),x.$('bondTypesNow').textContent);
+  check('設定：型の折りたたみの見出しに、今の型の名称が出る',x.$('bondOptionsNow').textContent.endsWith('／型：攻め型・守り型）')&&!html.includes('id="customBondTypes"'),x.$('bondOptionsNow').textContent);
   x.change('bondTypeAName','');x.change('bondTypeAFormula','');
   check('設定：型を空欄にすると、はじめの設定に戻る',x.saved().bondTypeAName==='安定型'&&x.saved().bondTypeAFormula==='1d5+5');
   for(const flag of [true,false]){const d=sampleDb();Object.assign(d.campaign,{customBondTypes:flag,bondTypeAName:'攻め型',bondTypeAFormula:'2d6'});x=start(d);x.change('bondTypeBName','守り型');
@@ -533,9 +553,9 @@ const SAMPLE=`【出走者】ソロステージ
   check('設定：ターン数を誤ったままほかの欄を変えても、ターン数とターン名称が残る',x.saved().turnCount===8&&x.saved().turnNames.length===8&&x.saved().turnNames[0]==='1月前半',short(x.saved()));
   x=start(sampleDb());x.change('bondUseLimit','5');x.change('bondRaceLimit','2');x.change('bondRaceLimit','');
   check('設定：1レースの使用上限を空欄にすると、注意は出ず1回になる',x.app.errors.length===0&&x.saved().bondUseLimit===5&&x.saved().bondRaceLimit===1&&x.app.ctx.bondRaceLimit()===1&&!x.$('bondRaceLimit').disabled,short([x.app.errors,x.saved()]));
-  check('設定：使用上限の折りたたみの見出しに、今の回数が出る',x.$('bondLimitNow').textContent==='（今は全体5回・1レース1回）'&&/<details class="card" id="bondLimitDetails"[^>]*>/.test(html)&&!/id="bondLimitDetails"[^>]* open/.test(html),x.$('bondLimitNow').textContent);
+  check('設定：使用上限の折りたたみの見出しに、今の回数が出る',x.$('bondOptionsNow').textContent.startsWith('（使用上限：全体5回・1レース1回／')&&/<details class="card" id="bondOptions"[^>]*>/.test(html)&&!/id="bondOptions"[^>]* open/.test(html),x.$('bondOptionsNow').textContent);
   x.change('bondUseLimit','');
-  check('設定：全体が1回なら、見出しは「今は1回」',x.$('bondLimitNow').textContent==='（今は1回）');
+  check('設定：全体が1回なら、見出しは「使用上限：1回」',x.$('bondOptionsNow').textContent.startsWith('（使用上限：1回／'));
   check('設定：全体の使用上限を空欄にすると、注意は出ず1回になり、1レースの欄は選べなくなる',x.app.errors.length===0&&x.saved().bondUseLimit===1&&x.app.ctx.bondLimit()===1&&x.$('bondRaceLimit').disabled&&!x.app.ctx.bondListText().includes('1レース'),short([x.app.errors,x.saved()]));
   x.change('bondUseLimit','0');
   check('設定：使用上限の0は、今までどおり注意が出て保存されない',x.app.errors.length===1&&x.saved().bondUseLimit===1);
