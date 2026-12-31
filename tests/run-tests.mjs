@@ -902,6 +902,39 @@ const SAMPLE=`【出走者】ソロステージ
   check('画像を分ける：300件は複数枚になり、全件が1回ずつ入る',many.pages>1&&many.over===0&&many.all,short(many));
 }
 
+// ---- 開催済みの出走予定を出力に入れない ----
+{
+  const KEY='ori-uma-manager-v2',d=sampleDb(),e=(id,turn,x={})=>({id,charId:'c1',turn,type:'対象外レース',race:'レース'+id,note:'',sourceUrl:'',cancelled:false,...x});
+  d.entries=[e('A',1),e('B',2,{cancelled:true}),e('C',3),e('D',9)]; // D はターン数を減らして日程の外になった予定
+  const a=appWith(d),$=id=>a.ctx.document.getElementById(id),compact=()=>a.ctx.entryListCompactText(),detail=()=>a.ctx.entryListText(),has=(t,ids)=>['A','B','C','D'].filter(x=>t.includes('レース'+x)).join('')===ids;
+  const pick=(id,on)=>{$(id).checked=on;$(id).onchange()},choose=v=>$('finishedTurn').onchange({target:{value:v}});
+  const image=()=>{const texts=[],canvas={getContext:()=>({measureText:()=>({width:1}),fillRect(){},fillText(t){texts.push(t)}}),toDataURL:()=>'data:image/png;base64,AA=='};a.ctx.document.createElement=()=>canvas;a.ctx.showStatusImagePreview=()=>{};a.ctx.exportStatusImage('entries');return texts.join('\n')};
+  const before=[compact(),detail()];
+  check('開催済み：はじめはオフで、全部が出力される',has(before[0],'ABCD')&&has(before[1],'ABCD')&&has(image(),'ABCD')&&!before.join().includes('省略')&&$('finishedOutBox').style.display==='none');
+  pick('finishedOutCopy',true);
+  check('開催済み：日付が無く、ターンも選んでいなければ、何も外さずに知らせる',compact()===before[0]&&detail()===before[1]&&$('finishedOutNote').textContent.includes('自動では決められません')&&$('finishedOutBox').style.display==='');
+  choose('2');
+  check('開催済み：選んだターンまでを2種類のコピーから外し、省いた件数を書く（取消済み・日程の外も正しく扱う）',[compact(),detail()].every(t=>has(t,'CD')&&t.includes('省略：開催済み（1月後半まで）の2件')),compact());
+  check('開催済み：画像のチェックは別で、画面の一覧と保存データは変わらない',has(image(),'ABCD')&&has($('entryList').innerHTML,'ABCD')&&JSON.parse(a.store.get(KEY)).entries.length===4);
+  pick('finishedOutImage',true);
+  check('開催済み：画像からも外れ、省いた件数が出る',has(image(),'CD')&&image().includes('省略：開催済み（1月後半まで）の2件')&&image().includes('表示件数：2件'),image());
+  check('開催済み：手で選んだターンはテンプレートに入らない',a.run('db.campaign.finishedTurn')===2&&!('finishedTurn' in a.run('templateSettings()')));
+  choose('');
+  check('開催済み：自動に戻すと項目が消える',!('finishedTurn' in JSON.parse(a.store.get(KEY)).campaign)&&compact()===before[0]);
+  // 日程から自動：昨日で終わったターンは外し、今日が最終日のターンは残す
+  const day=n=>{const x=new Date();x.setDate(x.getDate()+n);return a.run(`(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date(${x.getTime()}))`)};
+  a.run(`db.campaign.daysPerTurn=2;db.campaign.startDate='${day(-5)}'`);
+  check('開催済み：日程から自動で決まり、今日が最終日のターンは残る',a.run('autoFinishedTurn()')===2&&a.run('turns()[2].endDate===localToday()')&&has(compact(),'CD'),short(a.run('turns()')));
+  a.run(`db.campaign.startDate='${day(-4)}'`);
+  check('開催済み：まだ途中のターンは残る',a.run('autoFinishedTurn()')===2&&has(compact(),'CD'));
+  choose('1');
+  check('開催済み：手で選んだターンが、日程より優先される',has(compact(),'BCD'));
+  a.run('db.entries=db.entries.slice(0,1)');
+  check('開催済み：全部が開催済みなら、空のままにせず知らせる',[compact(),detail(),image()].every(t=>t.includes('これから開催する出走予定はありません。')&&t.includes('の1件')));
+  const broken=loadApp({'ori-uma-manager-finished-output-v1':'{'});
+  check('開催済み：保存した選択が壊れていても、オフとして動く',short(broken.run('finishedOutput()'))===short({copy:false,image:false}));
+}
+
 // ---- 使い方の「まずはこの3つだけ」 ----
 {
   const at=html.indexOf('id="quickStart"'),box=html.slice(at,html.indexOf('</ol>',at));
