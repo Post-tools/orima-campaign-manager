@@ -528,7 +528,9 @@ const SAMPLE=`【出走者】ソロステージ
   check('設定：ターン数を誤ったままほかの欄を変えても、ターン数とターン名称が残る',x.saved().turnCount===8&&x.saved().turnNames.length===8&&x.saved().turnNames[0]==='1月前半',short(x.saved()));
   x=start(sampleDb());x.change('bondUseLimit','5');x.change('bondRaceLimit','2');x.change('bondRaceLimit','');
   check('設定：1レースの使用上限を空欄にすると、注意は出ず1回になる',x.app.errors.length===0&&x.saved().bondUseLimit===5&&x.saved().bondRaceLimit===1&&x.app.ctx.bondRaceLimit()===1&&!x.$('bondRaceLimit').disabled,short([x.app.errors,x.saved()]));
+  check('設定：使用上限の折りたたみの見出しに、今の回数が出る',x.$('bondLimitNow').textContent==='（今は全体5回・1レース1回）'&&/<details class="card" id="bondLimitDetails"[^>]*>/.test(html)&&!/id="bondLimitDetails"[^>]* open/.test(html),x.$('bondLimitNow').textContent);
   x.change('bondUseLimit','');
+  check('設定：全体が1回なら、見出しは「今は1回」',x.$('bondLimitNow').textContent==='（今は1回）');
   check('設定：全体の使用上限を空欄にすると、注意は出ず1回になり、1レースの欄は選べなくなる',x.app.errors.length===0&&x.saved().bondUseLimit===1&&x.app.ctx.bondLimit()===1&&x.$('bondRaceLimit').disabled&&!x.app.ctx.bondListText().includes('1レース'),short([x.app.errors,x.saved()]));
   x.change('bondUseLimit','0');
   check('設定：使用上限の0は、今までどおり注意が出て保存されない',x.app.errors.length===1&&x.saved().bondUseLimit===1);
