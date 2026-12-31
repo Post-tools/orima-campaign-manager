@@ -110,7 +110,7 @@ const SAMPLE=`【出走者】ソロステージ
   r=P(`【出走者】　ソロステージ　\n【時期】 ２月前半\n【出走レース名】サウジカップ\n【参考URL】https://a.example/x`);
   check('読み取り：前後の全角空白を除く、【参考URL】',r.blocks[0].name==='ソロステージ'&&r.blocks[0].period==='２月前半'&&r.blocks[0].sourceUrl==='https://a.example/x',short(r));
   r=P('ジャパンカップに出ます');
-  check('読み取り：【出走者】が無い',r.blocks.length===0&&r.errors[0]==='【出走者】の行が見つかりません',short(r));
+  check('読み取り：【出走者】が無い',r.blocks.length===0&&r.errors[0]==='【出走者】または【氏名】の行が見つかりません',short(r));
 }
 
 // ---- 4. 出走予定テンプレートの照合 ----
@@ -530,6 +530,38 @@ const SAMPLE=`【出走者】ソロステージ
     x=start();x.text();await x.$(id).onclick();
     check(`設定：「${id}」ではターン数が未定なら注意が出て止まる`,x.app.errors.length===1&&x.app.errors[0].includes('通常ターン数')&&!x.app.store.has('ori-uma-manager-v2')&&!x.app.store.has('ori-uma-manager-campaign-templates-v1'),short(x.app.errors));
   }
+}
+
+// ---- 【氏名】【希望レース】【希望ダイス】【アオハル魂】の書式 ----
+{
+  const d=sampleDb();d.campaign.targetRaces=[{name:'大阪杯',turn:6},{name:'有マ記念',turn:2},{name:'有マ記念',turn:5}];
+  const app=appWith(d);
+  const P=t=>JSON.parse(JSON.stringify(app.ctx.parseEntryTemplates(t).blocks));
+  const R=(text,choices={})=>JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,choices)));
+  const X='（G2以下のレースで振るスパートダイスの最大数）',Y='（オート燃焼が必要な場合のみ）　';
+  const N=(name,race,dice='',power='')=>`【氏名】${name}\n【希望レース】${race}\n【希望ダイス】${dice}\n【アオハル魂】${power}`;
+  let r=R(N('ソロステージ','大阪杯',X+'3',Y));
+  check('氏名の書式：説明書きが残っていても読め、対象レースの時期が自動で入る',r[0].problem===''&&r[0].turn===6&&r[0].autoTurn&&r[0].type==='対象レース'&&r[0].note==='【希望ダイス】3',short(r));
+  r=R(N('ソロステージ','大阪杯',X,Y));
+  check('氏名の書式：両方空欄なら備考は空',r[0].problem===''&&r[0].note==='',short(r));
+  r=R(N('ソロステージ','大阪杯','(Ｇ２以下のレースで振るスパートダイスの最大数)\n3個（様子見）','希望（1回目）'));
+  check('氏名の書式：参加者が書いた（…）は残す',r[0].note==='【希望ダイス】3個（様子見）\n【アオハル魂】希望（1回目）',short(r));
+  r=R(N('ソロステージ','東京大賞典','2'));
+  check('氏名の書式：対象レース以外は時期を選ぶ',r[0].needsTurn&&r[0].turnOptions.length===8&&r[0].problem==='時期を選んでください',short(r));
+  r=R(N('ソロステージ','東京大賞典','2'),{turns:{1:'3'},types:{1:'対象外レース'}});
+  check('氏名の書式：時期と区分を選ぶと登録できる',r[0].problem===''&&r[0].turn===3&&r[0].period==='2月前半',short(r));
+  r=R(N('ソロステージ','有マ記念'));
+  check('氏名の書式：同じ名前の対象レースが複数なら、その時期から選ぶ',r[0].turnOptions.join()==='2,5'&&r[0].problem==='時期を選んでください',short(r));
+  r=R(N('ソロステージ','有マ記念'),{turns:{1:'5'}});
+  check('氏名の書式：選んだ時期の対象レースになる',r[0].type==='対象レース'&&r[0].turn===5&&r[0].problem==='',short(r));
+  check('氏名の書式：名前・レース名が空',R(N('','大阪杯'))[0].problem==='【氏名】が書かれていません'&&R(N('ソロステージ',''))[0].problem==='【希望レース】が書かれていません');
+  check('氏名の書式：レースが2つなら登録しない',R(N('ソロステージ','大阪杯\n有マ記念'))[0].problem.includes('レースが2つ以上')&&R(N('ソロステージ','大阪杯')+'\n【希望レース】有マ記念')[0].problem.includes('レースが2つ以上'));
+  let b=P(`${SAMPLE}\n\n${N('ミナミカゼ','大阪杯','3')}\n${SAMPLE}`);
+  check('氏名の書式：今の書式と混ぜても、上の人の備考に入らない',b.length===3&&b[0].note===''&&b[1].name==='ミナミカゼ'&&b[1].note==='【希望ダイス】3'&&b[2].name==='ソロステージ',short(b));
+  b=P(`${SAMPLE}\n【希望ダイス】${X}3\n【希望レース】大阪杯`);
+  check('今の書式：備考の中の【希望ダイス】などは、書かれたまま備考に残る',b.length===1&&b[0].race==='サウジカップ'&&b[0].note===`【希望ダイス】${X}3\n【希望レース】大阪杯`,short(b));
+  r=R('【出走者】ソロステージ\n【出走レース名】大阪杯');
+  check('今の書式：時期が無ければ今まで通り知らせる',r[0].problem==='【時期】が書かれていません',short(r));
 }
 
 // ---- 使い方の「まずはこの3つだけ」 ----
