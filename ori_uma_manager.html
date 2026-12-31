@@ -214,9 +214,10 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li><b>申請元のURL</b>：レスのURLだけの行をそのレスのテンプレートの上に貼ると、その下のテンプレートすべて（次のURLだけの行まで）に入ります。テンプレートの【申請元】の行や、確認の表の欄でも入れられます。登録すると出走予定の「参考URL」になります。</li>
 <li>「読み取る」を押すと確認の表が出ます（まだ登録はされません）。名前は登録済みのキャラクターと同じ書き方のものだけを読みます。</li>
 <li><b>時期が書かれていない・読めないとき</b>：【時期】が無い申請や、ターン名称に無い書き方の申請は、対象レースなら登録してある開催ターンが自動で入り、「自動：対象レースから」と出ます。それ以外のレースは表で時期を選びます。「6月3週」と「6月第3週」のような「第」の有無は、同じ時期として読みます。書かれた時期が対象レースの日程と違うときは、登録せずに知らせます。</li>
+<li><b>略したレース名</b>：「ジュライC」のような略し方は、「ジュライカップ」が対象レース・海外レース名の一覧・出走回数に数えないレースのどれかに登録してあれば、その名前で読み、「申請では「ジュライC」」と出ます。読めるのは名前の最後の C（カップ）・S（ステークス）・T（トロフィー）・H と HC（ハンデキャップ）です。登録が無いときは、表で区分を選びます。</li>
 <li><b>時期とレース名が逆に書かれた申請</b>：確認の表に「時期とレース名を入れ替える」ボタンが出ます。押すと入れ替えて確かめ直します。</li>
 <li><b>区分</b>：対象レースは自動で「対象レース」になります。それ以外は、海外レース名の一覧 → 同じ読み込みの上の行で選んだ区分 → このキャンペーンで前に登録した区分、の順に自動で選ばれ、区分の下に「自動：…」と出ます。どれにも当てはまらないときは「対象外レース」か「海外レース」を選びます。自動で選ばれた区分も変えられます。</li>
-<li>「ダイヤモンドS」のように、同じ時期の対象レースと似た名前のときは黄色い注意が出て、「対象レース（正式名）として登録」も選べます。</li>
+<li>「ダイヤモンド」のように、同じ時期の対象レースと似た名前のときは黄色い注意が出て、「対象レース（正式名）として登録」も選べます。</li>
 <li>「登録されていないキャラクターです」の行は、「この名前でキャラクター登録」ボタンでその場で登録できます（同じ名前の行が何行あっても、ボタンは最初の行だけです）。</li>
 <li>「登録する」を押すと、問題の無い行だけが登録されます。登録しなかった行は理由が知らされます。間違えたときは「元に戻す」1回でまとめて取り消せます。</li>
 </ol></li>
@@ -1486,12 +1487,21 @@ function turnsOfPeriod(period,turnList){
  return exact.length?exact:turnList.filter(t=>periodKey(t.name)===periodKey(period));
 }
 const periodMonth=s=>(templateKey(s).match(/(\d+)月/)||[])[1]||'';
-// 対象レースと名前が似ているか（「ダイヤモンドS」→「ダイヤモンドステークス」のような略し方）。似ている対象レースの名前の一覧を返す。
+// 対象レースと名前が似ているか（「ダイヤモンド」→「ダイヤモンドステークス」のような、はっきり決められない略し方）。似ている対象レースの名前の一覧を返す。
 // 決めつけずに確認の表で知らせるだけに使う（候補を選んだときだけ対象レースとして登録する）。
 // 名前が似ていても開催時期が違えば別のレース（京成杯は1月、京成杯オータムハンデキャップは8～9月など）なので、申請の時期（turn）と同じターンの対象レースだけを見る。
 const RACE_NAME_ABBR={S:'ステークス',C:'カップ',T:'トロフィー',H:'ハンデキャップ',HC:'ハンデキャップ'};
 // 申請の読み込みで照らし合わせる対象レース。対象レースを使わない設定の間は、登録が残っていても使わない
 function importTargets(){return raceTypeOn('対象レース')?getTargets():[]}
+// 「ジュライC」のように略した申請のレース名を、登録してある名前（対象レース・海外レース名の一覧・出走回数に数えないレース）に直す。
+// 書かれた通りの名前が登録されていればそのまま。読み替えた名前と同じものが1つだけあるときに限り、その名前を返す（無ければ ''）
+function formalRaceName(race){
+ const key=templateKey(race),m=key.match(/^(.*?)([A-Za-z]+)$/),full=m&&m[1]&&RACE_NAME_ABBR[m[2].toUpperCase()];
+ if(!full)return '';
+ const names=[...importTargets().map(t=>t.name),...(raceTypeOn('海外レース')?overseasRaceNames():[]),...uncountedRaceNames()];
+ if(names.some(n=>templateKey(n)===key))return '';
+ return names.find(n=>templateKey(n)===m[1]+full)||'';
+}
 function similarTargetNames(race,turn){
  const key=templateKey(race),m=key.match(/^(.*?)([A-Za-z]+)$/),stem=m?m[1]:key,expanded=m&&RACE_NAME_ABBR[m[2].toUpperCase()]?stem+RACE_NAME_ABBR[m[2].toUpperCase()]:'';
  const names=importTargets().filter(t=>Number(t.turn)===Number(turn)).map(t=>t.name).filter(name=>{
@@ -1764,8 +1774,9 @@ function resolveBondRequest(note,charId,choice,uses,edit={},turn=0,extra={},race
 function resolveEntryTemplateRows(blocks,choices={}){
  const types=choices.types||{},urls=choices.urls||{},turnPicks=choices.turns||{},bondPicks=choices.bonds||{},bondNew=choices.bondNew||{},bondExtra=choices.bondExtra||{},bondUses=[];
  const appOn=appScheduleOn(),turnList=turns(),accepted=[],upperChoices=new Map(),hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),freeTypes=['対象外レース','海外レース'].filter(raceTypeOn);
- return blocks.map(b=>{
-  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsTurn:false,turnOptions:[],otherTurns:[],autoTurn:false,appTurn:0,appTurnNote:'',turnHint:'',turnWarn:'',periodNotice:'',canSwap:false,needsType:false,similarTargets:[],canAddCharacter:false,typeOptional:false,autoTypeSource:'',bond:null,problem:''};
+ return blocks.map(block=>{
+  const formal=formalRaceName(block.race),b=formal?{...block,race:formal}:block;
+  const row={line:b.line,name:b.name,period:b.period,race:b.race,raceWritten:formal?block.race:'',note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsTurn:false,turnOptions:[],otherTurns:[],autoTurn:false,appTurn:0,appTurnNote:'',turnHint:'',turnWarn:'',periodNotice:'',canSwap:false,needsType:false,similarTargets:[],canAddCharacter:false,typeOptional:false,autoTypeSource:'',bond:null,problem:''};
   // 表で選んだ区分は、同じ読み込みの下の行（同じレース名）の自動の選択にも使う
   const rk=templateKey(b.race);
   if(rk&&hasOwn(types,b.line)&&freeTypes.includes(types[b.line])&&!upperChoices.has(rk))upperChoices.set(rk,types[b.line]);
@@ -1924,7 +1935,7 @@ function drawEntryTemplatePreview(){
   return `<div style="margin-top:6px;white-space:normal"><b style="font-size:12px">${esc(lead)}</b><select data-template-bond="${r.line}" aria-label="${esc(bondName())}の使用申請"><option value="">選んでください</option>${q.options.map(o=>`<option value="${esc(o.key)}"${q.pick===o.key?' selected':''}>${esc(o.label)}</option>`).join('')}${q.canNew?`<option value="new"${q.isNew?' selected':''}>${q.cont?`${esc(q.cont)}（続けて使う）`:'1人用として新しく登録する'}</option>`:''}<option value="none"${q.declined?' selected':''}>使用済みにしない（備考だけ）</option></select>${q.isNew&&!q.cont?newBondBox(r):q.pick?`<div class="muted" style="margin-top:2px;font-size:12px">${esc(bondDone(q))}</div>`:''}${bondCount(r)}${q.hint?`<div class="notice" style="margin-top:4px">${esc(q.hint)}</div>`:''}</div>`};
  // 似た名前の対象レースがあるのに、対象レースとして選んでいない行への注意
  const similarNote=r=>r.similarTargets.length&&r.type!=='対象レース'?`<div class="notice" style="margin-top:4px;white-space:normal;min-width:220px">${esc(raceTypeName('対象レース'))}${r.similarTargets.map(n=>`「${esc(n)}」`).join('')}のことではありませんか？ 区分で「${esc(raceTypeName('対象レース'))}（…）として登録」を選べます。</div>`:'';
- box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件（区分や時期を選ぶと、すぐに確かめ直します）</p>${newCount?`<p class="notice">${esc(bondName())}を1人用として新しく登録する行が${newCount}件あります。備考の下の欄で、力の名前と型を確かめてください。</p>`:''}<div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>行</th><th>出走者</th><th>時期</th><th style="white-space:nowrap">レース名</th><th>区分</th><th>申請元URL</th><th>備考</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="white-space:nowrap">${periodCell(r)}</td><td style="white-space:nowrap">${esc(r.race)}</td><td style="white-space:nowrap">${typeCell(r)}${r.autoTypeSource?`<div class="muted" style="margin-top:2px;font-size:12px">自動：${esc(r.autoTypeSource)}</div>`:''}${similarNote(r)}</td><td><input type="url" data-template-url="${r.line}" value="${esc(entryTemplateState.urls[r.line]??r.sourceUrl)}" placeholder="https://..." style="min-width:160px"></td><td style="white-space:pre-wrap;min-width:${r.bond?230:150}px">${esc(r.note)}${bondCell(r)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}${addCharCell(r)}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="entryTemplateRegister">登録する</button><button type="button" id="entryTemplateCancel">やめる</button></div>`;
+ box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件（区分や時期を選ぶと、すぐに確かめ直します）</p>${newCount?`<p class="notice">${esc(bondName())}を1人用として新しく登録する行が${newCount}件あります。備考の下の欄で、力の名前と型を確かめてください。</p>`:''}<div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>行</th><th>出走者</th><th>時期</th><th style="white-space:nowrap">レース名</th><th>区分</th><th>申請元URL</th><th>備考</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="white-space:nowrap">${periodCell(r)}</td><td style="white-space:nowrap">${esc(r.race)}${r.raceWritten?periodNote(`申請では「${r.raceWritten}」`):''}</td><td style="white-space:nowrap">${typeCell(r)}${r.autoTypeSource?`<div class="muted" style="margin-top:2px;font-size:12px">自動：${esc(r.autoTypeSource)}</div>`:''}${similarNote(r)}</td><td><input type="url" data-template-url="${r.line}" value="${esc(entryTemplateState.urls[r.line]??r.sourceUrl)}" placeholder="https://..." style="min-width:160px"></td><td style="white-space:pre-wrap;min-width:${r.bond?230:150}px">${esc(r.note)}${bondCell(r)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}${addCharCell(r)}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="entryTemplateRegister">登録する</button><button type="button" id="entryTemplateCancel">やめる</button></div>`;
 }
 function clearEntryTemplateImport(keepText){entryTemplateState=null;if(!keepText)document.getElementById('entryTemplateText').value='';drawEntryTemplatePreview()}
 // 設定画面の「海外レース名の一覧」は、欄から離れたときに保存する。中身が変わらなければ保存しない（一覧を使わない人の保存データに項目を増やさない）

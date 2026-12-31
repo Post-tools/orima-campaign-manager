@@ -221,7 +221,7 @@ const SAMPLE=`【出走者】ソロステージ
   const p=JSON.parse(JSON.stringify(app.ctx.parseEntryTemplates(text)));
   check('実例：2レースが2件に分かれ、【備考】が無くても読める',p.blocks.length===2&&p.blocks[0].race==='ダイヤモンドS'&&p.blocks[1].race==='大阪杯'&&p.blocks.every(b=>b.note===''&&b.name==='ディアーイド'),short(p));
   const r=JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(p.blocks,{types:{},urls:{}})));
-  check('実例：略した「ダイヤモンドS」は対象レースと一致せず、区分を選ぶ行になる',r[0].turn===4&&r[0].needsType===true&&r[0].problem==='区分を選んでください'&&r[1].turn===6&&r[1].needsType===true,short(r));
+  check('実例：略した「ダイヤモンドS」は、対象レース「ダイヤモンドステークス」として読む',r[0].turn===4&&r[0].type==='対象レース'&&r[0].race==='ダイヤモンドステークス'&&r[0].problem===''&&r[1].turn===6&&r[1].needsType===true,short(r));
 }
 
 // ---- 9. 対象レースと似た名前の注意 ----
@@ -232,16 +232,16 @@ const SAMPLE=`【出走者】ソロステージ
   const app=appWith(d);
   const R=(text,types={})=>JSON.parse(JSON.stringify(app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,{types,urls:{}})));
   const T=(period,race)=>`【出走者】ディアーイド\n【時期】${period}\n【出走レース名】${race}`;
-  let r=R(T('2月後半','ダイヤモンドS'));
-  check('似た名前：「ダイヤモンドS」に対象レース「ダイヤモンドステークス」を候補に出す',JSON.stringify(r[0].similarTargets)==='["ダイヤモンドステークス"]',short(r));
-  r=R(T('4月前半','京成杯オータムH'));
-  check('似た名前：「京成杯オータムH」→「京成杯オータムハンデキャップ」',JSON.stringify(r[0].similarTargets)==='["京成杯オータムハンデキャップ"]',short(r));
+  let r=R(T('2月後半','ダイヤモンド'));
+  check('似た名前：「ダイヤモンド」に対象レース「ダイヤモンドステークス」を候補に出す',JSON.stringify(r[0].similarTargets)==='["ダイヤモンドステークス"]',short(r));
+  r=R(T('4月前半','京成杯オータム'));
+  check('似た名前：「京成杯オータム」→「京成杯オータムハンデキャップ」',JSON.stringify(r[0].similarTargets)==='["京成杯オータムハンデキャップ"]',short(r));
   r=R(T('3月後半','大阪杯'));
   check('似た名前：似ていなければ候補なし',JSON.stringify(r[0].similarTargets)==='[]',short(r));
-  r=R(T('2月後半','ダイヤモンドS'),{1:'対象レース|ダイヤモンドステークス'});
+  r=R(T('2月後半','ダイヤモンド'),{1:'対象レース|ダイヤモンドステークス'});
   check('似た名前：候補を選ぶと対象レースとして正式名で登録できる',r[0].type==='対象レース'&&r[0].race==='ダイヤモンドステークス'&&r[0].problem==='',short(r));
   // 名前が似ていても、開催時期が違えば別のレース（京成杯は1月、京成杯オータムハンデキャップは8～9月など）。注意は時期が同じ対象レースだけに出す
-  r=R(T('3月後半','ダイヤモンドS'),{1:'対象レース|ダイヤモンドステークス'});
+  r=R(T('3月後半','ダイヤモンド'),{1:'対象レース|ダイヤモンドステークス'});
   check('似た名前：時期が違う対象レースは候補に出さず、選べない',JSON.stringify(r[0].similarTargets)==='[]'&&r[0].type===''&&r[0].problem==='区分を選んでください',short(r));
   const d2=sampleDb();
   d2.characters.push({id:'c3',name:'ディアーイド',url:'',overseas:false});
@@ -251,13 +251,13 @@ const SAMPLE=`【出走者】ソロステージ
   const R2=text=>JSON.parse(JSON.stringify(app2.ctx.resolveEntryTemplateRows(app2.ctx.parseEntryTemplates(text).blocks,{types:{},urls:{}})));
   r=R2(T('9月前半','京成杯AH'));
   check('似た名前：9月の「京成杯AH」は1月の「京成杯」を候補にしない',!r[0].similarTargets.includes('京成杯'),short(r));
-  r=R2(T('9月前半','京成杯オータムH'));
-  check('似た名前：9月の「京成杯オータムH」は9月の「京成杯オータムハンデキャップ」だけを候補にする',JSON.stringify(r[0].similarTargets)==='["京成杯オータムハンデキャップ"]',short(r));
+  r=R2(T('9月前半','京成杯オータム'));
+  check('似た名前：9月の「京成杯オータム」は9月の「京成杯オータムハンデキャップ」だけを候補にする',JSON.stringify(r[0].similarTargets)==='["京成杯オータムハンデキャップ"]',short(r));
   r=R2(T('1月前半','京成杯S'));
   check('似た名前：1月の「京成杯S」は1月の「京成杯」だけを候補にする',JSON.stringify(r[0].similarTargets)==='["京成杯"]',short(r));
-  r=R(T('2月後半','ダイヤモンドS'),{1:'対象レース|しらさぎステークス'});
+  r=R(T('2月後半','ダイヤモンド'),{1:'対象レース|しらさぎステークス'});
   check('似た名前：候補に無い対象レースは選べない',r[0].type===''&&r[0].problem==='区分を選んでください',short(r));
-  r=R(T('2月後半','ダイヤモンドS'),{1:'対象外レース'});
+  r=R(T('2月後半','ダイヤモンド'),{1:'対象外レース'});
   check('似た名前：対象外を選んでも候補は残る（確認で知らせるため）',r[0].type==='対象外レース'&&r[0].problem===''&&r[0].similarTargets.length===1,short(r));
 }
 
@@ -1088,19 +1088,36 @@ const SAMPLE=`【出走者】ソロステージ
   r=run(T('6月第3週','7月第1週'),{types:{1:'対象外レース'}})[0];check('逆：時期が読めるときは、入れ替えを出さない',!r.canSwap&&r.turn===3,short(r));
   // 1人が何レース分も続けて申請する形（名前に空白、備考は空欄、間に空行）
   {
-    const d2=sampleDb();d2.campaign.turnNames=['7月第1週','7月第2週','7月第3週','7月第4週','8月第1週','8月第2週','8月第3週','9月第1週'];d2.campaign.targetRaces=[{name:'試しカップ',turn:2},{name:'函館記念',turn:3}];d2.campaign.overseasRaceNames=['海外の試しレース'];d2.characters.push({id:'c9',name:'Uma Musume A',url:'',overseas:true});
-    const four=['7月第2週|試しC','7月第3週|函館記念','8月第2週|海外の試しレース','9月第1週|函館特別'].map(x=>T(...x.split('|'),'Uma Musume A')).join('\n\n'),go=(db0,text,ch={})=>{const a=appWith(db0);return {a,r:JSON.parse(JSON.stringify(a.ctx.resolveEntryTemplateRows(a.ctx.parseEntryTemplates(text).blocks,{types:{},urls:{},turns:{},...ch})))}};
-    let x=go(d2,four,{types:{1:'対象レース|試しカップ',16:'対象外レース'}}).r;
-    check('続けて申請：1人の4レースが、混ざらずに別々の予定になる',x.length===4&&x.every(q=>q.charId==='c9'&&q.note===''&&q.problem==='')&&x.map(q=>q.turn).join()==='2,3,6,8'&&x[0].race==='試しカップ'&&x[2].type==='海外レース',short(x));
-    x=go(d2,four).r;check('続けて申請：略した名前は、対象レースの候補を出して選んでもらう',x[0].similarTargets.join()==='試しカップ'&&x[0].type==='',short(x[0]));
-    x=go(d2,T(null,'試しC','Uma Musume A')).r;check('続けて申請：時期が無く略した名前なら、勝手に補わず時期を選んでもらう',x[0].problem==='時期を選んでください',short(x[0]));
+    const d2=sampleDb();d2.campaign.turnNames=['7月第1週','7月第2週','7月第3週','7月第4週','8月第1週','8月第2週','8月第3週','9月第1週'];d2.campaign.targetRaces=[{name:'試しのカップ杯',turn:2},{name:'函館記念',turn:3}];d2.campaign.overseasRaceNames=['海外の試しレース'];d2.characters.push({id:'c9',name:'Uma Musume A',url:'',overseas:true});
+    const four=['7月第2週|試しのC','7月第3週|函館記念','8月第2週|海外の試しレース','9月第1週|函館特別'].map(x=>T(...x.split('|'),'Uma Musume A')).join('\n\n'),go=(db0,text,ch={})=>{const a=appWith(db0);return {a,r:JSON.parse(JSON.stringify(a.ctx.resolveEntryTemplateRows(a.ctx.parseEntryTemplates(text).blocks,{types:{},urls:{},turns:{},...ch})))}};
+    let x=go(d2,four,{types:{1:'対象レース|試しのカップ杯',16:'対象外レース'}}).r;
+    check('続けて申請：1人の4レースが、混ざらずに別々の予定になる',x.length===4&&x.every(q=>q.charId==='c9'&&q.note===''&&q.problem==='')&&x.map(q=>q.turn).join()==='2,3,6,8'&&x[0].race==='試しのカップ杯'&&x[2].type==='海外レース',short(x));
+    x=go(d2,four).r;check('続けて申請：はっきり決まらない略し方は、対象レースの候補を出して選んでもらう',x[0].similarTargets.join()==='試しのカップ杯'&&x[0].type==='',short(x[0]));
+    x=go(d2,T(null,'試しのC','Uma Musume A')).r;check('続けて申請：時期が無く略した名前なら、勝手に補わず時期を選んでもらう',x[0].problem==='時期を選んでください',short(x[0]));
     const no=structuredClone(d2);no.characters=no.characters.filter(c=>c.id!=='c9');const a=appWith(no),e2=id=>a.ctx.document.getElementById(id);e2('entryTemplateText').value=four;e2('entryTemplateRead').onclick();
     check('続けて申請：未登録の人の登録ボタンは1つだけ',(e2('entryTemplatePreview').innerHTML.match(/data-template-addchar=/g)||[]).length===1);
     e2('entryTemplatePreview')._on.click({target:{id:'',dataset:{templateAddchar:'1'}}});check('続けて申請：登録しても1人だけ増える',a.run("db.characters.filter(c=>c.name==='Uma Musume A').length")===1&&!e2('entryTemplatePreview').innerHTML.includes('data-template-addchar'));
-    const st=T('7月第1週','函館特別','Uma Musume A')+'\n\n'+four;x=go(d2,st,{types:{1:'対象外レース',6:'対象レース|試しカップ',21:'対象外レース'}}).r;
+    const st=T('7月第1週','函館特別','Uma Musume A')+'\n\n'+four;x=go(d2,st,{types:{1:'対象外レース',6:'対象レース|試しのカップ杯',21:'対象外レース'}}).r;
     check('続けて申請：連続出走の上限（2）を、続けて貼っても3つ目で止める',x[2].problem==='連続出走上限を超えます'&&x[1].problem==='',short(x.map(q=>q.problem)));
     const ov=structuredClone(d2);ov.campaign.overseasEntryLimit=1;x=go(ov,T('7月第1週','海外の試しレース','Uma Musume A')+'\n\n'+T('8月第2週','海外の試しレース','Uma Musume A')).r;
     check('続けて申請：海外レースの上限も、続けて貼っても止める',x[0].problem===''&&x[1].problem.includes('最大1つ'),short(x.map(q=>q.problem)));
+  }
+  // 略したレース名を、登録してある名前として読む
+  {
+    const mk=(camp)=>{const q=structuredClone(d);Object.assign(q.campaign,{targetRaces:[],overseasRaceNames:[]},camp);return appWith(q)},go=(a,text,ch={})=>JSON.parse(JSON.stringify(a.ctx.resolveEntryTemplateRows(a.ctx.parseEntryTemplates(text).blocks,{types:{},urls:{},turns:{},...ch})));
+    let a=mk({targetRaces:[{name:'ジュライカップ',turn:6}]});
+    for(const n of ['ジュライC','ジュライＣ','ジュライc']){const x=go(a,T('7月第2週',n))[0];check(`略した名前：「${n}」を対象レースの正式な名前で読む`,x.race==='ジュライカップ'&&x.type==='対象レース'&&x.raceWritten===n&&x.problem==='',short(x))}
+    let x=go(a,T(null,'ジュライC'))[0];check('略した名前：時期が無くても、対象レースの開催ターンが入る',x.turn===6&&x.problem==='',short(x));
+    x=go(a,T('7月第4週','ジュライC'))[0];check('略した名前：書かれた時期が日程と違えば、正式な名前と同じく止める',x.problem.includes('の開催です'),short(x));
+    a=mk({overseasRaceNames:['ジュライカップ'],overseasEntryLimit:1});x=go(a,T('7月第2週','ジュライC')+'\n'+T('7月第4週','ジュライカップ'));check('略した名前：海外レース名の一覧でも読み、上限も数える',x[0].type==='海外レース'&&x[0].race==='ジュライカップ'&&x[0].problem===''&&x[1].problem.includes('最大1つ'),short(x));
+    a=mk({uncountedRaceNames:['チームカップ']});x=go(a,T('7月第1週','有マ記念')+'\n'+T('7月第1週','チームC'),{types:{1:'対象外レース',5:'対象外レース'}});check('略した名前：出走回数に数えないレースとして扱う',x[1].race==='チームカップ'&&x[1].problem==='',short(x));
+    for(const [n,f] of [['試しS','試しステークス'],['試しT','試しトロフィー'],['試しH','試しハンデキャップ'],['試しHC','試しハンデキャップ']])check(`略した名前：「${n}」`,go(mk({targetRaces:[{name:f,turn:6}]}),T('7月第2週',n))[0].race===f);
+    a=mk({targetRaces:[{name:'ジュライカップ',turn:6}],overseasRaceNames:['ジュライC']});x=go(a,T('7月第2週','ジュライC'))[0];check('略した名前：書かれた通りの名前が登録されていれば、読み替えない',x.race==='ジュライC'&&x.type==='海外レース'&&!x.raceWritten,short(x));
+    a=mk({targetRaces:[{name:'東京スプリント',turn:6}]});x=go(a,T('7月第2週','東京S'))[0];check('略した名前：登録に無い読み方なら、読み替えずに表で選ぶ',x.race==='東京S'&&!x.raceWritten&&x.problem==='区分を選んでください',short(x));
+    check('略した名前：1文字だけの名前は読み替えない',go(a,T('7月第2週','C'))[0].raceWritten==='');
+    a=mk({overseasRaceNames:['ジュライカップ']});const e3=id=>a.ctx.document.getElementById(id);e3('entryTemplateText').value=T('7月第2週','ジュライC');e3('entryTemplateRead').onclick();
+    check('略した名前：確認の表に、申請での書き方が出る',e3('entryTemplatePreview').innerHTML.includes('申請では「ジュライC」'));
+    e3('entryTemplatePreview')._on.click({target:{id:'entryTemplateRegister',dataset:{}}});check('略した名前：正式な名前で登録され、コピーにも出る',a.run('db.entries[0].race')==='ジュライカップ',short(a.run('db.entries')));
   }
   // 画面のボタンと登録まで
   const el=id=>app.ctx.document.getElementById(id);el('entryTemplateText').value=T('しらさぎステークス','6月3週');el('entryTemplateRead').onclick();
