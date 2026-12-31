@@ -785,6 +785,54 @@ const SAMPLE=`【出走者】ソロステージ
   check('確認の表：自動の印と、階級つきの選択肢が出る',box.includes('自動：アプリの日程から')&&box.includes('6月後半（シニア級）')&&box.includes('アプリではクラシック級・シニア級の6月後半です'));
 }
 
+// ---- 区分の名称の変更（campaign.raceTypeNames）と、使わない区分 ----
+{
+  const KEY='ori-uma-manager-v2';
+  const make=(names,extra={})=>loadApp({[KEY]:JSON.stringify({campaign:{name:'試験',streakLimit:9,turnCount:8,turnNames:[1,2,3,4].flatMap(m=>[m+'月前半',m+'月後半']),turnNamePattern:'division',turnNameDivisions:2,turnNameBaseMonth:1,manageOverseasLimit:true,overseasEntryLimit:1,targetRaces:[{name:'大阪杯',turn:6}],overseasRaceNames:['サウジカップ'],...(names?{raceTypeNames:names}:{})},characters:[{id:'c1',name:'ウマ娘A',overseas:true},{id:'c2',name:'ウマ娘B',overseas:false}],entries:[{id:'e1',charId:'c1',turn:6,type:'対象レース',race:'大阪杯',note:'',sourceUrl:'',cancelled:false},{id:'e2',charId:'c1',turn:4,type:'海外レース',race:'サウジカップ',note:'',sourceUrl:'',cancelled:false}],bonds:[],logs:[],...extra})});
+  const O=(name,period,race)=>`【出走者】${name}\n【時期】${period}\n【出走レース名】${race}\n【備考】`;
+  const R=(a,text,types={})=>JSON.parse(JSON.stringify(a.ctx.resolveEntryTemplateRows(a.ctx.parseEntryTemplates(text).blocks,{types,urls:{}})));
+  const saved=a=>JSON.parse(a.store.get(KEY));
+  let a=make();
+  check('区分の名称：何もしなければ元の3つで、コピーに行を足さない',a.ctx.activeRaceTypes().map(a.ctx.raceTypeName).join()==='対象レース,対象外レース,海外レース'&&!a.ctx.entryListCompactText().includes('区分の名称')&&a.ctx.entryListCompactText().includes('ウマ娘A｜海外レース｜サウジカップ'));
+  a.run("setRaceTypeName('海外レース','海外レース')");
+  check('区分の名称：元と同じ名称なら保存データに項目を足さない',!('raceTypeNames' in a.run('db.campaign')));
+  check('区分の名称：変えられる',a.run("setRaceTypeName('海外レース',' 遠征｜長 ')")===true&&a.ctx.raceTypeName('海外レース')==='遠征 長');
+  a.run("setRaceTypeName('海外レース','遠征')");
+  check('区分の名称：保存データの区分は元のまま',saved(a).entries[1].type==='海外レース'&&saved(a).campaign.raceTypeNames['海外レース']==='遠征');
+  for(const f of ['entryListCompactText','entryListText'])check('区分の名称：コピーに出て、元の区分が分かる行が付く '+f,a.ctx[f]().includes('ウマ娘A｜遠征｜サウジカップ')&&a.ctx[f]().includes('\n区分の名称：遠征（海外レース）\n'),a.ctx[f]());
+  check('区分の名称：出走者一覧のコピー',a.ctx.characterListText().includes('遠征の申請：確認済み')&&a.ctx.characterListText().includes('遠征出走：1/1回')&&!a.ctx.characterListText().includes('海外'));
+  check('区分の名称：確認の文と働き',a.ctx.entryRuleProblem([],a.run('db.characters[1]'),1,'海外レース','X')==='遠征事前申請の確認が必要です'&&a.ctx.entryRuleProblem(a.run('db.entries'),a.run('db.characters[0]'),1,'海外レース','X')==='遠征は最大1つです');
+  a.run("pushEntryRecord('c1',1,'海外レース','X','','')");
+  check('区分の名称：これから付くログに出る',saved(a)&&a.run('db.logs[0].body').includes('出走区分：遠征'));
+  check('区分の名称：同じ名称は付けられない',a.run("setRaceTypeName('対象外レース','遠 征')")===false&&a.ctx.raceTypeName('対象外レース')==='対象外レース');
+  let r=R(make({'海外レース':'遠征'}),O('ウマ娘B','2月前半','サウジカップ'));
+  check('区分の名称：申請の読み込みでも同じ区分になる',r[0].type==='海外レース'&&r[0].autoTypeSource==='遠征一覧から',short(r));
+  // 使わない区分
+  a=make({'海外レース':''});
+  check('使わない区分：選択肢に出ず、登録済みは元の名称で残る',a.ctx.activeRaceTypes().join()==='対象レース,対象外レース'&&!a.els.get('entryType').innerHTML.includes('海外')&&!a.els.get('charListSort').innerHTML.includes('海外')&&a.ctx.entryListCompactText().includes('｜海外レース｜サウジカップ')&&!a.ctx.characterListText().includes('海外')&&!a.els.get('charList').innerHTML.includes('海外'));
+  r=R(a,O('ウマ娘B','2月前半','サウジカップ')+'\n'+O('ウマ娘B','1月前半','有マ記念'));
+  check('使わない区分：当たる申請は黙って別の区分に入れず、選んでもらう',r[0].type===''&&r[0].problem.includes('使わない設定の「海外レース」'),short(r));
+  check('使わない区分：残りが1つなら自動で選ぶ',r[1].type==='対象外レース'&&r[1].problem==='',short(r));
+  r=R(a,O('ウマ娘B','2月前半','サウジカップ'),{1:'海外レース'});check('使わない区分：前に選んだ値でも入らない',r[0].type==='',short(r));
+  r=R(a,O('ウマ娘B','2月前半','サウジカップ'),{1:'対象外レース'});check('使わない区分：選べば登録できる',r[0].type==='対象外レース'&&r[0].problem==='',short(r));
+  a.run("setRaceTypeName('海外レース','海外レース')");
+  check('使わない区分：名称を入れ直すと元に戻る',a.ctx.activeRaceTypes().length===3&&!('raceTypeNames' in a.run('db.campaign'))&&a.run('db.characters[0].overseas')===true&&a.ctx.overseasRaceNames().length===1);
+  a=make({'対象レース':''});
+  r=R(a,O('ウマ娘B','3月後半','大阪杯'));check('対象レースを使わない：登録してある対象レースに当たる申請は選んでもらう',r[0].type===''&&r[0].problem.includes('使わない設定の「対象レース」'),short(r));
+  check('対象レースを使わない：対象レースの登録は残る',a.ctx.getTargets().length===1);
+  a.run('db.campaign.targetRaces[0].turn=2');
+  check('対象レースを使わない：日程の点検に出さない',a.ctx.checkEntryScheduleIssues().length===0);
+  a=make({'対象外レース':'','海外レース':''});
+  r=R(a,O('ウマ娘B','3月後半','大阪杯')+'\n'+O('ウマ娘B','1月前半','有マ記念'));
+  check('対象レースだけを使う：登録に無いレースは登録しない行になる',r[0].problem===''&&r[0].type==='対象レース'&&r[1].problem==='対象レースに登録されていないレースです'&&r[1].typeOptional,short(r));
+  check('3つとも空にはできない',a.run("setRaceTypeName('対象レース','')")===false&&a.ctx.activeRaceTypes().join()==='対象レース');
+  check('壊れたデータ（3つとも空・文字でない）は元の3つ',make({'対象レース':'','対象外レース':'','海外レース':''}).ctx.activeRaceTypes().length===3&&make({'対象レース':5}).ctx.raceTypeName('対象レース')==='対象レース'&&make('x').ctx.activeRaceTypes().length===3);
+  a=make({'海外レース':'遠征'});a.ctx.applyTemplate({name:'古い',settings:{targetRaces:[],noTurnDates:[],turnCount:8,preDays:0}});
+  check('テンプレート：名称の無い古いテンプレートは元の3つ',a.ctx.raceTypeName('海外レース')==='海外レース');
+  a.ctx.applyTemplate({name:'新しい',settings:{targetRaces:[],noTurnDates:[],turnCount:8,preDays:0,raceTypeNames:{'対象レース':'重賞'}}});
+  check('テンプレート：名称もいっしょに呼び出される',a.ctx.raceTypeName('対象レース')==='重賞');
+}
+
 // ---- 使い方の「まずはこの3つだけ」 ----
 {
   const at=html.indexOf('id="quickStart"'),box=html.slice(at,html.indexOf('</ol>',at));
