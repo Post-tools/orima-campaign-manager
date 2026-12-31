@@ -150,7 +150,16 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li><b>テンプレートから読み込む</b>：掲示板の出走申請を貼り付けて、何人分でもまとめて登録できます。
 <ol>
 <li>「テンプレートから読み込む」を開き、申請を貼り付けます。1レースにつき1つのテンプレートです（同じ人が何レース申請しても、テンプレートを繰り返す形）。<br>例：<br><code>https://（そのレスのURL）<br>【出走者】サンプルA<br>【時期】3月後半<br>【出走レース名】大阪杯<br>【備考】</code></li>
-<li><b>【氏名】【希望レース】【希望ダイス】【アオハル魂】の書式</b>も読めます。2つの書式を混ぜて貼っても大丈夫です。希望ダイスとアオハル魂は備考に入ります（空欄なら入りません）。時期は、対象レースなら登録してある開催ターンが自動で入り、それ以外のレースは確認の表で選びます。</li>
+<li><b>【氏名】【希望レース】【希望ダイス】【アオハル魂】の書式</b>も読めます。2つの書式を混ぜて貼っても大丈夫です。希望ダイスとアオハル魂は備考に入ります（空欄なら入りません）。時期は、対象レースなら登録してある開催ターンが自動で入り、それ以外のレースは確認の表で選びます（下の「アプリの日程」を使うと、対象レース以外も自動で入ります）。</li>
+<li><b>アプリの日程から時期を入れる（任意）</b>：「キャンペーン」タブのスケジュール設定で、ターン名称を自動生成の「1/2（前半・後半）」にして「アプリ「ウマ娘」のレース日程を使う」にチェックを入れると、時期の書かれていない申請に、アプリの日程から時期が入ります（はじめはオフです）。
+<ul>
+<li><b>優先する順番</b>：申請に書かれた時期 → 対象レースに登録した開催ターン → アプリの日程、の順です。アプリの日程で入った時期は、確認の表で変えられます。</li>
+<li><b>第1ターンの階級</b>：決めておくと、皐月賞はクラシック級の年、のように絞り込みます。宝塚記念のようにクラシック級とシニア級の両方で出られるレースは、どちらの年かを表で選びます。</li>
+<li><b>同じ名前のターンが何年分もあるとき</b>：【時期】に「3月前半」とだけ書かれた申請も、出られる階級で絞り込みます。皐月賞のようなクラシック級だけのレースは自動で決まり、2つの階級で出られるレースは表で選びます。</li>
+<li>書かれた時期がアプリの時期や階級と違うときは、直さずに黄色い枠でお知らせします（そのまま登録もできます）。</li>
+<li>「日本ダービー」と「東京優駿」のような別名や、「ホープフルS」のような略し方も読みます。サウジカップなど日程に無いレースは、表で選びます。</li>
+<li>日程はこのツールの中に持っているので、アプリの更新では自動で変わりません。違うときは、対象レースに正しい開催ターンで登録すると、そちらが使われます。実際の競馬の日程とは違う所があります。</li>
+</ul></li>
 <li><b>絆スキルの使用申請</b>：備考の「〇〇との絆スキル（関係性／型）を使用いたします」のような文や【絆スキル申請】のような見出しの行、【アオハル魂】の欄に申請があると、確認の表の備考の下に出ます。使う絆スキルが1つに決まれば自動で選ばれ、決まらないときは表で選びます。「登録する」を押すと、出走予定と一緒に使用済みになります（使用時期とレース名も入ります）。
 <ul>
 <li>見出しの無い文章は、相手の名前か関係性名が登録と合い、「使用します」と言い切っているときだけ自動で選ばれます。型が違うときは選ばれません。「使用しません」「次回使います」「使えますか？」などは「申請かもしれません」と出るので、使用済みにするかどうかを選んでください。</li>
@@ -193,7 +202,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li><b>まちがえて操作した</b>：画面右上の「元に戻す」で取り消せます。</li>
 </ul></details>
 <p style="margin:16px 0 0;font-size:13px;color:#667085;text-align:center"><a href="https://post-tools.github.io/" target="_blank" rel="noopener" style="color:inherit">ほかのツールを見る（ツール置き場）</a></p>
-<p style="margin:16px 0 8px;font-size:11px;line-height:1.6;color:#667085;text-align:center">本ツールは非公式・無償の創作支援ツールです（公式とは無関係です）。利用に伴うトラブルや損害について製作者は責任を負いません。</p>
+<p style="margin:16px 0 8px;font-size:11px;line-height:1.6;color:#667085;text-align:center">本ツールは非公式・無償の創作支援ツールです（公式とは無関係です）。利用に伴うトラブルや損害について製作者は責任を負いません。<br>レース日程（開催時期・階級）の参考元：ウマ娘攻略ツール集 <a href="https://xn--gck1f423k.xn--1bvt37a.tools/race/programs/classic" target="_blank" rel="noopener noreferrer" style="color:inherit;overflow-wrap:anywhere">https://ウマ娘.攻略.tools/race/programs/classic</a>（2026年12月31日に確認）</p>
 </div>
 <div class="form-modal-foot"><div class="form-modal-actions"><button type="button" id="helpClose" class="primary">閉じる</button></div></div>
 </div></div>
@@ -240,7 +249,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <p class="muted">現実の経過日数は開催スケジュールの計算に使用します。作中経過日数は物語・RP上で経過する日数として独立して記録し、開催日程には影響しません。</p>
 <p class="muted">「新しいキャンペーンを開催」を押すと、現在のキャンペーン設定・キャラクター・出走予定・<span data-bond-name>絆スキル</span>・開催ログがすべて初期化されます。必要なデータは事前にJSONで保存してください。</p><div class="actions"><button type="button" class="primary sectionSave" data-section="campaignBasicSection">キャンペーン設定を保存</button></div></div>
 <div class="section-card" id="campaignScheduleSection"><h3>スケジュール設定</h3><p class="muted section-help">休止日、ターン名称パターン、各ターンの日程と名称を設定します。</p><h3>ターン進行しない日（任意）</h3><p class="muted">通常は1日1ターンで進行します。特定の日を休止日に指定すると、その日はターンを進めず、以降の日程が1日ずつ後ろへ移動します。指定しなければ従来どおり毎日進行します。</p><div class="grid"><div><label>休止日</label><input id="noTurnDate" type="date"></div><div class="actions" style="align-items:end"><button id="addNoTurnDate">休止日を追加</button></div></div><div id="noTurnDateList"></div>
-<h3>スケジュール・ターン名称</h3><p class="muted">開催開始日を入力すると、プレ・オープニング日数・1ターンあたりの日数を基準に開催日程を自動計算します。開催開始日が未入力でも、ターン名称は設定・編集できます。名称パターンを選ぶと、全ターンの名称をまとめて設定できます。各ターンの名称は個別に変更することもできます。</p><p class="muted">実際のカレンダーは開催日程と通常ターン数の計算だけに使用します。ターン名称は開催日や作中経過日数に左右されず、指定した基準月と「1か月の分割数」から順番に生成します。</p><div class="grid"><div><label for="turnNamePattern">ターン名称</label><p class="muted" style="margin:4px 0 8px">ターン名称は「1か月を何分割するか」で決まります。実際の開催日・作中経過日数とは独立して設定します。</p><select id="turnNamePattern"><option value="manual">任意入力（個別に設定）</option><option value="division">月の分割数に基づいて自動生成</option></select></div></div><div id="autoNamingOptions" style="display:none"><div class="grid"><div><label for="turnNameDivisions">1か月の分割数</label><select id="turnNameDivisions"><option value="1">1/1（月単位：1月、2月、3月…）</option><option value="2">1/2（前半・後半）</option><option value="3">1/3（上旬・中旬・下旬）</option><option value="4">1/4（第1週・第2週・第3週・第4週）</option></select></div></div><div class="grid"><div><label for="turnNameBaseMonth">第1ターンの基準月</label><select id="turnNameBaseMonth"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></div><div class="muted" style="align-self:end;padding:8px 0">自動生成を選択した場合のみ使用します。1ターンごとに1区分ずつ進み、指定した分割数に達すると翌月になります。</div></div><details id="fifthWeekControls" class="card fifth-week-details" style="display:none;margin-top:12px"><summary><strong>第5週の追加（4分割専用）</strong><span class="muted">必要な場合のみ開いて設定</span></summary><div class="fifth-week-body"><p class="muted">追加したい月を選んでください。追加すると、その月に第5週を挿入し、それ以降の自動生成名称を順番に補完します。同じ月に重複して追加することはできません。</p><div class="actions"><select id="fifthWeekMonth" aria-label="第5週を追加する月"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><button type="button" id="addFifthWeek">選択した月に第5週を追加</button></div><div id="fifthWeekList"></div></div></details></div><div class="actions"><button type="button" id="regenerateTurnNames">全ターン名称を再生成</button></div><div id="schedule"></div><div class="actions"><button type="button" class="primary sectionSave" data-section="campaignScheduleSection">スケジュールを保存</button></div></div>
+<h3>スケジュール・ターン名称</h3><p class="muted">開催開始日を入力すると、プレ・オープニング日数・1ターンあたりの日数を基準に開催日程を自動計算します。開催開始日が未入力でも、ターン名称は設定・編集できます。名称パターンを選ぶと、全ターンの名称をまとめて設定できます。各ターンの名称は個別に変更することもできます。</p><p class="muted">実際のカレンダーは開催日程と通常ターン数の計算だけに使用します。ターン名称は開催日や作中経過日数に左右されず、指定した基準月と「1か月の分割数」から順番に生成します。</p><div class="grid"><div><label for="turnNamePattern">ターン名称</label><p class="muted" style="margin:4px 0 8px">ターン名称は「1か月を何分割するか」で決まります。実際の開催日・作中経過日数とは独立して設定します。</p><select id="turnNamePattern"><option value="manual">任意入力（個別に設定）</option><option value="division">月の分割数に基づいて自動生成</option></select></div></div><div id="autoNamingOptions" style="display:none"><div class="grid"><div><label for="turnNameDivisions">1か月の分割数</label><select id="turnNameDivisions"><option value="1">1/1（月単位：1月、2月、3月…）</option><option value="2">1/2（前半・後半）</option><option value="3">1/3（上旬・中旬・下旬）</option><option value="4">1/4（第1週・第2週・第3週・第4週）</option></select></div></div><div class="grid"><div><label for="turnNameBaseMonth">第1ターンの基準月</label><select id="turnNameBaseMonth"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></div><div class="muted" style="align-self:end;padding:8px 0">自動生成を選択した場合のみ使用します。1ターンごとに1区分ずつ進み、指定した分割数に達すると翌月になります。</div></div><div id="appScheduleControls" class="card" style="display:none;margin-top:12px"><label><input id="appRaceSchedule" type="checkbox" style="width:auto"> アプリ「ウマ娘」のレース日程を使う（任意）</label><p class="muted" style="margin:2px 0 8px">時期の書かれていない出走申請を「テンプレートから読み込む」で読むとき、アプリの日程から開催ターンを入れます。申請に書かれた時期と、対象レースに登録した開催ターンのほうを優先します。入った時期は、確認の表で変えられます。</p><div id="appRaceClassField" style="display:none"><label for="appRaceStartClass">第1ターンの階級</label><select id="appRaceStartClass"><option value="">決めない（何年目かを表で選ぶ）</option><option value="junior">ジュニア級</option><option value="classic">クラシック級</option><option value="senior">シニア級</option></select><p class="muted" style="margin:2px 0 0">1月になるたびに次の階級へ進みます（シニア級のあとは、ずっとシニア級）。決めておくと、皐月賞はクラシック級の年、のように絞り込みます。</p></div></div><details id="fifthWeekControls" class="card fifth-week-details" style="display:none;margin-top:12px"><summary><strong>第5週の追加（4分割専用）</strong><span class="muted">必要な場合のみ開いて設定</span></summary><div class="fifth-week-body"><p class="muted">追加したい月を選んでください。追加すると、その月に第5週を挿入し、それ以降の自動生成名称を順番に補完します。同じ月に重複して追加することはできません。</p><div class="actions"><select id="fifthWeekMonth" aria-label="第5週を追加する月"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><button type="button" id="addFifthWeek">選択した月に第5週を追加</button></div><div id="fifthWeekList"></div></div></details></div><div class="actions"><button type="button" id="regenerateTurnNames">全ターン名称を再生成</button></div><div id="schedule"></div><div class="actions"><button type="button" class="primary sectionSave" data-section="campaignScheduleSection">スケジュールを保存</button></div></div>
 <div class="section-card" id="targetRaceSection"><h3>対象レース設定</h3>
 <p class="muted">対象レース名と開催ターンを編集できます。開催ターンを変更すると、表示日付も自動更新されます。</p>
 <div class="grid"><div><label for="targetRaceSort">対象レースの並び替え</label><select id="targetRaceSort"><option value="turnAsc">開催順（早い順）</option><option value="registration">登録順</option><option value="turnDesc">開催順（遅い順）</option><option value="nameAsc">レース名順</option></select></div></div>
@@ -387,6 +396,7 @@ function applyTemplate(t){
  const preview=scheduleConfirmation(c.startDate,Number(c.preDays),Number(c.turnCount),c.noTurnDates,Number(c.daysPerTurn)||1,c.turnNames||[]);
  if(!confirm(`「${t.name}」を呼び出します。キャンペーン設定と対象レースを置き換えます。キャラクター・出走予定・${bondName()}・開催ログは保持されます。\n\n${preview}\n\n呼び出しますか？`))return;
  db.campaign={...db.campaign,...c,bondUseLimit:Number(c.bondUseLimit)||1,bondRaceLimit:Number(c.bondRaceLimit)||1,manageBonds:c.manageBonds!==false,bondSkillName:cleanBondName(c.bondSkillName),targetRaces:c.targetRaces.map(x=>({...x})),noTurnDates:[...c.noTurnDates]};
+ ['appRaceSchedule','appRaceStartClass'].forEach(k=>{if(!(k in c))delete db.campaign[k]}); // この設定が無いテンプレートは「使わない」。今のキャンペーンの設定を引き継がない
  refreshAutomaticTurnNames(false);syncTargetRaceDates();save();
  const issues=checkEntryScheduleIssues();
  alert(`テンプレート「${t.name}」を呼び出しました。\nキャラクター・出走予定・${bondName()}・開催ログは保持されています。`+(issues.length?`\n\n現在の出走予定に確認項目が${issues.length}件あります。出走管理で確認してください。`:'\n出走予定の重複・連続出走上限超過・対象レース日程の不一致はありません。'));
@@ -651,7 +661,7 @@ window.applyTurnNamePattern=pattern=>{const settings=draftCampaignSettings('turn
 function renderFifthWeekControls(){const box=document.getElementById('fifthWeekControls');if(!box)return;const enabled=db.campaign.turnNamePattern==='division'&&Number(db.campaign.turnNameDivisions)===4;box.style.display=enabled?'block':'none';if(!enabled)return;const added=[...(db.campaign.turnNameFifthWeeks||[])].map(Number).filter(m=>Number.isInteger(m)&&m>=1&&m<=12).sort((a,b)=>a-b);const select=document.getElementById('fifthWeekMonth');if(select){const current=Number(select.value)||1;select.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${added.includes(i+1)?'disabled':''}>${i+1}月${added.includes(i+1)?'（追加済み）':''}</option>`).join('');select.value=String(added.includes(current)?Array.from({length:12},(_,i)=>i+1).find(m=>!added.includes(m))||1:current)}document.getElementById('fifthWeekList').innerHTML=added.length?`<div class="muted">追加済み：${added.map(m=>`<span class="pill">${m}月第5週 <button type="button" class="small danger" onclick="removeFifthWeek(${m})">削除</button></span>`).join(' ')}</div>`:'<p class="muted">第5週は追加されていません。</p>'}
 window.addFifthWeek=()=>{if(db.campaign.turnNamePattern!=='division'||Number(db.campaign.turnNameDivisions)!==4)return;const month=Number(document.getElementById('fifthWeekMonth').value);if(!Number.isInteger(month)||month<1||month>12)return;if(!Array.isArray(db.campaign.turnNameFifthWeeks))db.campaign.turnNameFifthWeeks=[];if(db.campaign.turnNameFifthWeeks.includes(month))return alert(`${month}月には既に第5週が追加されています。`);if(!confirm(`${month}月に第5週を追加します。以降の自動生成ターン名称が順番に繰り下がります。よろしいですか？`))return;db.campaign.turnNameFifthWeeks.push(month);refreshAutomaticTurnNames(false);renderScheduleOnly();save()};
 window.removeFifthWeek=month=>{if(!confirm(`${month}月第5週を削除します。以降の自動生成ターン名称を詰めます。よろしいですか？`))return;db.campaign.turnNameFifthWeeks=(db.campaign.turnNameFifthWeeks||[]).filter(m=>Number(m)!==Number(month));refreshAutomaticTurnNames(false);renderScheduleOnly();save()};
-function renderScheduleOnly(){const pattern=document.getElementById('turnNamePattern');if(pattern)pattern.value=db.campaign.turnNamePattern||'manual';const autoOptions=document.getElementById('autoNamingOptions');if(autoOptions)autoOptions.style.display=(db.campaign.turnNamePattern==='division')?'block':'none';const divisions=document.getElementById('turnNameDivisions'),baseMonth=document.getElementById('turnNameBaseMonth');if(divisions)divisions.value=String(db.campaign.turnNameDivisions||2);if(baseMonth)baseMonth.value=String(db.campaign.turnNameBaseMonth||1);renderFifthWeekControls();document.getElementById('schedule').innerHTML=turns().map(t=>`<div class="item"><div class="grid"><div><label>通常ターン ${t.index} の名称</label><input id="turnName_${t.index}" value="${esc(t.name)}" oninput="updateTurnName(${t.index},this.value)" ></div><div><label>開催日程</label><div style="padding:9px 0">${t.date?(t.date+(t.endDate!==t.date?` ～ ${t.endDate}`:'')):'未設定（開催日を入力すると自動計算）'}</div></div></div></div>`).join('')}
+function renderScheduleOnly(){const pattern=document.getElementById('turnNamePattern');if(pattern)pattern.value=db.campaign.turnNamePattern||'manual';const autoOptions=document.getElementById('autoNamingOptions');if(autoOptions)autoOptions.style.display=(db.campaign.turnNamePattern==='division')?'block':'none';const divisions=document.getElementById('turnNameDivisions'),baseMonth=document.getElementById('turnNameBaseMonth');if(divisions)divisions.value=String(db.campaign.turnNameDivisions||2);if(baseMonth)baseMonth.value=String(db.campaign.turnNameBaseMonth||1);renderFifthWeekControls();renderAppScheduleControls();document.getElementById('schedule').innerHTML=turns().map(t=>`<div class="item"><div class="grid"><div><label>通常ターン ${t.index} の名称</label><input id="turnName_${t.index}" value="${esc(t.name)}" oninput="updateTurnName(${t.index},this.value)" ></div><div><label>開催日程</label><div style="padding:9px 0">${t.date?(t.date+(t.endDate!==t.date?` ～ ${t.endDate}`:'')):'未設定（開催日を入力すると自動計算）'}</div></div></div></div>`).join('')}
 
 function allDates(){if(!db.campaign.startDate)return [];let active=[];for(let i=0;i<db.campaign.preDays;i++)active.push({name:'プレ・オープニング',date:dateAt(i),index:0});active=active.concat(turns());const byDate=new Map(active.map(x=>[x.date,x]));const end=active.length?active[active.length-1].date:db.campaign.startDate;let rows=[],d=new Date(db.campaign.startDate+'T12:00:00'),last=new Date(end+'T12:00:00');for(;d<=last;d.setDate(d.getDate()+1)){const key=d.toISOString().slice(0,10);rows.push(byDate.get(key)||{name:'ターン進行なし',date:key,index:-1})}return rows}
 // 「絆スキル」は特別な力の総称。キャンペーンごとの名称（bondSkillName）があればそれを、無ければ「絆スキル」を使う。画面では data-bond-name の付いた所に入れる
@@ -1184,6 +1194,83 @@ function similarTargetNames(race,turn){
  });
  return [...new Set(names)];
 }
+// ===== アプリ「ウマ娘」のレース日程（任意。campaign.appRaceSchedule が true のときだけ使う） =====
+// 「1/2（前半・後半）」でターン名称を自動生成するキャンペーンで、時期の無い申請に開催ターンを入れるための表。
+// 参考：ウマ娘攻略ツール集 https://xn--gck1f423k.xn--1bvt37a.tools/race/programs/classic （ジュニア・クラシック・シニア。2026-12-31 に確認）。アプリの日程で、実際の競馬の日程とは違う所がある（宝塚記念など）。
+// 直し方：レース名を、開催される時期の行へ移す。ジ＝ジュニア級だけ、ク＝クラシック級だけ、クシ＝クラシック級とシニア級の両方、シ＝シニア級だけ。1つのレース名は1つの時期にだけ書く。
+const APP_RACE_TABLE={
+ '1月前半':{ク:'シンザン記念、フェアリーステークス、京成杯、ジュニアカップ、紅梅ステークス',シ:'日経新春杯、京都金杯、中山金杯、愛知杯、万葉ステークス、淀短距離ステークス、ポルックスステークス、ジャニュアリーステークス、ニューイヤーステークス、カーバンクルステークス'},
+ '1月後半':{ク:'若駒ステークス、クロッカスステークス',シ:'東海ステークス、アメリカJCC、シルクロードステークス、根岸ステークス、TCK女王盃、すばるステークス、白富士ステークス'},
+ '2月前半':{ク:'きさらぎ賞、クイーンカップ、共同通信杯、エルフィンステークス',シ:'川崎記念、京都記念、東京新聞杯、大和ステークス、洛陽ステークス、アルデバランステークス、バレンタインステークス'},
+ '2月後半':{ク:'ヒヤシンスステークス、すみれステークス、マーガレットステークス',シ:'フェブラリーステークス、中山記念、京都ウマ娘ステークス、ダイヤモンドステークス、小倉大賞典、阪急杯、総武ステークス、北九州短距離ステークス'},
+ '3月前半':{ク:'弥生賞、フィリーズレビュー、チューリップ賞、アネモネステークス、昇竜ステークス',シ:'金鯱賞、エンプレス杯、オーシャンステークス、中山ウマ娘ステークス、大阪城ステークス、ポラリスステークス、仁川ステークス、東風ステークス'},
+ '3月後半':{ク:'スプリングステークス、ファルコンステークス、フラワーカップ、毎日杯、若葉ステークス',シ:'高松宮記念、大阪杯、阪神大賞典、日経賞、ダイオライト記念、マーチステークス、千葉ステークス、六甲ステークス'},
+ '4月前半':{ク:'桜花賞、皐月賞、ニュージーランドトロフィー、アーリントンカップ、伏竜ステークス、忘れな草賞',クシ:'マリーンカップ',シ:'阪神ウマ娘ステークス、ダービー卿チャレンジトロフィー、アンタレスステークス、コーラルステークス、京葉ステークス、春雷ステークス、福島民報杯、吾妻小富士ステークス'},
+ '4月後半':{ク:'フローラステークス、青葉賞、橘ステークス、端午ステークス、スイートピーステークス',シ:'天皇賞（春）、マイラーズカップ、福島ウマ娘ステークス、東京スプリント、オアシスステークス、天王山ステークス'},
+ '5月前半':{ク:'NHKマイルカップ、京都新聞杯、プリンシパルステークス、青竜ステークス',シ:'ヴィクトリアマイル、かしわ記念、京王杯スプリングカップ、新潟大賞典、谷川岳ステークス、メトロポリタンステークス、鞍馬ステークス、ブリリアントステークス、都大路ステークス、栗東ステークス'},
+ '5月後半':{ク:'オークス、東京優駿、葵ステークス、鳳雛ステークス、白百合ステークス',シ:'目黒記念、平安ステークス、メイステークス、韋駄天ステークス、欅ステークス、安土城ステークス'},
+ '6月前半':{ク:'関東オークス',クシ:'安田記念、鳴尾記念、マーメイドステークス、エプソムカップ、天保山ステークス、スレイプニルステークス'},
+ '6月後半':{ク:'ユニコーンステークス',クシ:'宝塚記念、函館スプリントステークス、アハルテケステークス、米子ステークス、大沼ステークス、パラダイスステークス、三宮ステークス',シ:'帝王賞'},
+ '7月前半':{ク:'ジャパンダートダービー、ラジオNIKKEI賞',クシ:'CBC賞、プロキオンステークス、七夕賞、函館記念、スパーキングレディーカップ、巴賞、マリーンステークス、名鉄杯'},
+ '7月後半':{ジ:'函館ジュニアステークス、中京ジュニアステークス',クシ:'中京記念、アイビスサマーダッシュ、クイーンステークス、マーキュリーカップ、福島テレビオープン'},
+ '8月前半':{ジ:'ダリア賞、フェニックス賞、コスモス賞',ク:'レパードステークス',クシ:'小倉記念、関屋記念、エルムステークス、札幌日経オープン、UHB賞、阿蘇ステークス、関越ステークス'},
+ '8月後半':{ジ:'新潟ジュニアステークス、クローバー賞',クシ:'札幌記念、北九州記念、キーンランドカップ、クラスターカップ、NST賞、BSN賞、小倉日経オープン、朱鷺ステークス'},
+ '9月前半':{ジ:'札幌ジュニアステークス、小倉ジュニアステークス、すずらん賞、野路菊ステークス、アスター賞',ク:'ローズステークス、紫苑ステークス、ニエル賞',クシ:'セントウルステークス、新潟記念、京成杯オータムハンデキャップ、丹頂ステークス、エニフステークス、ラジオ日本賞',シ:'フォワ賞'},
+ '9月後半':{ジ:'ききょうステークス、芙蓉ステークス、カンナステークス、サフラン賞',ク:'セントライト記念、神戸新聞杯',クシ:'スプリンターズステークス、オールカマー、さざんかテレビ杯、シリウスステークス、ポートアイランドステークス、ながつきステークス'},
+ '10月前半':{ジ:'サウジアラビアロイヤルカップ、もみじステークス、りんどう賞、紫菊賞、プラタナス賞',クシ:'マイルチャンピオンシップ南部杯、毎日王冠、京都大賞典、府中ウマ娘ステークス、レディスプレリュード、東京盃、オパールステークス、グリーンチャンネルカップ、オクトーバーステークス、信越ステークス、太秦ステークス、凱旋門賞'},
+ '10月後半':{ジ:'アルテミスステークス、アイビーステークス、萩ステークス、なでしこ賞',ク:'秋華賞、菊花賞',クシ:'天皇賞（秋）、スワンステークス、富士ステークス、室町ステークス、ブラジルカップ、カシオペアステークス、ルミエールオータムダッシュ'},
+ '11月前半':{ジ:'京王杯ジュニアステークス、デイリー杯ジュニアステークス、ファンタジーステークス、福島ジュニアステークス、百日草特別、きんもくせい特別、オキザリス賞、黄菊賞',クシ:'エリザベス女王杯、JBCレディスクラシック、JBCスプリント、JBCクラシック、アルゼンチン共和国杯、みやこステークス、武蔵野ステークス、福島記念、オーロカップ',シ:'BCターフスプリント、BCマイル、BCフィリー＆メアターフ、BCターフ、BCスプリント、BCフィリー＆メアスプリント、BCダートマイル、BCディスタフ、BCクラシック'},
+ '11月後半':{ジ:'東京スポーツ杯ジュニアステークス、京都ジュニアステークス、もちの木賞、赤松賞、秋明菊賞、カトレア賞、ベゴニア賞、白菊賞、葉牡丹賞、こうやまき賞',クシ:'マイルチャンピオンシップ、ジャパンカップ、京阪杯、アンドロメダステークス、霜月ステークス、福島民友カップ、キャピタルステークス、オータムリーフステークス'},
+ '12月前半':{ジ:'阪神ジュベナイルフィリーズ、朝日杯フューチュリティステークス、万両賞、黒松賞、エリカ賞、つわぶき賞、ひいらぎ賞、さざんか賞、寒椿賞',クシ:'チャンピオンズカップ、ステイヤーズステークス、チャレンジカップ、中日新聞杯、カペラステークス、ターコイズステークス、クイーン賞、ラピスラズリステークス、師走ステークス、リゲルステークス、タンザナイトステークス、ディセンバーステークス'},
+ '12月後半':{ジ:'ホープフルステークス、全日本ジュニア優駿、クリスマスローズステークス、千両賞',クシ:'有馬記念、東京大賞典、阪神カップ、ギャラクシーステークス、ベテルギウスステークス'},
+};
+// 申請でよく使われる別名・略称 → 表の名前（「S」「C」「T」「H」「JS」の略と「牝馬」「2歳」は appRaceKey でそろえるので、ここには要らない）
+const APP_RACE_ALIASES={'日本ダービー':'東京優駿','東京優駿（日本ダービー）':'東京優駿','ダービー':'東京優駿','優駿牝馬':'オークス','優駿牝馬（オークス）':'オークス','春の天皇賞':'天皇賞（春）','春天':'天皇賞（春）','秋の天皇賞':'天皇賞（秋）','秋天':'天皇賞（秋）','NHKマイル':'NHKマイルカップ','ヴィクトリアM':'ヴィクトリアマイル','マイルCS':'マイルチャンピオンシップ','マイルCS南部杯':'マイルチャンピオンシップ南部杯','南部杯':'マイルチャンピオンシップ南部杯','阪神JF':'阪神ジュベナイルフィリーズ','朝日杯FS':'朝日杯フューチュリティステークス','朝日杯':'朝日杯フューチュリティステークス','JDD':'ジャパンダートダービー','AJCC':'アメリカJCC','アメリカジョッキークラブカップ':'アメリカJCC','弥生賞ディープインパクト記念':'弥生賞','サウジアラビアRC':'サウジアラビアロイヤルカップ','東スポ杯JS':'東京スポーツ杯ジュニアステークス','東スポ杯2歳S':'東京スポーツ杯ジュニアステークス','京成杯AH':'京成杯オータムハンデキャップ','京王杯SC':'京王杯スプリングカップ','ダービー卿CT':'ダービー卿チャレンジトロフィー','アイビスSD':'アイビスサマーダッシュ','TCK女王杯':'TCK女王盃','JBCLクラシック':'JBCレディスクラシック'};
+// レース名を比べるときの整え方。書き方の違い（全角半角・空白・かっこ・中点・グレードの印・S/C/T/H の略・牝馬／ウマ娘・2歳／ジュニア）だけをそろえる。一部分だけの一致は使わない（京成杯と京成杯オータムハンデキャップは別のレース）
+function appRaceKey(name){
+ let k=String(name??'').normalize('NFKC').toUpperCase().replace(/[(\[]?(?:JPN|G)(?:[123]|I{1,3})[)\]]?/g,'').replace(/[\s()\[\]・･.,'’]/g,'').replace(/牝馬/g,'ウマ娘').replace(/2歳/g,'ジュニア');
+ const m=k.match(/^(.*[^A-Z])(JS|HC|[SCTH])$/);
+ if(m)k=m[1]+(m[2]==='JS'?'ジュニアステークス':RACE_NAME_ABBR[m[2]]);
+ return k;
+}
+const APP_RACES=(()=>{
+ const byKey=new Map(),classes={'ジ':[0],'ク':[1],'クシ':[1,2],'シ':[2]};
+ Object.entries(APP_RACE_TABLE).forEach(([half,groups])=>Object.entries(groups).forEach(([c,names])=>names.split('、').forEach(name=>byKey.set(appRaceKey(name),{name,half,classes:classes[c]}))));
+ Object.entries(APP_RACE_ALIASES).forEach(([alias,name])=>byKey.set(appRaceKey(alias),byKey.get(appRaceKey(name))));
+ return byKey;
+})();
+function findAppRace(name){return APP_RACES.get(appRaceKey(name))||null}
+const APP_CLASS_NAMES=['ジュニア級','クラシック級','シニア級'],APP_CLASS_KEYS=['junior','classic','senior'];
+function appScheduleAvailable(){return db.campaign.turnNamePattern==='division'&&Number(db.campaign.turnNameDivisions)===2}
+function appScheduleOn(){return db.campaign.appRaceSchedule===true&&appScheduleAvailable()}
+// 第1ターンから数えて何年目の暦年か（0から）。1月になると次の年・次の階級へ進む
+function appTurnYear(index){return Math.floor(((Number(db.campaign.turnNameBaseMonth)||1)-1+Math.floor((index-1)/2))/12)}
+// そのターンの階級（0〜2）。第1ターンの階級が決まっていなければ null。シニア級のあとは、ずっとシニア級
+function appTurnClass(index){const c=APP_CLASS_KEYS.indexOf(db.campaign.appRaceStartClass);return c<0?null:Math.min(2,c+appTurnYear(index))}
+// 同じ「6月後半」が何回もあるキャンペーンで見分けるための言葉
+function appTurnTag(t,list){
+ const c=appTurnClass(t.index),same=list.filter(x=>x.index!==t.index&&x.name===t.name),year=`${appTurnYear(t.index)+1}年目`;
+ if(c===null)return same.length?year:'';
+ return APP_CLASS_NAMES[c]+(same.some(x=>appTurnClass(x.index)===c)?`・${year}`:'');
+}
+// ターン名称に入っている「○月前半／後半」。「1年目 4月前半」のように書き足した名称も読む。無ければ空
+function appTurnHalf(name){return (templateKey(name).match(/(?:^|\D)((?:[1-9]|1[0-2])月[前後]半)/)||['',''])[1]}
+// 開催される時期（階級も決まっていれば階級も）が合うターンの番号
+function appRaceTurns(app,turnList){return turnList.filter(t=>{const c=appTurnClass(t.index);return appTurnHalf(t.name)===app.half&&(c===null||app.classes.includes(c))}).map(t=>t.index)}
+function appRaceWhen(app){return `${app.classes.map(c=>APP_CLASS_NAMES[c]).join('・')}の${app.half}`}
+// 選んだターン（候補が何年分もあるときは、そのすべて）がアプリの日程と合わなければ、知らせる文を返す。月の前半・後半が読めない名称のターンは確かめない
+function appRaceMismatch(app,picked,turnList){
+ if(!app||!picked.length||picked.some(t=>!appTurnHalf(t.name)))return '';
+ const fits=appRaceTurns(app,turnList);if(picked.some(t=>fits.includes(t.index)))return '';
+ return `アプリの日程と違います。「${app.name}」は、アプリでは${appRaceWhen(app)}です`;
+}
+function renderAppScheduleControls(){
+ const box=document.getElementById('appScheduleControls');if(!box)return;
+ box.style.display=appScheduleAvailable()?'block':'none';
+ document.getElementById('appRaceSchedule').checked=db.campaign.appRaceSchedule===true;
+ document.getElementById('appRaceStartClass').value=APP_CLASS_KEYS.includes(db.campaign.appRaceStartClass)?db.campaign.appRaceStartClass:'';
+ document.getElementById('appRaceClassField').style.display=db.campaign.appRaceSchedule===true?'block':'none';
+}
 // ===== 区分の自動振り分け =====
 // キャンペーン設定の「海外レース名の一覧」（任意。campaign.overseasRaceNames。無い・配列でないときは空として扱う）
 function overseasRaceNames(){const v=db.campaign&&db.campaign.overseasRaceNames;return Array.isArray(v)?v.map(x=>String(x??'').trim()).filter(Boolean):[]}
@@ -1363,9 +1450,9 @@ function resolveBondRequest(note,charId,choice,uses,edit={},turn=0,extra={}){
 // 上の行から順に登録したものとして、読み込む行どうしの重なり（同じターン・連続出走上限など）も確かめる。
 function resolveEntryTemplateRows(blocks,choices={}){
  const types=choices.types||{},urls=choices.urls||{},turnPicks=choices.turns||{},bondPicks=choices.bonds||{},bondNew=choices.bondNew||{},bondExtra=choices.bondExtra||{},bondUses=[];
- const turnList=turns(),accepted=[],upperChoices=new Map(),hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const appOn=appScheduleOn(),turnList=turns(),accepted=[],upperChoices=new Map(),hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  return blocks.map(b=>{
-  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsTurn:false,turnOptions:[],autoTurn:false,needsType:false,similarTargets:[],canAddCharacter:false,autoTypeSource:'',bond:null,problem:''};
+  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsTurn:false,turnOptions:[],otherTurns:[],autoTurn:false,appTurn:0,appTurnNote:'',turnHint:'',turnWarn:'',needsType:false,similarTargets:[],canAddCharacter:false,autoTypeSource:'',bond:null,problem:''};
   // 表で選んだ区分は、同じ読み込みの下の行（同じレース名）の自動の選択にも使う
   const rk=templateKey(b.race);
   if(rk&&hasOwn(types,b.line)&&['対象外レース','海外レース'].includes(types[b.line])&&!upperChoices.has(rk))upperChoices.set(rk,types[b.line]);
@@ -1380,11 +1467,27 @@ function resolveEntryTemplateRows(blocks,choices={}){
   if(chars.length>1)return fail('同じ名前のキャラクターが複数あります');
   const c=chars[0];row.charId=c.id;
   if(b.request&&!templateKey(b.race))return fail('【希望レース】が書かれていません');
-  if(b.request&&!templateKey(b.period)){
+  const app=appOn?findAppRace(b.race):null;
+  if((b.request||(appOn&&templateKey(b.race)))&&!templateKey(b.period)){
    // 【氏名】の書式には時期が無い。対象レースなら登録してある開催ターンを使い、決められないときは確認の表で選ぶ
-   const held=[...new Set(getTargets().filter(t=>templateKey(t.name)===templateKey(b.race)).map(t=>Number(t.turn)))].filter(n=>turnList.some(t=>t.index===n));
+   // アプリの日程を使うときは、「日本ダービー」と「東京優駿」のような別名の対象レースも同じレースとみなし、独自に決めた開催ターンを優先する
+   const heldTurns=same=>[...new Set(getTargets().filter(same).map(t=>Number(t.turn)))].filter(n=>turnList.some(t=>t.index===n));
+   let held=heldTurns(t=>templateKey(t.name)===templateKey(b.race));
+   if(!held.length&&app)held=heldTurns(t=>findAppRace(t.name)===app);
+   const fits=!held.length&&app?appRaceTurns(app,turnList):[],pickAny=Number(turnPicks[b.line]);
    if(held.length===1){row.turn=held[0];row.autoTurn=true}
+   else if(fits.length===1){ // アプリの日程で1つに決まる。表で別の時期も選べる
+    row.needsTurn=true;row.appTurn=fits[0];row.turnOptions=fits;row.otherTurns=turnList.map(t=>t.index).filter(n=>n!==fits[0]);
+    row.turn=turnList.some(t=>t.index===pickAny)?pickAny:fits[0];
+   }
+   else if(fits.length){
+    row.needsTurn=true;row.turnOptions=fits;row.otherTurns=turnList.map(t=>t.index).filter(n=>!fits.includes(n));
+    row.turnHint=`アプリでは${appRaceWhen(app)}です`;
+    if(!turnList.some(t=>t.index===pickAny))return fail('時期を選んでください');
+    row.turn=pickAny;
+   }
    else{
+    if(!held.length&&appOn)row.turnHint=app?`アプリでは${appRaceWhen(app)}ですが、合うターンがありません`:'アプリの日程に無いレース名です';
     row.needsTurn=true;row.turnOptions=turnList.filter(t=>!held.length||held.includes(t.index)).map(t=>t.index);
     const pick=Number(turnPicks[b.line]);
     if(!row.turnOptions.includes(pick))return fail(turnList.length?'時期を選んでください':'キャンペーンのターンがまだありません。「キャンペーン」タブで通常ターン数を設定してください');
@@ -1395,14 +1498,29 @@ function resolveEntryTemplateRows(blocks,choices={}){
    if(!templateKey(b.period))return fail('【時期】が書かれていません');
    const hit=turnList.filter(t=>templateKey(t.name)===templateKey(b.period));
    if(!hit.length)return fail(`ターン名称に「${b.period}」がありません`);
-   if(hit.length>1)return fail(`「${b.period}」という名前のターンが複数あります`);
-   row.turn=hit[0].index;
+   if(hit.length>1&&!appOn)return fail(`「${b.period}」という名前のターンが複数あります`);
+   if(hit.length===1)row.turn=hit[0].index;
+   else{ // 同じ名前のターンが何年分もあるとき。対象レースの開催ターン → 出られる階級の順で1つに絞る。書かれた時期と違うターンは候補に出さない
+    if(!templateKey(b.race))return fail('【出走レース名】が書かれていません');
+    const all=hit.map(t=>t.index),half=appTurnHalf(b.period),pick=Number(turnPicks[b.line]);
+    const exact=getTargets().filter(t=>templateKey(t.name)===templateKey(b.race)),same=exact.length?exact:app?getTargets().filter(t=>findAppRace(t.name)===app):[];
+    if(exact.length&&!exact.some(t=>all.includes(Number(t.turn))))return fail(`対象レース「${exact[0].name}」は${exact.map(t=>{const x=turnList.find(y=>y.index===Number(t.turn)),tag=x?appTurnTag(x,turnList):'';return `「${turnName(Number(t.turn)-1)}${tag?`（${tag}）`:''}」`}).join('')}の開催です`);
+    const held=all.filter(n=>same.some(t=>Number(t.turn)===n)),fits=held.length?held:app&&app.half===half?all.filter(n=>appRaceTurns(app,turnList).includes(n)):[];
+    row.needsTurn=true;row.turnOptions=fits.length?fits:all;row.otherTurns=fits.length?all.filter(n=>!fits.includes(n)):[];
+    if(fits.length===1){row.appTurn=fits[0];row.appTurnNote=held.length?'自動：対象レースから':'自動：出られる階級から'}
+    else if(!held.length)row.turnHint=app?(fits.length?`アプリでは${appRaceWhen(app)}です`:''):'アプリの日程に無いレース名です';
+    row.turn=all.includes(pick)?pick:row.appTurn;
+    if(!row.turn){if(!held.length)row.turnWarn=appRaceMismatch(app,hit,turnList);return fail('時期を選んでください')}
+   }
   }
   if(!templateKey(b.race))return fail('【出走レース名】が書かれていません');
+  // 申請に書かれた時期・表で選んだ時期が、アプリの時期や階級と違うときは、直さずに知らせる（対象レースに登録した独自の日程なら知らせない）
+  if(app&&!getTargets().some(t=>Number(t.turn)===row.turn&&findAppRace(t.name)===app))row.turnWarn=appRaceMismatch(app,turnList.filter(t=>t.index===row.turn),turnList);
   let sameName=getTargets().filter(t=>templateKey(t.name)===templateKey(b.race)); // 同じ名前の対象レースが別の年にもあることがある
   if(!sameName.length){
    // 対象レースと一致しない名前は、確認の表で区分を選ぶ。似た名前の対象レースがあれば候補として出し、候補を選んだときだけ対象レースにする
    row.needsType=true;row.similarTargets=similarTargetNames(b.race,row.turn);
+   if(app)getTargets().forEach(t=>{if(Number(t.turn)===row.turn&&findAppRace(t.name)===app&&!row.similarTargets.includes(t.name))row.similarTargets.push(t.name)});
    const choice=String(types[b.line]||''),picked=choice.startsWith('対象レース|')?choice.slice(6):'';
    if(picked&&row.similarTargets.includes(picked))sameName=getTargets().filter(t=>t.name===picked);
    else if(hasOwn(types,b.line)){ // 表で選んだ（「選んでください」に戻した）ときは、自動では選び直さない
@@ -1453,7 +1571,13 @@ function drawEntryTemplatePreview(){
  const typeCell=r=>r.needsType?`<select data-template-type="${r.line}" style="width:auto;min-width:130px"><option value="">選んでください</option>${r.similarTargets.map(n=>`<option value="${esc('対象レース|'+n)}"${r.type==='対象レース'&&r.race===n?' selected':''}>対象レース（${esc(n)}）として登録</option>`).join('')}${['対象外レース','海外レース'].map(t=>`<option${r.type===t?' selected':''}>${t}</option>`).join('')}</select>`:esc(r.type||'');
  // 時期。【氏名】の書式で開催ターンを決められない行だけ、選ぶ欄にする
  const turnNames=new Map(turns().map(t=>[t.index,t.name]));
- const periodCell=r=>r.needsTurn?`<select data-template-turn="${r.line}" style="width:auto;min-width:110px"><option value="">選んでください</option>${r.turnOptions.map(i=>`<option value="${i}"${r.turn===i?' selected':''}>${esc(turnNames.get(i)||'')}</option>`).join('')}</select>`:`${esc(r.period)}${r.autoTurn?'<div class="muted" style="margin-top:2px;font-size:12px">自動：対象レースから</div>':''}`;
+ // アプリの日程を使うキャンペーンでは、同じ名前のターンを見分けられるよう階級（年）を添え、日程と合うターンを先に並べる
+ const appOn=appScheduleOn(),turnList=turns(),turnTags=new Map(appOn?turnList.map(t=>[t.index,appTurnTag(t,turnList)]):[]);
+ const turnText=i=>`${turnNames.get(i)||''}${turnTags.get(i)?`（${turnTags.get(i)}）`:''}`;
+ const turnOption=(r,i)=>`<option value="${i}"${r.turn===i?' selected':''}>${esc(turnText(i))}</option>`;
+ const periodNote=t=>`<div class="muted" style="margin-top:2px;font-size:12px;white-space:normal">${esc(t)}</div>`;
+ const warnNote=r=>r.turnWarn?`<div class="notice" style="margin-top:4px;white-space:normal;min-width:180px">${esc(r.turnWarn)}</div>`:'';
+ const periodCell=r=>r.needsTurn?`<select data-template-turn="${r.line}" aria-label="時期" style="width:auto;min-width:110px">${r.appTurn?'':'<option value="">選んでください</option>'}${r.otherTurns.length?`<optgroup label="アプリの日程">${r.turnOptions.map(i=>turnOption(r,i)).join('')}</optgroup><optgroup label="ほかの時期">${r.otherTurns.map(i=>turnOption(r,i)).join('')}</optgroup>`:r.turnOptions.map(i=>turnOption(r,i)).join('')}</select>${r.appTurn&&r.turn===r.appTurn?periodNote(r.appTurnNote||'自動：アプリの日程から'):r.turnHint&&!r.turnWarn?periodNote(r.turnHint):''}${warnNote(r)}`:`${esc(r.autoTurn?turnText(r.turn):r.period)}${r.autoTurn?'<div class="muted" style="margin-top:2px;font-size:12px">自動：対象レースから</div>':''}${warnNote(r)}`;
  // 備考の下に出す、絆スキルの使用申請の欄（申請が見つかった行だけ）
  // 1人用として新しく登録する行。相手を書き忘れた2人用の申請に気づけるよう、色の付いた枠で知らせ、力の名前と型を直せるようにする
  const newBondBox=r=>`<div class="notice" style="margin-top:4px"><b>1人用として新しく登録し、使用済みにします</b><div style="font-size:12px;margin-top:2px">2人用の申請なら、上の欄で選び直してください。</div><label style="margin-top:6px">力の名前</label><input data-template-bondname="${r.line}" maxlength="50" value="${esc(r.bond.fresh.name)}"><label style="margin-top:6px">スキル型</label><select data-template-bondtype="${r.line}">${[BOND_NO_TYPE,bondTypeLabel('A'),bondTypeLabel('B')].map(t=>`<option value="${esc(t)}"${r.bond.fresh.type===t?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
@@ -1519,11 +1643,13 @@ document.getElementById('entryTemplatePreview').addEventListener('click',e=>{
  const bad=rows.filter(r=>r.problem),okCount=rows.length-bad.length;
  if(!okCount){drawEntryTemplatePreview();return alert('登録できる行がありません。確認の表の「状態」を見てください。')}
  // 似た名前の対象レースがあるのに、対象外・海外として登録する行も、念のため確認で知らせる
+ const offDates=rows.filter(r=>!r.problem&&r.turnWarn);
  const similar=rows.filter(r=>!r.problem&&r.similarTargets.length&&r.type!=='対象レース');
  // 使用申請があるのに、使用済みにしない行（「使用済みにしない」を自分で選んだ行は除く）
  const noBond=rows.filter(r=>!r.problem&&r.bond&&!r.bond.pick&&!r.bond.declined);
  const notes=[
   ...(bad.length?[`次の${bad.length}件は登録しません。\n${bad.map(r=>`・${r.line}行目 ${plainText(r.name)||'（出走者なし）'}：${r.problem}`).join('\n')}`]:[]),
+  ...(offDates.length?[`次の${offDates.length}件は、アプリの日程と違いますが、表の時期のまま登録します。\n${offDates.map(r=>`・${r.line}行目 ${plainText(r.name)}：${plainText(r.turnWarn)}`).join('\n')}`]:[]),
   ...(similar.length?[`次の${similar.length}件は、似た名前の対象レースがありますが、選んだ区分のまま登録します。\n${similar.map(r=>`・${r.line}行目 ${plainText(r.name)}：${plainText(r.race)} → ${r.type}（対象レース${r.similarTargets.map(n=>`「${plainText(n)}」`).join('')}ではない）`).join('\n')}`]:[]),
   ...(noBond.length?[`次の${noBond.length}件は、${plainText(bondName())}を使用済みにしません（出走予定だけを登録します）。\n${noBond.map(r=>`・${r.line}行目 ${plainText(r.name)}：${plainText(r.bond.message||r.bond.hint)||'使用する登録が選ばれていません'}`).join('\n')}`]:[])
  ];
@@ -1790,6 +1916,9 @@ document.getElementById('bondSkillName').addEventListener('change',e=>{db.campai
 document.getElementById('turnNamePattern').addEventListener('change',e=>applyTurnNamePattern(e.target.value));
 document.getElementById('turnNameDivisions').addEventListener('change',()=>{commitCampaignDraft('turnNameDivisions');refreshAutomaticTurnNames(false);renderScheduleOnly();save()});
 document.getElementById('turnNameBaseMonth').addEventListener('change',()=>{commitCampaignDraft('turnNameBaseMonth');refreshAutomaticTurnNames(false);renderScheduleOnly();save()});
+// 選んだときだけ、項目を足して直接保存する（使わない人の保存データは変えない）
+document.getElementById('appRaceSchedule').addEventListener('change',e=>{db.campaign.appRaceSchedule=!!e.target.checked;renderAppScheduleControls();save();if(entryTemplateState)drawEntryTemplatePreview()});
+document.getElementById('appRaceStartClass').addEventListener('change',e=>{db.campaign.appRaceStartClass=APP_CLASS_KEYS.includes(e.target.value)?e.target.value:'';save();if(entryTemplateState)drawEntryTemplatePreview()});
 document.getElementById('addFifthWeek').addEventListener('click',addFifthWeek);
 document.getElementById('schedule').addEventListener('change',e=>{if(e.target.matches('input[id^="turnName_"]'))save();});
 document.getElementById('regenerateTurnNames').addEventListener('click',()=>{if(!confirm('全ターンの名称を選択中のパターンで再生成します。個別編集した名称もすべて上書きされます。よろしいですか？'))return;refreshAutomaticTurnNames(true);renderScheduleOnly();save();});
