@@ -131,6 +131,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <details open><summary>はじめに（データの保存）</summary><ul>
 <li>入力した内容は、このブラウザの中に自動で保存されます。サーバーには送信されません。</li>
 <li>別の端末やブラウザには引き継がれません。ブラウザのデータ削除や端末の故障で消えることもあるので、定期的に「バックアップ・復元」タブでJSONファイルに保存してください。</li>
+<li>2つのタブで開いていて、別のタブで記録を変えたときは、お知らせが出ます。「最新の記録を読み込む」を押してから続けてください（押すまでは、このタブの操作は保存されません）。</li>
 </ul></details>
 <details><summary>元に戻す・やり直し</summary><ul>
 <li>「元に戻す」で直前の操作を取り消し、「やり直し」で取り消した操作をもう一度行います。</li>
@@ -211,7 +212,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li>「登録する」を押すと、問題の無い行だけが登録されます。登録しなかった行は理由が知らされます。間違えたときは「元に戻す」1回でまとめて取り消せます。</li>
 </ol></li>
 <li>1つのテンプレートにレースを2つ以上書くと、その行は登録されません。テンプレートを分けて貼ってください。</li>
-<li>「出走状況を画像出力」で、出走状況を画像にできます。</li>
+<li>「出走状況を画像出力」で、出走状況を画像にできます。件数が多いとき（備考なしで80件くらいから）は、自動で複数枚に分かれるので、1枚ずつ保存してください。</li>
 </ul></details>
 <details><summary>絆スキル（名称は変更できます）</summary><ul>
 <li>「絆スキル」は、シナリオの中で使う特別な力の総称です。別の名前で使うシナリオでは、「絆スキルの使用設定」の「この力の名称」で呼び名を変えられます（キャンペーンごとに保存され、過去の開催ログは変わりません）。</li>
@@ -243,6 +244,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <div class="top-layout">
 <div class="top-menu">
 <div class="notice">保存先はこの端末・このブラウザです。別端末やブラウザには自動同期されません。定期的に「バックアップ・復元」タブでJSONファイルに保存してください。</div>
+<div class="notice" id="otherTabNotice" role="status" hidden style="background:#fdecea;color:#7a1f16"><b>別のタブで記録が変更されました。</b>この画面は古い内容のままです。続ける前に、最新の記録を読み込んでください（入力欄に書きかけの文章は残ります）。<div class="actions"><button type="button" class="small" id="otherTabReload">最新の記録を読み込む</button></div></div>
 <nav class="tabs">
 <button class="tab active" data-tab="campaign">キャンペーン</button><button class="tab" data-tab="characters">キャラクター</button><button class="tab" data-tab="entries">出走管理</button><button class="tab" data-tab="bonds"><span data-bond-name>絆スキル</span></button><button class="tab" data-tab="logs">開催ログ</button><button class="tab" data-tab="backup">バックアップ・復元</button>
 </nav>
@@ -369,15 +371,51 @@ function normalizeDatabase(input){
  return data;
 }
 function load(){try{return normalizeDatabase(JSON.parse(localStorage.getItem(KEY))||initial())}catch(e){return initial()}}
+function readStored(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+let lastStored=readStored(); // このタブが最後に読んだ・書いた保存データ（別のタブの変更に気づくため）
 let db=load();
 let targetRaceSort='turnAsc';
 const undoStack=[],redoStack=[];const HISTORY_LIMIT=100;
 let lastCommitted=JSON.stringify(db);
 function updateHistoryButtons(){const u=document.getElementById('undoAction'),r=document.getElementById('redoAction');if(u)u.disabled=!undoStack.length;if(r)r.disabled=!redoStack.length;}
 function storageErrorMessage(e){if(e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014))return 'ブラウザの保存領域が不足しているため保存できませんでした。JSONバックアップを別の場所に保管し、不要なブラウザ内データがないか確認してください。';if(e&&e.name==='SecurityError')return 'ブラウザがこのファイルからのローカル保存を拒否しました。通常のブラウザウィンドウで開いているか確認してください。';return `ブラウザへの保存に失敗しました（${e?.name||'原因不明'}）。画面の内容は再読み込みせず、先にJSONを書き出してください。`;}
-function persistHistoryState(){let serialized;try{serialized=JSON.stringify(db);localStorage.setItem(KEY,serialized);lastCommitted=serialized;}catch(e){console.error('localStorage write failed',e);alert(storageErrorMessage(e));return false;}try{render();updateHistoryButtons();}catch(e){console.error('Data saved, but rendering failed',e);alert('データはブラウザに保存されましたが、画面の更新中にエラーが発生しました。保存データは残っています。可能ならJSONバックアップを書き出してください。');}return true;}
-function undo(){if(!undoStack.length)return;redoStack.push(JSON.parse(JSON.stringify(db)));db=undoStack.pop();persistHistoryState();}
-function redo(){if(!redoStack.length)return;undoStack.push(JSON.parse(JSON.stringify(db)));db=redoStack.pop();persistHistoryState();}
+// ---- 別のタブとの上書き防止 ----
+// 同じツールを2つのタブで開くと、あとから保存したほうが、もう片方の記録を丸ごと消してしまう。
+// 保存の前に、保存データがこのタブの知っている内容のままかを確かめ、違えば保存を止めて読み込み直しを案内する。
+function changedInOtherTab(){
+ const raw=readStored();
+ if(raw===null||raw===lastStored)return false; // 保存データが無い（消された）ときは、この画面の内容を保存してよい
+ try{if(JSON.stringify(normalizeDatabase(JSON.parse(raw)))===lastCommitted){lastStored=raw;return false}}catch(e){}
+ return true;
+}
+function updateOtherTabNotice(){const el=document.getElementById('otherTabNotice');if(el)el.hidden=!changedInOtherTab();}
+// 画面は開き直さず、データだけ読み込み直す（入力欄に書きかけの文章は残る）
+function loadFromOtherTab(){
+ lastStored=readStored();db=load();lastCommitted=JSON.stringify(db);undoStack.length=0;redoStack.length=0;
+ render();updateHistoryButtons();updateOtherTabNotice();
+ if(entryTemplateState)drawEntryTemplatePreview();if(charBulkState)drawCharBulkPreview();
+}
+let reloadedInSave=false; // 直前の save() の中で、別のタブの内容に読み込み直したか
+let otherTabAskedAt=0;
+// 別のタブで変更があれば true（今の操作は進めない）。読み込み直すかを聞く
+function blockedByOtherTab(){
+ if(!changedInOtherTab())return false;
+ updateOtherTabNotice();
+ if(Date.now()-otherTabAskedAt<500)return true; // 1回の操作で2回保存する所があるので、続けて聞かない
+ const ok=confirm('別のタブ（またはウィンドウ）で、記録が変更されています。\nその記録を消してしまわないように、今の操作は保存していません。\n\n「OK」：最新の記録を読み込みます。そのあと、今の操作をもう一度行ってください。\n「キャンセル」：読み込まずに、この画面のまま残します（読み込むまで保存はされません）。');
+ otherTabAskedAt=Date.now();
+ if(ok)loadFromOtherTab();
+ return true;
+}
+// 記録を変えるボタンは、欄を空にしたり確認を出したりする前に止める（書いた内容を失わないため）
+const CHANGE_BUTTONS='#addChar,#addEntry,#addBond,#addLog,#addTargetRace,#addNoTurnDate,#entryTemplateRegister,#charBulkRegister,#saveCampaign,#newCampaign,#regenerateTurnNames,#addFifthWeek,.panel button[onclick]:not([onclick^="export"]):not([onclick^="document"])';
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest(CHANGE_BUTTONS):null;if(b&&blockedByOtherTab()){e.preventDefault();e.stopImmediatePropagation()}},true);
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)updateOtherTabNotice()});
+window.addEventListener('pageshow',updateOtherTabNotice);
+document.addEventListener('visibilitychange',updateOtherTabNotice); // スマホでは、裏にあるタブに知らせが届かないことがあるため
+function persistHistoryState(){reloadedInSave=false;if(changedInOtherTab()){const before=db;blockedByOtherTab();reloadedInSave=db!==before;return false;}let serialized;try{serialized=JSON.stringify(db);localStorage.setItem(KEY,serialized);lastCommitted=serialized;lastStored=serialized;}catch(e){console.error('localStorage write failed',e);alert(storageErrorMessage(e));return false;}try{render();updateHistoryButtons();}catch(e){console.error('Data saved, but rendering failed',e);alert('データはブラウザに保存されましたが、画面の更新中にエラーが発生しました。保存データは残っています。可能ならJSONバックアップを書き出してください。');}return true;}
+function undo(){if(!undoStack.length||blockedByOtherTab())return;redoStack.push(JSON.parse(JSON.stringify(db)));db=undoStack.pop();persistHistoryState();}
+function redo(){if(!redoStack.length||blockedByOtherTab())return;undoStack.push(JSON.parse(JSON.stringify(db)));db=redoStack.pop();persistHistoryState();}
 function syncTargetRaceDates(){
  const schedule=turns();
  getTargets().forEach(t=>{t.date=schedule[t.turn-1]?.date||'';});
@@ -1073,6 +1111,14 @@ function exportCharacterImage(id){
 }
 
 
+// 1枚の画像の高さの上限。これより長いと、端末によっては画像を作れない（古いiPhoneは幅×高さが約1,677万まで）
+const STATUS_IMAGE_MAX_HEIGHT=11000;
+// 画像に書く内容を、1件の途中で切れないように、上限の高さまでで分ける。blocks は {height} の並びで、[[blocks],…] を返す
+function splitImagePages(blocks,maxHeight){
+ const pages=[[]];let used=0;
+ for(const b of blocks){if(used&&used+b.height>maxHeight){pages.push([]);used=0}pages[pages.length-1].push(b);used+=b.height}
+ return pages;
+}
 function exportStatusImage(kind){
  const isEntries=kind==='entries';
  const title=isEntries?'出走状況':bondName()+'使用状況';
@@ -1094,15 +1140,35 @@ function exportStatusImage(kind){
  }
  lines.push('オリウマ・シナリオマネージャー');
  const width=1400,pad=58,lineHeight=34,contentWidth=width-pad*2,canvas=document.createElement('canvas'),measure=canvas.getContext('2d');
- const wrapped=[];let height=pad;
- lines.forEach((text,i)=>{const heading=i===0||i===1;measure.font=`${heading?'700':'400'} ${i===0?28:i===1?38:23}px sans-serif`;let line='';const chunks=[];for(const ch of String(text)){if(measure.measureText(line+ch).width>contentWidth&&line){chunks.push(line);line=ch}else line+=ch}if(line||!chunks.length)chunks.push(line);wrapped.push({chunks,heading,size:i===0?28:i===1?38:23});height+=chunks.length*lineHeight+(text===''?8:12)});
- canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');ctx.fillStyle='#f4f6f9';ctx.fillRect(0,0,width,height);ctx.fillStyle='#233247';ctx.fillRect(0,0,width,16);let y=pad;
- wrapped.forEach((item,i)=>{if(item.heading){ctx.fillStyle=i===1?'#e3ebf5':'#f4f6f9';if(i===1)ctx.fillRect(pad-10,y-27,contentWidth+20,48);ctx.fillStyle='#24364b';ctx.font=`700 ${item.size}px sans-serif`}else{ctx.fillStyle='#303b49';ctx.font=`400 ${item.size}px sans-serif`}item.chunks.forEach(line=>{ctx.fillText(line,pad,y);y+=lineHeight});y+=12});
- showStatusImagePreview(canvas,`${db.campaign.name||'キャンペーン'}｜${title}`,`${isEntries?'出走状況':bondFileName()+'状況'}.png`);
+// 先頭の4行（キャンペーン名・題名・出力日・空行）は見出しとして、2枚目からにも書く
+ const wrap=(text,i)=>{const heading=i===0||i===1,size=i===0?28:i===1?38:23;measure.font=`${heading?'700':'400'} ${size}px sans-serif`;let line='';const chunks=[];for(const ch of String(text)){if(measure.measureText(line+ch).width>contentWidth&&line){chunks.push(line);line=ch}else line+=ch}if(line||!chunks.length)chunks.push(line);return {chunks,heading,title:i===1,size,height:chunks.length*lineHeight+12}};
+ const total=items=>items.reduce((n,x)=>n+x.height,0);
+ const footer=wrap(lines.pop(),-1),headHeight=total(lines.slice(0,4).map(wrap)),blocks=[];let block=[];
+ const room=STATUS_IMAGE_MAX_HEIGHT-pad*2-headHeight-footer.height-lineHeight; // 題名に「（1/2枚目）」が付いて折り返す分の余裕も見る
+ const close=()=>{if(!block.length)return;const height=total(block);if(height>room)block.forEach(x=>blocks.push({items:[x],height:x.height}));else blocks.push({items:block,height});block=[]};
+ lines.slice(4).forEach(text=>{block.push(wrap(text,-1));if(text==='')close()});close();
+ const pages=splitImagePages(blocks,room);
+ const images=pages.map((page,n)=>{
+  const items=[lines[0],title+(pages.length>1?`（${n+1}/${pages.length}枚目）`:''),lines[2],lines[3]].map(wrap).concat(page.flatMap(x=>x.items),footer);
+  canvas.width=width;canvas.height=pad*2+total(items);const ctx=canvas.getContext('2d');ctx.fillStyle='#f4f6f9';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#233247';ctx.fillRect(0,0,width,16);let y=pad;
+  items.forEach(item=>{if(item.heading){ctx.fillStyle=item.title?'#e3ebf5':'#f4f6f9';if(item.title)ctx.fillRect(pad-10,y-27,contentWidth+20,48);ctx.fillStyle='#24364b';ctx.font=`700 ${item.size}px sans-serif`}else{ctx.fillStyle='#303b49';ctx.font=`400 ${item.size}px sans-serif`}item.chunks.forEach(line=>{ctx.fillText(line,pad,y);y+=lineHeight});y+=12});
+  return canvas.toDataURL('image/png');
+ });
+ canvas.width=canvas.height=0; // 画像に使ったメモリを返す
+ if(images.some(url=>!url.startsWith('data:image/')))return alert('画像を作れませんでした。ほかのタブやアプリを閉じてから、もう一度お試しください。');
+ showStatusImagePreview(images,`${db.campaign.name||'キャンペーン'}｜${title}`,isEntries?'出走状況':bondFileName()+'状況');
 }
-function showStatusImagePreview(canvas,title,fileName){
- let modal=document.getElementById('statusImagePreview');if(!modal){modal=document.createElement('div');modal.id='statusImagePreview';modal.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;';modal.innerHTML=`<div style="background:#fff;border-radius:14px;width:min(960px,100%);max-height:94vh;display:flex;flex-direction:column;padding:16px;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b id="statusImagePreviewTitle">画像プレビュー</b><button type="button" id="closeStatusImagePreview">閉じる</button></div><div style="overflow:auto;background:#eef1f5;border:1px solid #dce1e8;border-radius:8px;padding:10px;text-align:center"><img id="statusImagePreviewImg" alt="状況画像のプレビュー" style="max-width:100%;height:auto"></div><div style="display:flex;justify-content:flex-end"><button type="button" id="saveStatusImagePreview" class="primary">PNG画像を保存</button></div><p class="muted">内容を確認してから保存してください。</p></div>`;document.body.appendChild(modal);modal.querySelector('#closeStatusImagePreview').onclick=()=>modal.style.display='none';modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none'});}
- modal.querySelector('#statusImagePreviewTitle').textContent=title;modal.querySelector('#statusImagePreviewImg').src=canvas.toDataURL('image/png');modal.style.display='flex';modal.querySelector('#saveStatusImagePreview').onclick=()=>canvas.toBlob(blob=>{if(!blob)return alert('画像の保存に失敗しました');const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'image/png');
+function downloadDataUrl(name,url){const bin=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return download(name,bytes,'image/png');}
+// images は画像の並び。2枚以上のときは、1枚ずつ保存ボタンを付ける（続けて何枚も保存すると、止めるブラウザがあるため）
+function showStatusImagePreview(images,title,fileName){
+ let modal=document.getElementById('statusImagePreview');if(!modal){modal=document.createElement('div');modal.id='statusImagePreview';modal.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;';modal.innerHTML=`<div style="background:#fff;border-radius:14px;width:min(960px,100%);max-height:94vh;display:flex;flex-direction:column;padding:16px;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b id="statusImagePreviewTitle">画像プレビュー</b><button type="button" id="closeStatusImagePreview">閉じる</button></div><div id="statusImagePreviewList" style="overflow:auto;background:#eef1f5;border:1px solid #dce1e8;border-radius:8px;padding:10px;text-align:center"></div><div style="display:flex;justify-content:flex-end"><button type="button" id="saveStatusImagePreview" class="primary">PNG画像を保存</button></div><p class="muted" id="statusImagePreviewNote"></p></div>`;document.body.appendChild(modal);modal.querySelector('#closeStatusImagePreview').onclick=()=>modal.style.display='none';modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none'});}
+ const many=images.length>1,list=modal.querySelector('#statusImagePreviewList'),single=modal.querySelector('#saveStatusImagePreview');
+ list.innerHTML=images.map((url,i)=>`${many?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:${i?18:0}px 0 8px"><b>${i+1}枚目（全${images.length}枚）</b><button type="button" class="primary small" data-save-image="${i}">${i+1}枚目を保存</button></div>`:''}<img alt="状況画像のプレビュー${many?`（${i+1}枚目）`:''}" src="${url}" style="max-width:100%;height:auto">`).join('');
+ list.scrollTop=0;
+ list.querySelectorAll('[data-save-image]').forEach(b=>{const i=Number(b.dataset.saveImage);b.onclick=()=>downloadDataUrl(`${fileName}_${i+1}.png`,images[i])});
+ single.style.display=many?'none':'';single.onclick=()=>downloadDataUrl(`${fileName}.png`,images[0]);
+ modal.querySelector('#statusImagePreviewNote').textContent=many?`件数が多いため、${images.length}枚に分けました。1枚ずつ保存してください。`:'内容を確認してから保存してください。';
+ modal.querySelector('#statusImagePreviewTitle').textContent=title;modal.style.display='flex';
 }
 
 function nameOf(id){return db.characters.find(c=>c.id===id)?.name||'不明なキャラクター'}
@@ -1180,8 +1246,8 @@ window.removeNoTurnDate=d=>{if(!confirm(`${d}の休止指定を解除します�
 document.getElementById('newCampaign').onclick=()=>{
  if(!confirm(`新しいキャンペーンを開始します。現在のキャンペーン設定、キャラクター、出走予定、${bondName()}、開催ログをすべて初期化します。事前にJSONバックアップを保存しましたか？`))return;
  if(!confirm('この操作は取り消せません。本当に初期化しますか？'))return;
- db=initial();
- save();
+ const oldDb=db;db=initial();
+ if(!save()){if(!reloadedInSave)db=oldDb;return}
  document.querySelector('.tab[data-tab="campaign"]').click();
  alert('新しいキャンペーンを開始できる状態に初期化しました。キャンペーン名や開始日を設定してください。');
 };
@@ -2039,8 +2105,9 @@ document.getElementById('exportJson').onclick=()=>{try{const {serialized,parsed}
 ${e.message||'データを確認してください。'}`);}};
 document.getElementById('exportCsv').onclick=()=>{let rows=[['キャラクター','区分','レース','ターン','日付','備考','取消','取消理由','一言メモ'],...db.entries.map(e=>[nameOf(e.charId),raceTypeName(e.type),e.race,turns()[e.turn-1]?.name||'',turns()[e.turn-1]?.date||'',e.note,e.cancelled?'取消':'有効',e.cancelReason||'',charMemo(e)])];let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('ori-uma-entries.csv','\ufeff'+csv,'text/csv');};
 function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);return true;}
-document.getElementById('importFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const oldDb=JSON.parse(JSON.stringify(db)),oldUndo=undoStack.length,oldRedo=redoStack.length;try{if(f.size>50*1024*1024)throw new Error('ファイルが50MBを超えています。通常のJSONバックアップか確認してください。');const raw=JSON.parse(await f.text());if(!raw.campaign||!Array.isArray(raw.characters)||!Array.isArray(raw.entries)||!Array.isArray(raw.bonds)||!Array.isArray(raw.logs))throw new Error('JSONの必須データが不足しています');const importedPreview=normalizeDatabase(raw);validateProjectData(importedPreview);const incomingCounts=projectCounts(importedPreview);const mode=await openChoiceModal({title:'JSONを読み込み',lines:[`読み込むJSON：${raw.campaign.name||'名称未設定'}`,`キャラクター ${incomingCounts.characters}件／出走記録 ${incomingCounts.entries}件／${bondName(importedPreview.campaign)} ${incomingCounts.bonds}件／開催ログ ${incomingCounts.logs}件`],choices:[{value:'1',label:'現在のキャンペーンを更新（上書き）',description:'現在のデータ全体を、このJSONの内容で置き換えます。'},{value:'2',label:'新規キャンペーンとして切り替える',description:'現在の作業領域をこのJSONに切り替えます。キャンペーン名の末尾に「（インポート）」が付きます。'}],note:'どちらを選んでも、現在のデータは読み込んだJSONの内容に置き換わります（複数のキャンペーンを同時に保存する機能ではありません）。選択後に確認メッセージが表示されます。'});if(!mode)return;if(document.getElementById('backupBeforeImport').checked){const safety=validateProjectData(db);const safetyName=backupFileName('ori-uma-before-restore');download(safetyName,JSON.stringify(safety.parsed,null,2),'application/json');const continueText=`現在のプロジェクトの安全用バックアップ「${safetyName}」のダウンロードを開始しました。\nブラウザのダウンロード一覧・保存先でファイルが存在することを確認してください。\n\n確認できた場合のみ「OK」を押して復元を続けてください。キャンセルすると現在のデータは変更しません。`;if(!confirm(continueText))return;}if(mode.trim()==='1'&&!confirm('現在のプロジェクト全体を読み込んだJSONで置き換えます。続行しますか？'))return;if(mode.trim()==='2'&&!confirm('読み込んだJSONを現在の作業領域に切り替えます。これは複数キャンペーンを同時に保存する機能ではありません。続行しますか？'))return;let imported=normalizeDatabase(raw);if(mode.trim()==='2')imported.campaign.name=(imported.campaign.name||'キャンペーン')+'（インポート）';db=imported;refreshAutomaticTurnNames(false);syncTargetRaceDates();if(!save()){db=oldDb;undoStack.length=oldUndo;redoStack.length=oldRedo;return;}updateBackupStatus(mode.trim()==='1'?'JSONから復元しました。旧形式の設定は読み込み時に変換済みです。':'JSONを読み込み、現在の作業領域を切り替えました。');alert('JSONの読み込みが完了しました。登録件数と内容を確認してください。');}catch(e){console.error('JSON import failed',e);alert(`JSONを読み込めませんでした。\n${e.message||'ファイル形式またはデータ内容を確認してください。'}`);}finally{ev.target.value=''}};
+document.getElementById('importFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;if(blockedByOtherTab()){ev.target.value='';return}const oldDb=JSON.parse(JSON.stringify(db)),oldUndo=undoStack.length,oldRedo=redoStack.length;try{if(f.size>50*1024*1024)throw new Error('ファイルが50MBを超えています。通常のJSONバックアップか確認してください。');const raw=JSON.parse(await f.text());if(!raw.campaign||!Array.isArray(raw.characters)||!Array.isArray(raw.entries)||!Array.isArray(raw.bonds)||!Array.isArray(raw.logs))throw new Error('JSONの必須データが不足しています');const importedPreview=normalizeDatabase(raw);validateProjectData(importedPreview);const incomingCounts=projectCounts(importedPreview);const mode=await openChoiceModal({title:'JSONを読み込み',lines:[`読み込むJSON：${raw.campaign.name||'名称未設定'}`,`キャラクター ${incomingCounts.characters}件／出走記録 ${incomingCounts.entries}件／${bondName(importedPreview.campaign)} ${incomingCounts.bonds}件／開催ログ ${incomingCounts.logs}件`],choices:[{value:'1',label:'現在のキャンペーンを更新（上書き）',description:'現在のデータ全体を、このJSONの内容で置き換えます。'},{value:'2',label:'新規キャンペーンとして切り替える',description:'現在の作業領域をこのJSONに切り替えます。キャンペーン名の末尾に「（インポート）」が付きます。'}],note:'どちらを選んでも、現在のデータは読み込んだJSONの内容に置き換わります（複数のキャンペーンを同時に保存する機能ではありません）。選択後に確認メッセージが表示されます。'});if(!mode)return;if(document.getElementById('backupBeforeImport').checked){const safety=validateProjectData(db);const safetyName=backupFileName('ori-uma-before-restore');download(safetyName,JSON.stringify(safety.parsed,null,2),'application/json');const continueText=`現在のプロジェクトの安全用バックアップ「${safetyName}」のダウンロードを開始しました。\nブラウザのダウンロード一覧・保存先でファイルが存在することを確認してください。\n\n確認できた場合のみ「OK」を押して復元を続けてください。キャンセルすると現在のデータは変更しません。`;if(!confirm(continueText))return;}if(mode.trim()==='1'&&!confirm('現在のプロジェクト全体を読み込んだJSONで置き換えます。続行しますか？'))return;if(mode.trim()==='2'&&!confirm('読み込んだJSONを現在の作業領域に切り替えます。これは複数キャンペーンを同時に保存する機能ではありません。続行しますか？'))return;let imported=normalizeDatabase(raw);if(mode.trim()==='2')imported.campaign.name=(imported.campaign.name||'キャンペーン')+'（インポート）';db=imported;refreshAutomaticTurnNames(false);syncTargetRaceDates();if(!save()){if(!reloadedInSave){db=oldDb;undoStack.length=oldUndo;redoStack.length=oldRedo;}return;}updateBackupStatus(mode.trim()==='1'?'JSONから復元しました。旧形式の設定は読み込み時に変換済みです。':'JSONを読み込み、現在の作業領域を切り替えました。');alert('JSONの読み込みが完了しました。登録件数と内容を確認してください。');}catch(e){console.error('JSON import failed',e);alert(`JSONを読み込めませんでした。\n${e.message||'ファイル形式またはデータ内容を確認してください。'}`);}finally{ev.target.value=''}};
 document.getElementById('undoAction').addEventListener('click',undo);
+document.getElementById('otherTabReload').addEventListener('click',loadFromOtherTab);
 document.getElementById('redoAction').addEventListener('click',redo);
 document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.isContentEditable||(tg.matches&&tg.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select'))))return; // 入力欄の中では文字の取り消しを優先し、データの元に戻すは動かさない
 if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();redo()}});

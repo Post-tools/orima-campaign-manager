@@ -866,6 +866,42 @@ const SAMPLE=`【出走者】ソロステージ
   check('折りたたみ：見出しに記号がそのままの文字で出る',!list(a).includes('<b>x</b>')&&list(a).includes('&lt;b&gt;x'));
 }
 
+// ---- 別のタブとの上書き防止 ----
+{
+  const KEY='ori-uma-manager-v2',a=appWith(sampleDb()),other=(...logs)=>{const d=JSON.parse(a.run('JSON.stringify(db)'));d.logs=logs.map(body=>({date:'2027-01-01',category:'運営メモ',body}));a.store.set(KEY,JSON.stringify(d))};
+  const stored=()=>JSON.parse(a.store.get(KEY)).logs.map(l=>l.body).join(),add=t=>a.run(`db.logs.push({date:'2027-01-01',category:'運営メモ',body:'${t}'});save()`);
+  let asked=0,answer=false;a.ctx.confirm=()=>{asked++;return answer};
+  check('別のタブ：1つのタブで使う間は、聞かずに保存する',add('1')===true&&add('2')===true&&stored()==='1,2'&&asked===0);
+  a.store.set(KEY,JSON.stringify(JSON.parse(a.store.get(KEY)),null,1));
+  check('別のタブ：書き方が違うだけで中身が同じなら、聞かずに保存する',add('3')===true&&asked===0);
+  other('別');
+  check('別のタブ：変更されていたら保存を止めて聞く（キャンセルなら読み込まない）',add('4')===false&&stored()==='別'&&asked===1&&a.run('db.logs.length')===4);
+  a.run('otherTabAskedAt=0');answer=true;
+  check('別のタブ：OKで最新の記録を読み込み、「元に戻す」で古い内容に戻らない',add('5')===false&&a.run('db.logs.map(l=>l.body).join()')==='別'&&a.run('undoStack.length')===0);
+  check('別のタブ：読み込んだあとは保存でき、別のタブの記録も残る',add('6')===true&&stored()==='別,6');
+  other('別2');a.run('otherTabAskedAt=0;undo()');
+  check('別のタブ：「元に戻す」でも上書きしない',stored()==='別2'&&a.run('db.logs[0].body')==='別2');
+  a.store.delete(KEY);
+  check('別のタブ：保存データが消されていたら、この画面の内容を保存する',add('7')===true&&stored()==='別2,7');
+}
+
+// ---- 件数が多い画像を分ける ----
+{
+  const a=appWith(sampleDb());
+  const shape=(hs,max)=>JSON.stringify(a.run(`splitImagePages(${JSON.stringify(hs.map(height=>({height})))},${max}).map(p=>p.map(b=>b.height))`));
+  check('画像を分ける：収まれば1枚、超えたら次の画像へ',shape([4,4],8)==='[[4,4]]'&&shape([4,4,1],8)==='[[4,4],[1]]'&&shape([],8)==='[[]]'&&shape([9,1],8)==='[[9],[1]]');
+  const draw=n=>{
+    const texts=[];let over=0,shown=null;
+    const canvas={getContext:()=>({measureText:t=>({width:String(t).length*23}),fillRect(){},fillText(t,x,y){texts.push(t);if(y>canvas.height-20)over++}}),toDataURL:()=>'data:image/png;base64,AA==',width:0,height:0};
+    a.ctx.document.createElement=()=>canvas;a.ctx.showStatusImagePreview=images=>{shown=images.length};
+    a.run(`db.entries=Array.from({length:${n}},(_,i)=>({id:'e'+i,charId:'c1',turn:i%8+1,type:'対象外レース',race:'仮レース'+i+'番',note:'',sourceUrl:'',cancelled:false}));exportStatusImage('entries')`);
+    return {pages:shown,over,all:Array.from({length:n},(_,i)=>texts.filter(t=>t.endsWith(`仮レース${i}番`)).length).every(c=>c===1)};
+  };
+  const few=draw(50),many=draw(300);
+  check('画像を分ける：50件は1枚で、下が切れない',few.pages===1&&few.over===0&&few.all,short(few));
+  check('画像を分ける：300件は複数枚になり、全件が1回ずつ入る',many.pages>1&&many.over===0&&many.all,short(many));
+}
+
 // ---- 使い方の「まずはこの3つだけ」 ----
 {
   const at=html.indexOf('id="quickStart"'),box=html.slice(at,html.indexOf('</ol>',at));
