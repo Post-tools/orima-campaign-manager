@@ -155,6 +155,8 @@ header.compact .help-btn::after{inset:-10px -5px}
 <ul>
 <li><b>優先する順番</b>：申請に書かれた時期 → 対象レースに登録した開催ターン → アプリの日程、の順です。アプリの日程で入った時期は、確認の表で変えられます。</li>
 <li><b>第1ターンの階級</b>：決めておくと、皐月賞はクラシック級の年、のように絞り込みます。宝塚記念のようにクラシック級とシニア級の両方で出られるレースは、どちらの年かを表で選びます。</li>
+<li><b>同じ名前のターンが何年分もあるとき</b>：【時期】に「3月前半」とだけ書かれた申請も、出られる階級で絞り込みます。皐月賞のようなクラシック級だけのレースは自動で決まり、2つの階級で出られるレースは表で選びます。</li>
+<li>書かれた時期がアプリの時期や階級と違うときは、直さずに黄色い枠でお知らせします（そのまま登録もできます）。</li>
 <li>「日本ダービー」と「東京優駿」のような別名や、「ホープフルS」のような略し方も読みます。サウジカップなど日程に無いレースは、表で選びます。</li>
 <li>日程はこのツールの中に持っているので、アプリの更新では自動で変わりません。違うときは、対象レースに正しい開催ターンで登録すると、そちらが使われます。実際の競馬の日程とは違う所があります。</li>
 </ul></li>
@@ -1256,6 +1258,12 @@ function appTurnHalf(name){return (templateKey(name).match(/(?:^|\D)((?:[1-9]|1[
 // 開催される時期（階級も決まっていれば階級も）が合うターンの番号
 function appRaceTurns(app,turnList){return turnList.filter(t=>{const c=appTurnClass(t.index);return appTurnHalf(t.name)===app.half&&(c===null||app.classes.includes(c))}).map(t=>t.index)}
 function appRaceWhen(app){return `${app.classes.map(c=>APP_CLASS_NAMES[c]).join('・')}の${app.half}`}
+// 選んだターン（候補が何年分もあるときは、そのすべて）がアプリの日程と合わなければ、知らせる文を返す。月の前半・後半が読めない名称のターンは確かめない
+function appRaceMismatch(app,picked,turnList){
+ if(!app||!picked.length||picked.some(t=>!appTurnHalf(t.name)))return '';
+ const fits=appRaceTurns(app,turnList);if(picked.some(t=>fits.includes(t.index)))return '';
+ return `アプリの日程と違います。「${app.name}」は、アプリでは${appRaceWhen(app)}です`;
+}
 function renderAppScheduleControls(){
  const box=document.getElementById('appScheduleControls');if(!box)return;
  box.style.display=appScheduleAvailable()?'block':'none';
@@ -1444,7 +1452,7 @@ function resolveEntryTemplateRows(blocks,choices={}){
  const types=choices.types||{},urls=choices.urls||{},turnPicks=choices.turns||{},bondPicks=choices.bonds||{},bondNew=choices.bondNew||{},bondExtra=choices.bondExtra||{},bondUses=[];
  const appOn=appScheduleOn(),turnList=turns(),accepted=[],upperChoices=new Map(),hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  return blocks.map(b=>{
-  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsTurn:false,turnOptions:[],otherTurns:[],autoTurn:false,appTurn:0,turnHint:'',needsType:false,similarTargets:[],canAddCharacter:false,autoTypeSource:'',bond:null,problem:''};
+  const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsTurn:false,turnOptions:[],otherTurns:[],autoTurn:false,appTurn:0,appTurnNote:'',turnHint:'',turnWarn:'',needsType:false,similarTargets:[],canAddCharacter:false,autoTypeSource:'',bond:null,problem:''};
   // 表で選んだ区分は、同じ読み込みの下の行（同じレース名）の自動の選択にも使う
   const rk=templateKey(b.race);
   if(rk&&hasOwn(types,b.line)&&['対象外レース','海外レース'].includes(types[b.line])&&!upperChoices.has(rk))upperChoices.set(rk,types[b.line]);
@@ -1490,10 +1498,24 @@ function resolveEntryTemplateRows(blocks,choices={}){
    if(!templateKey(b.period))return fail('【時期】が書かれていません');
    const hit=turnList.filter(t=>templateKey(t.name)===templateKey(b.period));
    if(!hit.length)return fail(`ターン名称に「${b.period}」がありません`);
-   if(hit.length>1)return fail(`「${b.period}」という名前のターンが複数あります`);
-   row.turn=hit[0].index;
+   if(hit.length>1&&!appOn)return fail(`「${b.period}」という名前のターンが複数あります`);
+   if(hit.length===1)row.turn=hit[0].index;
+   else{ // 同じ名前のターンが何年分もあるとき。対象レースの開催ターン → 出られる階級の順で1つに絞る。書かれた時期と違うターンは候補に出さない
+    if(!templateKey(b.race))return fail('【出走レース名】が書かれていません');
+    const all=hit.map(t=>t.index),half=appTurnHalf(b.period),pick=Number(turnPicks[b.line]);
+    const exact=getTargets().filter(t=>templateKey(t.name)===templateKey(b.race)),same=exact.length?exact:app?getTargets().filter(t=>findAppRace(t.name)===app):[];
+    if(exact.length&&!exact.some(t=>all.includes(Number(t.turn))))return fail(`対象レース「${exact[0].name}」は${exact.map(t=>{const x=turnList.find(y=>y.index===Number(t.turn)),tag=x?appTurnTag(x,turnList):'';return `「${turnName(Number(t.turn)-1)}${tag?`（${tag}）`:''}」`}).join('')}の開催です`);
+    const held=all.filter(n=>same.some(t=>Number(t.turn)===n)),fits=held.length?held:app&&app.half===half?all.filter(n=>appRaceTurns(app,turnList).includes(n)):[];
+    row.needsTurn=true;row.turnOptions=fits.length?fits:all;row.otherTurns=fits.length?all.filter(n=>!fits.includes(n)):[];
+    if(fits.length===1){row.appTurn=fits[0];row.appTurnNote=held.length?'自動：対象レースから':'自動：出られる階級から'}
+    else if(!held.length)row.turnHint=app?(fits.length?`アプリでは${appRaceWhen(app)}です`:''):'アプリの日程に無いレース名です';
+    row.turn=all.includes(pick)?pick:row.appTurn;
+    if(!row.turn){if(!held.length)row.turnWarn=appRaceMismatch(app,hit,turnList);return fail('時期を選んでください')}
+   }
   }
   if(!templateKey(b.race))return fail('【出走レース名】が書かれていません');
+  // 申請に書かれた時期・表で選んだ時期が、アプリの時期や階級と違うときは、直さずに知らせる（対象レースに登録した独自の日程なら知らせない）
+  if(app&&!getTargets().some(t=>Number(t.turn)===row.turn&&findAppRace(t.name)===app))row.turnWarn=appRaceMismatch(app,turnList.filter(t=>t.index===row.turn),turnList);
   let sameName=getTargets().filter(t=>templateKey(t.name)===templateKey(b.race)); // 同じ名前の対象レースが別の年にもあることがある
   if(!sameName.length){
    // 対象レースと一致しない名前は、確認の表で区分を選ぶ。似た名前の対象レースがあれば候補として出し、候補を選んだときだけ対象レースにする
@@ -1554,7 +1576,8 @@ function drawEntryTemplatePreview(){
  const turnText=i=>`${turnNames.get(i)||''}${turnTags.get(i)?`（${turnTags.get(i)}）`:''}`;
  const turnOption=(r,i)=>`<option value="${i}"${r.turn===i?' selected':''}>${esc(turnText(i))}</option>`;
  const periodNote=t=>`<div class="muted" style="margin-top:2px;font-size:12px;white-space:normal">${esc(t)}</div>`;
- const periodCell=r=>r.needsTurn?`<select data-template-turn="${r.line}" aria-label="時期" style="width:auto;min-width:110px">${r.appTurn?'':'<option value="">選んでください</option>'}${r.otherTurns.length?`<optgroup label="アプリの日程">${r.turnOptions.map(i=>turnOption(r,i)).join('')}</optgroup><optgroup label="ほかの時期">${r.otherTurns.map(i=>turnOption(r,i)).join('')}</optgroup>`:r.turnOptions.map(i=>turnOption(r,i)).join('')}</select>${r.appTurn&&r.turn===r.appTurn?periodNote('自動：アプリの日程から'):r.turnHint?periodNote(r.turnHint):''}`:`${esc(r.autoTurn?turnText(r.turn):r.period)}${r.autoTurn?'<div class="muted" style="margin-top:2px;font-size:12px">自動：対象レースから</div>':''}`;
+ const warnNote=r=>r.turnWarn?`<div class="notice" style="margin-top:4px;white-space:normal;min-width:180px">${esc(r.turnWarn)}</div>`:'';
+ const periodCell=r=>r.needsTurn?`<select data-template-turn="${r.line}" aria-label="時期" style="width:auto;min-width:110px">${r.appTurn?'':'<option value="">選んでください</option>'}${r.otherTurns.length?`<optgroup label="アプリの日程">${r.turnOptions.map(i=>turnOption(r,i)).join('')}</optgroup><optgroup label="ほかの時期">${r.otherTurns.map(i=>turnOption(r,i)).join('')}</optgroup>`:r.turnOptions.map(i=>turnOption(r,i)).join('')}</select>${r.appTurn&&r.turn===r.appTurn?periodNote(r.appTurnNote||'自動：アプリの日程から'):r.turnHint&&!r.turnWarn?periodNote(r.turnHint):''}${warnNote(r)}`:`${esc(r.autoTurn?turnText(r.turn):r.period)}${r.autoTurn?'<div class="muted" style="margin-top:2px;font-size:12px">自動：対象レースから</div>':''}${warnNote(r)}`;
  // 備考の下に出す、絆スキルの使用申請の欄（申請が見つかった行だけ）
  // 1人用として新しく登録する行。相手を書き忘れた2人用の申請に気づけるよう、色の付いた枠で知らせ、力の名前と型を直せるようにする
  const newBondBox=r=>`<div class="notice" style="margin-top:4px"><b>1人用として新しく登録し、使用済みにします</b><div style="font-size:12px;margin-top:2px">2人用の申請なら、上の欄で選び直してください。</div><label style="margin-top:6px">力の名前</label><input data-template-bondname="${r.line}" maxlength="50" value="${esc(r.bond.fresh.name)}"><label style="margin-top:6px">スキル型</label><select data-template-bondtype="${r.line}">${[BOND_NO_TYPE,bondTypeLabel('A'),bondTypeLabel('B')].map(t=>`<option value="${esc(t)}"${r.bond.fresh.type===t?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
@@ -1620,11 +1643,13 @@ document.getElementById('entryTemplatePreview').addEventListener('click',e=>{
  const bad=rows.filter(r=>r.problem),okCount=rows.length-bad.length;
  if(!okCount){drawEntryTemplatePreview();return alert('登録できる行がありません。確認の表の「状態」を見てください。')}
  // 似た名前の対象レースがあるのに、対象外・海外として登録する行も、念のため確認で知らせる
+ const offDates=rows.filter(r=>!r.problem&&r.turnWarn);
  const similar=rows.filter(r=>!r.problem&&r.similarTargets.length&&r.type!=='対象レース');
  // 使用申請があるのに、使用済みにしない行（「使用済みにしない」を自分で選んだ行は除く）
  const noBond=rows.filter(r=>!r.problem&&r.bond&&!r.bond.pick&&!r.bond.declined);
  const notes=[
   ...(bad.length?[`次の${bad.length}件は登録しません。\n${bad.map(r=>`・${r.line}行目 ${plainText(r.name)||'（出走者なし）'}：${r.problem}`).join('\n')}`]:[]),
+  ...(offDates.length?[`次の${offDates.length}件は、アプリの日程と違いますが、表の時期のまま登録します。\n${offDates.map(r=>`・${r.line}行目 ${plainText(r.name)}：${plainText(r.turnWarn)}`).join('\n')}`]:[]),
   ...(similar.length?[`次の${similar.length}件は、似た名前の対象レースがありますが、選んだ区分のまま登録します。\n${similar.map(r=>`・${r.line}行目 ${plainText(r.name)}：${plainText(r.race)} → ${r.type}（対象レース${r.similarTargets.map(n=>`「${plainText(n)}」`).join('')}ではない）`).join('\n')}`]:[]),
   ...(noBond.length?[`次の${noBond.length}件は、${plainText(bondName())}を使用済みにしません（出走予定だけを登録します）。\n${noBond.map(r=>`・${r.line}行目 ${plainText(r.name)}：${plainText(r.bond.message||r.bond.hint)||'使用する登録が選ばれていません'}`).join('\n')}`]:[])
  ];
