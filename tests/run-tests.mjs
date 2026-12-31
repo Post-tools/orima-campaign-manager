@@ -735,17 +735,17 @@ const SAMPLE=`【出走者】ソロステージ
   check('アプリの日程：略し方・別名を読む',[['日本ダービー','東京優駿'],['天皇賞・秋','天皇賞（秋）'],['天皇賞(春)','天皇賞（春）'],['ホープフルS','ホープフルステークス'],['ＮＨＫマイルＣ','NHKマイルカップ'],['府中牝馬S','府中ウマ娘ステークス'],['函館2歳S','函館ジュニアステークス'],['有馬記念（GⅠ）','有馬記念'],['京成杯AH','京成杯オータムハンデキャップ'],['京成杯','京成杯'],['マイルCS','マイルチャンピオンシップ'],['BCクラシック','BCクラシック'],['阪神C','阪神カップ']].every(([x,y])=>same(x,y)));
   check('アプリの日程：似ているだけの名前は当てない',['天皇賞','サウジカップ','京成','新潟','香港カップ','S',''].every(x=>a.run(`findAppRace(${JSON.stringify(x)})`)===null));
   // 3年間・ジュニア級の1月始まり：クラシック級の4月前半は 24+7=31
-  r=R(a,N('皐月賞'));check('学年で絞る：皐月賞はクラシック級の4月前半に自動で入る',r[0].turn===31&&r[0].appTurn===31&&r[0].problem==='区分を選んでください',short(r));
-  r=R(a,N('大阪杯'));check('学年で絞る：大阪杯はシニア級の3月後半',r[0].turn===54,short(r));
-  r=R(a,N('ホープフルS'));check('学年で絞る：ホープフルSはジュニア級の12月後半',r[0].turn===24,short(r));
-  r=R(a,N('宝塚記念'));check('両方の学年で出られるレースは、2つから選ぶ',r[0].problem==='時期を選んでください'&&r[0].turnOptions.join()==='36,60',short(r));
-  r=R(a,N('宝塚記念'),{turns:{1:'60'},types:{1:'対象外レース'}});check('両方の学年：選ぶと登録できる',r[0].turn===60&&r[0].problem==='',short(r));
+  r=R(a,N('皐月賞'));check('階級で絞る：皐月賞はクラシック級の4月前半に自動で入る',r[0].turn===31&&r[0].appTurn===31&&r[0].problem==='区分を選んでください',short(r));
+  r=R(a,N('大阪杯'));check('階級で絞る：大阪杯はシニア級の3月後半',r[0].turn===54,short(r));
+  r=R(a,N('ホープフルS'));check('階級で絞る：ホープフルSはジュニア級の12月後半',r[0].turn===24,short(r));
+  r=R(a,N('宝塚記念'));check('両方の階級で出られるレースは、2つから選ぶ',r[0].problem==='時期を選んでください'&&r[0].turnOptions.join()==='36,60',short(r));
+  r=R(a,N('宝塚記念'),{turns:{1:'60'},types:{1:'対象外レース'}});check('両方の階級：選ぶと登録できる',r[0].turn===60&&r[0].problem==='',short(r));
   r=R(a,N('皐月賞'),{turns:{1:'33'},types:{1:'対象外レース'}});check('自動で入った時期を、表で変えられる',r[0].turn===33&&r[0].problem==='',short(r));
-  check('同じ名前のターンに学年が付く',a.run('appTurnTag(turns()[35],turns())')==='クラシック級'&&make({appRaceStartClass:''}).run('appTurnTag(turns()[35],turns())')==='2年目'&&make({appRaceStartClass:'senior'}).run('appTurnTag(turns()[35],turns())')==='シニア級・2年目');
-  r=R(make({appRaceStartClass:''}),N('皐月賞'));check('学年を決めない：3年なら3つから選ぶ',r[0].turnOptions.join()==='7,31,55',short(r));
-  r=R(make({appRaceStartClass:''},[],24),N('皐月賞'));check('学年を決めない：1年なら自動',r[0].turn===7,short(r));
-  r=R(make({turnNameBaseMonth:7},[],60),N('皐月賞'));check('7月始まり：1月に学年が進む',r[0].turn===19&&make({turnNameBaseMonth:7},[],60).run('turns()[18].name')==='4月前半',short(r));
-  r=R(make({appRaceStartClass:'senior'}),N('皐月賞'));check('合う学年のターンが無ければ、入れずに知らせる',r[0].turn===0&&r[0].turnHint.includes('クラシック級の4月前半')&&r[0].turnOptions.length===72,short(r));
+  check('同じ名前のターンに階級が付く',a.run('appTurnTag(turns()[35],turns())')==='クラシック級'&&make({appRaceStartClass:''}).run('appTurnTag(turns()[35],turns())')==='2年目'&&make({appRaceStartClass:'senior'}).run('appTurnTag(turns()[35],turns())')==='シニア級・2年目');
+  r=R(make({appRaceStartClass:''}),N('皐月賞'));check('階級を決めない：3年なら3つから選ぶ',r[0].turnOptions.join()==='7,31,55',short(r));
+  r=R(make({appRaceStartClass:''},[],24),N('皐月賞'));check('階級を決めない：1年なら自動',r[0].turn===7,short(r));
+  r=R(make({turnNameBaseMonth:7},[],60),N('皐月賞'));check('7月始まり：1月に階級が進む',r[0].turn===19&&make({turnNameBaseMonth:7},[],60).run('turns()[18].name')==='4月前半',short(r));
+  r=R(make({appRaceStartClass:'senior'}),N('皐月賞'));check('合う階級のターンが無ければ、入れずに知らせる',r[0].turn===0&&r[0].turnHint.includes('クラシック級の4月前半')&&r[0].turnOptions.length===72,short(r));
   r=R(a,N('サウジカップ'));check('日程に無いレースは、今まで通り表で選ぶ',r[0].problem==='時期を選んでください'&&r[0].turnOptions.length===72&&r[0].turnHint.includes('無い'),short(r));
   // 優先順位
   r=R(make({},[{name:'皐月賞',turn:40}]),N('皐月賞'));check('優先：対象レースの開催ターンが、アプリの日程より先',r[0].turn===40&&r[0].autoTurn&&r[0].problem==='',short(r));
@@ -757,6 +757,7 @@ const SAMPLE=`【出走者】ソロステージ
     const off=make(camp);r=R(off,N('皐月賞')+'\n'+O('皐月賞'));
     check(`使わないとき（${name}）は、今までと同じ`,off.ctx.appScheduleOn()===false&&r[0].problem==='時期を選んでください'&&r[0].turnOptions.length===72&&!r[0].turnHint&&r[1].problem==='【時期】が書かれていません',short(r));
   }
+  check('参考元のURLが、使い方の免責事項に1か所だけある',(html.match(/<a href="https:\/\/xn--gck1f423k\.xn--1bvt37a\.tools/g)||[]).length===1&&/責任を負いません。<br>レース日程[^\n]*xn--gck1f423k/.test(html)&&!html.includes('学年'));
   check('保存データ：初めはオフで、使わない人のデータに項目を足さない',!('appRaceSchedule' in loadApp().run('db.campaign')));
   {const t=make();t.run("applyTemplate({name:'前の版',settings:(({appRaceSchedule,appRaceStartClass,...c})=>c)(JSON.parse(JSON.stringify(db.campaign)))})");
     check('テンプレート：設定が無い前の版のテンプレートを呼び出すと、使わないに戻る',t.run('db.campaign.appRaceSchedule')===undefined&&t.ctx.appScheduleOn()===false);
@@ -767,7 +768,7 @@ const SAMPLE=`【出走者】ソロステージ
   // 表を作るところまで動く
   a.els.get('entryTemplateText').value=N('皐月賞')+'\n'+N('宝塚記念');a.els.get('entryTemplateRead').onclick();
   const box=a.els.get('entryTemplatePreview').innerHTML;
-  check('確認の表：自動の印と、学年つきの選択肢が出る',box.includes('自動：アプリの日程から')&&box.includes('6月後半（シニア級）')&&box.includes('アプリではクラシック級・シニア級の6月後半です'));
+  check('確認の表：自動の印と、階級つきの選択肢が出る',box.includes('自動：アプリの日程から')&&box.includes('6月後半（シニア級）')&&box.includes('アプリではクラシック級・シニア級の6月後半です'));
 }
 
 // ---- 使い方の「まずはこの3つだけ」 ----
