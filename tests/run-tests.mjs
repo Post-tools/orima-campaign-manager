@@ -1128,5 +1128,21 @@ const SAMPLE=`【出走者】ソロステージ
   check('逆：登録された時期とレース名が正しい',app.run('db.entries.length')===1&&app.run('db.entries[0].turn')===3&&app.run('db.entries[0].race')==='しらさぎステークス',short(app.run('db.entries')));
 }
 
+// ---- 【氏名】の書式で、「この力の名称」に付けた名前の見出しと、知らない見出しを読む ----
+{
+  const mk=(name,camp={})=>{const d=sampleDb();Object.assign(d.campaign,{bondSkillName:name},camp);return appWith(d)};
+  const go=(a,rest)=>JSON.parse(JSON.stringify(a.ctx.resolveEntryTemplateRows(a.ctx.parseEntryTemplates('【氏名】ソロステージ\n【希望レース】しらさぎステークス\n'+rest).blocks,{types:{},urls:{},turns:{}})));
+  let x=go(mk('覚醒の力'),'【希望ダイス】3\n【覚醒の力】末脚')[0];
+  check('力の名称：付けた名前の見出しを使用申請として読む',x.note==='【希望ダイス】3\n【覚醒の力】末脚'&&x.bond?.level==='yes'&&x.bond.plan[0]?.name==='末脚'&&x.problem==='',short(x));
+  x=go(mk('覚醒の力'),'【覚醒の力】\n末脚\n【希望ダイス】3')[0];check('力の名称：次の行に書かれた内容・見出しの順が違うときも読む',x.bond?.plan[0]?.name==='末脚'&&x.note.includes('【希望ダイス】3'),short(x));
+  for(const v of ['','なし','（オート燃焼が必要な場合のみ）']){x=go(mk('覚醒の力'),'【覚醒の力】'+v)[0];check(`力の名称：「${v}」は使用申請にしない`,x.bond===null,short(x))}
+  for(const n of ['覚醒の力','']){x=go(mk(n),'【アオハル魂】末脚')[0];check(`力の名称（${n||'空欄'}）：【アオハル魂】は今まで通り読む`,x.note==='【アオハル魂】末脚'&&x.bond?.plan[0]?.name==='末脚',short(x))}
+  x=go(mk(''),'【絆スキル】ミナミカゼとの絆')[0];check('力の名称：「絆スキル」の見出しは2人用のまま（勝手に1人用で登録しない）',x.bond!==null&&x.bond.plan.length===0,short(x));
+  x=go(mk('覚醒の力',{manageBonds:false}),'【覚醒の力】末脚')[0];check('力の名称：管理しない設定なら、備考に残すだけ',x.bond===null&&x.note==='【覚醒の力】末脚',short(x));
+  x=go(mk(''),'【意気込み】がんばります\n応援よろしく\n【メモ】\n【氏名】ミナミカゼ\n【希望レース】しらさぎステークス');
+  check('知らない見出し：捨てずに備考へ残し、空欄は入れず、次の人に混ざらない',x.length===2&&x[0].note==='【意気込み】がんばります\n応援よろしく'&&x[0].bond===null&&x[1].note==='',short(x));
+  check('説明：書式の見出しに、特定のキャンペーンの力の名前を書かない',!html.slice(0,html.indexOf('<script>')).includes('アオハル魂')&&/【希望ダイス】【<span data-bond-name>絆スキル<\/span>】の形/.test(html));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
