@@ -155,7 +155,9 @@ header.compact .help-btn::after{inset:-10px -5px}
 <ul>
 <li>見出しの無い文章は、相手の名前か関係性名が登録と合い、「使用します」と言い切っているときだけ自動で選ばれます。型が違うときは選ばれません。「使用しません」「次回使います」「使えますか？」などは「申請かもしれません」と出るので、使用済みにするかどうかを選んでください。</li>
 <li><b>1人用と2人用の見分け方</b>：「絆スキル」と書かれた申請は2人用、アオハル魂など別の名前の申請は1人用として扱います。1人用は、先に登録しておかなくても、申請から新しく登録して使用済みにします。そのときは「1人用として新しく登録し、使用済みにします」と黄色い枠で出て、力の名前と型を直せます（申請に型が無ければ「型なし」になります）。絆スキルの申請に相手の名前が無いときは、お知らせだけが出ます。</li>
-<li>2人用で登録がまだ無い人と、使用上限に達している人は、出走予定だけが登録されます。</li>
+<li><b>使用回数</b>：「2回使用します」のように書かれていれば、その回数分を使用済みにします。書かれていなければ1回分です（「2回目」は1回分）。回数は確認の表で変えられます。相手が2人書かれた絆スキルの申請は、1レースで2回まで使える設定なら、両方が選ばれます。</li>
+<li>申請の回数が使用上限を超えるときや、回数がはっきり読み取れないときは、自動では選ばずにお知らせします。</li>
+<li>2人用で登録がまだ無い人と、使用上限（キャンペーン全体・1レース）に達している人は、出走予定だけが登録されます。</li>
 <li>出走予定をあとで取り消しても、絆スキルは使用済みのままです。絆スキルの画面の「使用記録を取り消す」で戻してください。</li>
 </ul></li>
 <li><b>申請元のURL</b>：レスのURLだけの行をそのレスのテンプレートの上に貼ると、その下のテンプレートすべて（次のURLだけの行まで）に入ります。テンプレートの【申請元】の行や、確認の表の欄でも入れられます。登録すると出走予定の「参考URL」になります。</li>
@@ -170,7 +172,9 @@ header.compact .help-btn::after{inset:-10px -5px}
 </ul></details>
 <details><summary>絆スキル（名称は変更できます）</summary><ul>
 <li>「絆スキル」は、シナリオの中で使う特別な力の総称です。別の名前で使うシナリオでは、「絆スキルの使用設定」の「この力の名称」で呼び名を変えられます（キャンペーンごとに保存され、過去の開催ログは変わりません）。</li>
-<li>同じ「絆スキルの使用設定」で、このキャンペーンで管理するか、使用上限、型とダイス式（効果）を決めます。使用上限は、2人の組と1人の登録を合わせて数えます。</li>
+<li>同じ「絆スキルの使用設定」で、このキャンペーンで管理するか、使用上限、型とダイス式（効果）を決めます。</li>
+<li><b>使用上限</b>は、「キャンペーン全体で」と「1レースで」を別々に決められます（設定しなければ、どちらも1回。全体が1回のときは、1レースの上限は使いません）。どちらも、キャラクターごとに、2人の組と1人の登録を合わせて数えます。同じ使用時期の分を同じレースとして数えるので、出走予定の時期を変えたときは、絆スキルの画面で使用記録の時期も直してください。</li>
+<li>1人だけの力を2回以上使えるキャンペーンでは、一覧の1枚の中に「1回目」「2回目」とまとまって並び、「もう1回使う」で足せます。2人の組は、1つの関係性につき1人1回です。</li>
 <li>キャラクターA・B、関係性名、スキル型（安定型 1d5+5／ギャンブル型 1d15）を入れて「関係性を登録」します。</li>
 <li>1人だけで持つ力は、「登録のしかた」で「1人」を選び、力の名前を入れて登録します。登録したあとで「1人」と「2人の組」は切り替えられないので、変えるときは削除して登録し直してください。</li>
 <li>一覧では使用済み・未使用を切り替えられます。取得状況はテキストコピーや画像出力もできます。</li>
@@ -265,7 +269,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 </section>
 <section id="bonds" class="panel hidden">
 <div class="campaign-toolbar"><h2><span data-bond-name>絆スキル</span>管理</h2><div class="campaign-toolbar-buttons"><button type="button" class="small" onclick="exportStatusImage('bonds')"><span data-bond-name>絆スキル</span>状況を画像出力</button></div></div>
-<details class="section-card" style="margin:12px 0"><summary style="cursor:pointer;font-weight:700"><span data-bond-name>絆スキル</span>の使用設定</summary><p class="muted">このキャンペーンで<span data-bond-name>絆スキル</span>を使用するか、使用上限やスキル型を設定します。</p><div class="card"><label><input id="manageBonds" type="checkbox" style="width:auto" checked> このキャンペーンで<span data-bond-name>絆スキル</span>を管理する</label><div id="bondLimitSettings"><label for="bondSkillName">この力の名称（任意・20文字まで）</label><input id="bondSkillName" maxlength="20" placeholder="絆スキル"><p class="muted">シナリオで使う特別な力の呼び名です。空欄なら「絆スキル」になります。タブ・見出し・テキストコピー・画像・これから付く開催ログに使われ、過去の開催ログの文字は変わりません。</p><label>キャラクター1人あたりの<span data-bond-name>絆スキル</span>使用上限（キャンペーン中）</label><input id="bondUseLimit" type="number" min="1" step="1" value="1"><p class="muted">基本は1回です。複数回使用できるシナリオでは回数を増やしてください。関係性ごとではなく、キャラクターごとの合計使用回数に適用します。</p><details class="card" id="customBondTypesDetails" style="margin-top:10px"><summary><input id="customBondTypes" type="checkbox" style="width:auto"> <span data-bond-name>絆スキル</span>の型・ダイス式をカスタマイズする</summary><div style="margin-top:10px"><p class="muted">通常はチェック不要です。チェックを入れると、<span data-bond-name>絆スキル</span>登録時に選ぶ2種類の型の名称とダイス式を変更できます。</p><div class="grid"><div><label>スキル型1の名称</label><input id="bondTypeAName" value="安定型"><label>スキル型1のダイス式</label><input id="bondTypeAFormula" value="1d5+5"></div><div><label>スキル型2の名称</label><input id="bondTypeBName" value="ギャンブル型"><label>スキル型2のダイス式</label><input id="bondTypeBFormula" value="1d15"></div></div><p class="muted">ここで設定するのは表示名とダイス式です。実際のダイスを自動で振る機能ではありません。</p></div></details></div></div></details>
+<details class="section-card" style="margin:12px 0"><summary style="cursor:pointer;font-weight:700"><span data-bond-name>絆スキル</span>の使用設定</summary><p class="muted">このキャンペーンで<span data-bond-name>絆スキル</span>を使用するか、使用上限やスキル型を設定します。</p><div class="card"><label><input id="manageBonds" type="checkbox" style="width:auto" checked> このキャンペーンで<span data-bond-name>絆スキル</span>を管理する</label><div id="bondLimitSettings"><label for="bondSkillName">この力の名称（任意・20文字まで）</label><input id="bondSkillName" maxlength="20" placeholder="絆スキル"><p class="muted">シナリオで使う特別な力の呼び名です。空欄なら「絆スキル」になります。タブ・見出し・テキストコピー・画像・これから付く開催ログに使われ、過去の開催ログの文字は変わりません。</p><p style="margin:12px 0 0"><b><span data-bond-name>絆スキル</span>の使用上限（キャラクター1人あたり）</b></p><div class="grid"><div><label for="bondUseLimit">キャンペーン全体で</label><input id="bondUseLimit" type="number" min="1" step="1" value="1"></div><div><label for="bondRaceLimit">1レースで</label><input id="bondRaceLimit" type="number" min="1" step="1" value="1"><p class="muted" id="bondRaceLimitNote" style="margin:4px 0 0">「キャンペーン全体で」が1回のあいだは使いません。2回以上にすると変えられます。</p></div></div><p class="muted">例：キャンペーン中に5回まで、同じレースでは2回までなら「5」と「2」。設定しなければ、どちらも1回です。回数は、関係性ごとではなくキャラクターごとの合計で数えます。同じ使用時期の分を、同じレースの使用として数えます。</p><details class="card" id="customBondTypesDetails" style="margin-top:10px"><summary><input id="customBondTypes" type="checkbox" style="width:auto"> <span data-bond-name>絆スキル</span>の型・ダイス式をカスタマイズする</summary><div style="margin-top:10px"><p class="muted">通常はチェック不要です。チェックを入れると、<span data-bond-name>絆スキル</span>登録時に選ぶ2種類の型の名称とダイス式を変更できます。</p><div class="grid"><div><label>スキル型1の名称</label><input id="bondTypeAName" value="安定型"><label>スキル型1のダイス式</label><input id="bondTypeAFormula" value="1d5+5"></div><div><label>スキル型2の名称</label><input id="bondTypeBName" value="ギャンブル型"><label>スキル型2のダイス式</label><input id="bondTypeBFormula" value="1d15"></div></div><p class="muted">ここで設定するのは表示名とダイス式です。実際のダイスを自動で振る機能ではありません。</p></div></details></div></div></details>
 <div id="bondOperationalUI"><div style="margin:9px 0 4px"><b style="font-size:13px">登録のしかた</b><div style="display:flex;gap:18px;flex-wrap:wrap"><label><input type="radio" name="bondMode" id="bondModePair" style="width:auto" checked> 2人の組</label><label><input type="radio" name="bondMode" id="bondModeSolo" style="width:auto"> 1人</label></div></div><div class="grid"><div><label id="bondALabel">キャラクターA</label><select id="bondA"></select></div><div id="bondBField"><label>キャラクターB</label><select id="bondB"></select></div></div>
 <div class="grid"><div><label id="bondRelationLabel">関係性名</label><input id="bondRelation" placeholder="例：幼なじみ"></div><div><label>スキル型</label><select id="bondType"><option>安定型（1d5+5）</option><option>ギャンブル型（1d15）</option></select></div></div>
 <label>参考URL（任意）</label><input id="bondSourceUrl" type="url" placeholder="https://...">
@@ -293,7 +297,7 @@ const targets=[
 {name:'しらさぎステークス',turn:5},{name:'函館記念',turn:7},{name:'アイビスサマーダッシュ',turn:9},
 {name:'札幌記念',turn:12},{name:'京成杯オータムハンデキャップ',turn:14},{name:'セントウルステークス',turn:14}
 ];
-const initial=()=>({version:'2.0',campaign:{name:'',perTurn:1,streakLimit:2,startDate:'',preDays:0,turnCount:0,daysPerTurn:1,storyDaysPerTurn:null,bondUseLimit:1,manageBonds:true,bondSkillName:'',customBondTypes:false,bondTypeAName:'安定型',bondTypeAFormula:'1d5+5',bondTypeBName:'ギャンブル型',bondTypeBFormula:'1d15',manageOverseasLimit:false,overseasEntryLimit:2,turnNames:[],turnNameManual:[],turnNamePattern:'manual',turnNameDivisions:2,turnNameBaseMonth:1,turnNameFifthWeeks:[],weekNameBase:'',halfNameBase:'',targetRaces:[]},characters:[],entries:[],bonds:[],logs:[]});
+const initial=()=>({version:'2.0',campaign:{name:'',perTurn:1,streakLimit:2,startDate:'',preDays:0,turnCount:0,daysPerTurn:1,storyDaysPerTurn:null,bondUseLimit:1,bondRaceLimit:1,manageBonds:true,bondSkillName:'',customBondTypes:false,bondTypeAName:'安定型',bondTypeAFormula:'1d5+5',bondTypeBName:'ギャンブル型',bondTypeBFormula:'1d15',manageOverseasLimit:false,overseasEntryLimit:2,turnNames:[],turnNameManual:[],turnNamePattern:'manual',turnNameDivisions:2,turnNameBaseMonth:1,turnNameFifthWeeks:[],weekNameBase:'',halfNameBase:'',targetRaces:[]},characters:[],entries:[],bonds:[],logs:[]});
 function normalizeDatabase(input){
  const fallback=initial();
  const data=input&&typeof input==='object'?JSON.parse(JSON.stringify(input)):fallback;
@@ -346,7 +350,7 @@ function campaignFieldProblems(){
  need('perTurn','1ターンあたりの出走上限',1);need('streakLimit','連続出走上限（通常ターン）',1);
  const start=at('startDate').value;if(start&&!/^\d{4}-\d{2}-\d{2}$/.test(start))out.push({key:'startDate',text:'開催開始日：日付を選び直すか、空欄にしてください'});
  need('preDays','プレ・オープニング日数',0,true);need('turnCount','通常ターン数',1);need('daysPerTurn','1ターンあたりの現実の経過日数',1);need('storyDaysPerTurn','1ターンあたりの作中経過日数',1,true);
- if(at('manageBonds').checked)need('bondUseLimit',`キャラクター1人あたりの${bondName()}使用上限`,1);
+ if(at('manageBonds').checked){need('bondUseLimit',`${bondName()}の使用上限（キャンペーン全体）`,1);if(Number(at('bondUseLimit').value)!==1)need('bondRaceLimit',`${bondName()}の使用上限（1レース）`,1)}
  if(at('manageOverseasLimit').checked)need('overseasEntryLimit','キャラクター1人あたりの海外レース出走上限',1);
  return out;
 }
@@ -358,7 +362,7 @@ function captureCampaignSettings(){
 }
 function readCampaignForm(){
  const n=Number(document.getElementById('turnCount').value),preDaysRaw=document.getElementById('preDays').value.trim(),p=preDaysRaw===''?0:Number(preDaysRaw),per=Number(document.getElementById('perTurn').value),lim=Number(document.getElementById('streakLimit').value),days=Number(document.getElementById('daysPerTurn').value),storyDaysRaw=document.getElementById('storyDaysPerTurn').value.trim(),storyDays=storyDaysRaw===''?null:Number(storyDaysRaw),start=document.getElementById('startDate').value,bondLimit=Number(document.getElementById('bondUseLimit').value),manageBonds=document.getElementById('manageBonds').checked,overseasLimit=Number(document.getElementById('overseasEntryLimit').value);
- return {name:document.getElementById('campaignName').value.trim()||'キャンペーン',perTurn:per,streakLimit:lim,startDate:start,preDays:p,turnCount:n,daysPerTurn:days,storyDaysPerTurn:storyDays,bondUseLimit:bondLimit,manageBonds,bondSkillName:cleanBondName(document.getElementById('bondSkillName').value),customBondTypes:document.getElementById('customBondTypes').checked,bondTypeAName:document.getElementById('bondTypeAName').value.trim()||'安定型',bondTypeAFormula:document.getElementById('bondTypeAFormula').value.trim()||'1d5+5',bondTypeBName:document.getElementById('bondTypeBName').value.trim()||'ギャンブル型',bondTypeBFormula:document.getElementById('bondTypeBFormula').value.trim()||'1d15',manageOverseasLimit:document.getElementById('manageOverseasLimit').checked,overseasEntryLimit:overseasLimit,turnNames:Array.from({length:n},(_,i)=>document.getElementById(`turnName_${i+1}`)?.value??turnName(i)),turnNameManual:Array.from({length:n},(_,i)=>!!db.campaign.turnNameManual?.[i]),turnNamePattern:document.getElementById('turnNamePattern').value,turnNameDivisions:Number(document.getElementById('turnNameDivisions').value)||2,turnNameBaseMonth:Number(document.getElementById('turnNameBaseMonth').value)||1,turnNameFifthWeeks:[...(db.campaign.turnNameFifthWeeks||[])],noTurnDates:[...noTurnDates()],targetRaces:getTargets().map(t=>({...t}))};
+ return {name:document.getElementById('campaignName').value.trim()||'キャンペーン',perTurn:per,streakLimit:lim,startDate:start,preDays:p,turnCount:n,daysPerTurn:days,storyDaysPerTurn:storyDays,bondUseLimit:bondLimit,bondRaceLimit:Number(document.getElementById('bondRaceLimit').value)||1,manageBonds,bondSkillName:cleanBondName(document.getElementById('bondSkillName').value),customBondTypes:document.getElementById('customBondTypes').checked,bondTypeAName:document.getElementById('bondTypeAName').value.trim()||'安定型',bondTypeAFormula:document.getElementById('bondTypeAFormula').value.trim()||'1d5+5',bondTypeBName:document.getElementById('bondTypeBName').value.trim()||'ギャンブル型',bondTypeBFormula:document.getElementById('bondTypeBFormula').value.trim()||'1d15',manageOverseasLimit:document.getElementById('manageOverseasLimit').checked,overseasEntryLimit:overseasLimit,turnNames:Array.from({length:n},(_,i)=>document.getElementById(`turnName_${i+1}`)?.value??turnName(i)),turnNameManual:Array.from({length:n},(_,i)=>!!db.campaign.turnNameManual?.[i]),turnNamePattern:document.getElementById('turnNamePattern').value,turnNameDivisions:Number(document.getElementById('turnNameDivisions').value)||2,turnNameBaseMonth:Number(document.getElementById('turnNameBaseMonth').value)||1,turnNameFifthWeeks:[...(db.campaign.turnNameFifthWeeks||[])],noTurnDates:[...noTurnDates()],targetRaces:getTargets().map(t=>({...t}))};
 }
 // 1つの欄を変えたときの保存。ほかの欄が未入力・誤りでも（作ったばかりでターン数が0など）、変えた欄は保存する。
 // 注意を出すのは変えた欄そのものに誤りがあるときだけ。誤りのある他の欄は、前に保存した値のままにする。
@@ -381,7 +385,7 @@ function applyTemplate(t){
  const legacyDivisions=raw.turnNamePattern==='week'?4:raw.turnNamePattern==='month'?1:2;const parsedMonth=Number(String(raw.turnNames?.[0]||'').match(/(\d{1,2})月/)?.[1])||Number(String(raw.startDate||'').slice(5,7))||1;const c={...raw,turnNamePattern:['week','half','month'].includes(raw.turnNamePattern)?'division':(raw.turnNamePattern||'manual'),turnNameDivisions:Number(raw.turnNameDivisions)||legacyDivisions,turnNameBaseMonth:Number(raw.turnNameBaseMonth)||parsedMonth,turnNameFifthWeeks:Array.isArray(raw.turnNameFifthWeeks)?raw.turnNameFifthWeeks.map(Number).filter(m=>Number.isInteger(m)&&m>=1&&m<=12):[]};
  const preview=scheduleConfirmation(c.startDate,Number(c.preDays),Number(c.turnCount),c.noTurnDates,Number(c.daysPerTurn)||1,c.turnNames||[]);
  if(!confirm(`「${t.name}」を呼び出します。キャンペーン設定と対象レースを置き換えます。キャラクター・出走予定・${bondName()}・開催ログは保持されます。\n\n${preview}\n\n呼び出しますか？`))return;
- db.campaign={...db.campaign,...c,bondUseLimit:Number(c.bondUseLimit)||1,manageBonds:c.manageBonds!==false,bondSkillName:cleanBondName(c.bondSkillName),targetRaces:c.targetRaces.map(x=>({...x})),noTurnDates:[...c.noTurnDates]};
+ db.campaign={...db.campaign,...c,bondUseLimit:Number(c.bondUseLimit)||1,bondRaceLimit:Number(c.bondRaceLimit)||1,manageBonds:c.manageBonds!==false,bondSkillName:cleanBondName(c.bondSkillName),targetRaces:c.targetRaces.map(x=>({...x})),noTurnDates:[...c.noTurnDates]};
  refreshAutomaticTurnNames(false);syncTargetRaceDates();save();
  const issues=checkEntryScheduleIssues();
  alert(`テンプレート「${t.name}」を呼び出しました。\nキャラクター・出走予定・${bondName()}・開催ログは保持されています。`+(issues.length?`\n\n現在の出走予定に確認項目が${issues.length}件あります。出走管理で確認してください。`:'\n出走予定の重複・連続出走上限超過・対象レース日程の不一致はありません。'));
@@ -665,10 +669,44 @@ function sameSoloBond(charId,relation,exceptId){return db.bonds.some(x=>x.id!==e
 function bondUseLogIndex(who,b,when){const prefix=`${nameOf(who)}：${b.relation}（${b.type}）／使用時期：${when}／`;for(let i=db.logs.length-1;i>=0;i--){const l=db.logs[i];if(String(l.category||'').endsWith('使用記録')&&String(l.body||'').startsWith(prefix))return i}return -1}
 function updateBondModeUI(){const solo=!!document.getElementById('bondModeSolo').checked;document.getElementById('bondBField').style.display=solo?'none':'';document.getElementById('bondALabel').textContent=solo?'キャラクター':'キャラクターA';document.getElementById('bondRelationLabel').textContent=solo?'力の名前':'関係性名';document.getElementById('bondRelation').placeholder=solo?'例：最後の末脚':'例：幼なじみ';document.getElementById('addBond').textContent=solo?'1人の力を登録':'関係性を登録'}
 function countBondUses(charId){return db.bonds.reduce((n,b)=>n+(b.a===charId&&b.usedA?1:0)+(b.b===charId&&b.usedB?1:0),0)}
+// 使用上限。キャンペーン全体と、1レース。項目が無い古いデータは、どちらも1回として扱う。
+// 全体が1回のときは、1レースの上限は働かせず（Infinity）、コピーや画像にも出さない（どちらも本人の決定）
+function bondLimit(){return Math.max(1,Number(db.campaign.bondUseLimit)||1)}
+function bondRaceLimit(){return bondLimit()===1?Infinity:Math.max(1,Number(db.campaign.bondRaceLimit)||1)}
+// 設定画面の「1レースで」の欄は、全体が1回のあいだは使わないので、薄くして選べなくする（入れてある数字は消さない）
+function updateBondRaceLimitUI(){const off=Number(document.getElementById('bondUseLimit').value)===1;const el=document.getElementById('bondRaceLimit');el.disabled=off;el.style.opacity=off?'.45':'';document.getElementById('bondRaceLimitNote').hidden=!off}
+function bondLimitLines(){return [`キャラクター1人あたりの使用上限：${bondLimit()}回`,...(bondLimit()>1?[`1レースの使用上限：${bondRaceLimit()}回`]:[])]}
+function bondWhenLabel(t){return `${t.name}${t.date?`（${t.date}）`:''}`}
+// 使用記録のターン番号（分からなければ0）。usedTurnA・usedTurnB は2026-12-31に足した項目なので、無い古い記録は使用時期の文字から探す。
+// 部分一致だと「11月前半」が「1月前半」に当たるため、完全一致で探す
+function bondUseTurn(b,side,schedule=turns()){
+ const saved=Number(b['usedTurn'+side]);if(schedule.some(t=>t.index===saved))return saved;
+ const when=String(b['usedWhen'+side]||''),name=when.replace(/（[^（）]*）$/,'');
+ return (schedule.find(t=>bondWhenLabel(t)===when)||schedule.find(t=>t.name===name)||{index:0}).index;
+}
+// 1レースで使った回数。1人が同じターンに出られるのは1レースだけ（entryRuleProblem）なので、同じターンの使用を同じレースとして数える
+function countBondRaceUses(charId,turn,except){const schedule=turns();return db.bonds.reduce((n,b)=>n+bondSides(b).filter(s=>b[s.toLowerCase()]===charId&&b['used'+s]&&!(except&&except.b===b&&except.side===s)&&bondUseTurn(b,s,schedule)===turn).length,0)}
+// 1人で何回も使う力は、使うたびに1件ずつ「アオハル魂」「アオハル魂（2回目）」…と保存されている（保存の形は変えない）。画面とコピーでは、同じ人・同じ名前・同じ型のものを1つにまとめる
+function bondBaseName(relation){return String(relation||'').replace(/（\d+回目）$/,'')}
+function groupBonds(list){
+ const groups=new Map();
+ list.forEach(b=>{const key=bondSolo(b)?JSON.stringify([b.a,plainText(bondBaseName(b.relation)),b.type]):b;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(b)});
+ return [...groups.values()];
+}
+function bondGroupOf(b){return groupBonds(db.bonds).find(g=>g.includes(b))||[b]}
+function bondGroupName(g){return g.length>1?bondBaseName(g[0].relation):g[0].relation}
+// まとめた中の使用済みの記録を、使った時期の順に並べる
+function bondGroupUses(g){const schedule=turns();return g.filter(b=>b.usedA).map((b,i)=>({b,i,t:bondUseTurn(b,'A',schedule)||Infinity})).sort((x,y)=>x.t===y.t?x.i-y.i:x.t-y.t).map(x=>x.b)}
+// 次の使用分の名前。taken(名前) が true の名前は飛ばす
+function nextBondName(base,taken){let name=base;for(let i=2;taken(name);i++)name=`${base}（${i}回目）`;return name}
 function drawBondList(){
- const list=currentBondRows();
- document.getElementById('bondCount').textContent=`表示：${list.length}件／登録：${db.bonds.length}件`;
- document.getElementById('bondList').innerHTML=list.map(b=>{const sideHtml=side=>{const used=!!b['used'+side],charId=b[side.toLowerCase()],name=nameOf(charId),count=countBondUses(charId),limit=Math.max(1,Number(db.campaign.bondUseLimit)||1),exhausted=count>=limit;return `<div><div><b>${esc(name)}</b></div><div class="muted">使用回数：${count}／${limit}回</div><div class="muted">${used?(bondSolo(b)?'使用済み':'この関係性では使用済み'):exhausted?'使用上限到達':'使用可能'}</div>${used?`<div class="muted">使用時期：${esc(b['usedWhen'+side]||'未記録')}</div><div class="muted">メモ：${esc(b['usedMemo'+side]||b['usedRace'+side]||'なし')}</div>${sourceLink(b['usedSourceUrl'+side])}<button class="small" onclick="editBondUse('${b.id}','${side}')">使用内容を編集</button><button class="small danger" onclick="resetBondUse('${b.id}','${side}')">使用記録を取り消す</button>`:exhausted?'<div class="muted">このキャンペーンの使用上限に達しているため、追加使用できません。</div>':`<button class="small notused" onclick="markBondUsed('${b.id}','${side}')">使用する</button>`}</div>`};return `<div class="item"><b>${esc(bondTitle(b))}</b>${bondSolo(b)?' <span class="pill">1人</span>':''}<div>${esc(b.relation)}｜${esc(b.type)}</div>${sourceLink(b.sourceUrl)}<div class="actions"><button class="small" onclick="editBond('${b.id}')">${bondSolo(b)?'登録内容':'関係性'}を編集</button><button class="small danger" onclick="deleteBond('${b.id}')">${bondSolo(b)?'登録':'関係性'}を削除</button></div><div class="grid">${bondSides(b).map(sideHtml).join('')}</div></div>`}).join('')||'<p class="muted">検索条件に一致する'+esc(bondName())+'はありません。</p>';
+ const groups=currentBondGroups(),limit=bondLimit();
+ document.getElementById('bondCount').textContent=`表示：${groups.length}件／登録：${groupBonds(db.bonds).length}件`;
+ const useHtml=(b,side)=>`<div class="muted">使用時期：${esc(b['usedWhen'+side]||'未記録')}</div><div class="muted">メモ：${esc(b['usedMemo'+side]||b['usedRace'+side]||'なし')}</div>${sourceLink(b['usedSourceUrl'+side])}<button class="small" onclick="editBondUse('${b.id}','${side}')">使用内容を編集</button><button class="small danger" onclick="resetBondUse('${b.id}','${side}')">使用記録を取り消す</button>`;
+ const full='<div class="muted">このキャンペーンの使用上限に達しているため、追加使用できません。</div>';
+ const pairSide=(b,side)=>{const used=!!b['used'+side],charId=b[side.toLowerCase()],count=countBondUses(charId),exhausted=count>=limit;return `<div><div><b>${esc(nameOf(charId))}</b></div><div class="muted">使用回数：${count}／${limit}回</div><div class="muted">${used?'この関係性では使用済み':exhausted?'使用上限到達':'使用可能'}</div>${used?useHtml(b,side):exhausted?full:`<button class="small notused" onclick="markBondUsed('${b.id}','${side}')">使用する</button>`}</div>`};
+ const soloBody=g=>{const uses=bondGroupUses(g),count=countBondUses(g[0].a),exhausted=count>=limit;return `<div><div><b>${esc(nameOf(g[0].a))}</b></div><div class="muted">使用回数：${count}／${limit}回</div>${limit===1||!uses.length||exhausted?`<div class="muted">${limit===1&&uses.length?'使用済み':exhausted?'使用上限到達':'使用可能'}</div>`:''}${uses.map((b,i)=>uses.length>1||limit>1?`<div style="margin-top:8px"><b>${i+1}回目</b>${useHtml(b,'A')}</div>`:useHtml(b,'A')).join('')}${exhausted?(uses.length&&limit===1?'':full):`<div style="margin-top:8px"><button class="small notused" onclick="useSoloBond('${g[0].id}')">${uses.length?'もう1回使う':'使用する'}</button></div>`}</div>`};
+ document.getElementById('bondList').innerHTML=groups.map(g=>{const b=g[0],solo=bondSolo(b),src=g.find(x=>x.sourceUrl);return `<div class="item"><b>${esc(bondTitle(b))}</b>${solo?' <span class="pill">1人</span>':''}<div>${esc(bondGroupName(g))}｜${esc(b.type)}</div>${sourceLink(src?src.sourceUrl:'')}<div class="actions"><button class="small" onclick="editBond('${b.id}')">${solo?'登録内容':'関係性'}を編集</button><button class="small danger" onclick="deleteBond('${b.id}')">${solo?'登録':'関係性'}を削除</button></div><div class="grid">${solo?soloBody(g):bondSides(b).map(s=>pairSide(b,s)).join('')}</div></div>`}).join('')||'<p class="muted">検索条件に一致する'+esc(bondName())+'はありません。</p>';
 }
 
 function renderTargetRaceList(){
@@ -688,7 +726,7 @@ function render(){
 
 document.getElementById('campaignName').value=db.campaign.name;document.getElementById('perTurn').value=db.campaign.perTurn;
 document.getElementById('streakLimit').value=db.campaign.streakLimit;document.getElementById('startDate').value=db.campaign.startDate;
-document.getElementById('preDays').value=db.campaign.preDays;document.getElementById('turnCount').value=db.campaign.turnCount;document.getElementById('daysPerTurn').value=Number(db.campaign.daysPerTurn)||1;document.getElementById('storyDaysPerTurn').value=db.campaign.storyDaysPerTurn??'';document.getElementById('bondUseLimit').value=Number(db.campaign.bondUseLimit)||1;document.getElementById('bondSkillName').value=cleanBondName(db.campaign.bondSkillName);updateBondNameUI();updateBondModeUI();document.getElementById('customBondTypes').checked=!!db.campaign.customBondTypes;document.getElementById('bondTypeAName').value=db.campaign.bondTypeAName||'安定型';document.getElementById('bondTypeAFormula').value=db.campaign.bondTypeAFormula||'1d5+5';document.getElementById('bondTypeBName').value=db.campaign.bondTypeBName||'ギャンブル型';document.getElementById('bondTypeBFormula').value=db.campaign.bondTypeBFormula||'1d15';updateCustomBondTypeUI();document.getElementById('manageBonds').checked=db.campaign.manageBonds!==false;updateBondFeatureUI();document.getElementById('manageOverseasLimit').checked=db.campaign.manageOverseasLimit!==false;document.getElementById('overseasEntryLimit').value=Number(db.campaign.overseasEntryLimit)||2;document.getElementById('overseasEntryLimit').disabled=!document.getElementById('manageOverseasLimit').checked;document.getElementById('turnNamePattern').value=db.campaign.turnNamePattern||'manual';document.getElementById('turnNameDivisions').value=String(db.campaign.turnNameDivisions||2);document.getElementById('turnNameBaseMonth').value=String(db.campaign.turnNameBaseMonth||1);
+document.getElementById('preDays').value=db.campaign.preDays;document.getElementById('turnCount').value=db.campaign.turnCount;document.getElementById('daysPerTurn').value=Number(db.campaign.daysPerTurn)||1;document.getElementById('storyDaysPerTurn').value=db.campaign.storyDaysPerTurn??'';document.getElementById('bondUseLimit').value=Number(db.campaign.bondUseLimit)||1;document.getElementById('bondRaceLimit').value=Number(db.campaign.bondRaceLimit)||1;updateBondRaceLimitUI();document.getElementById('bondSkillName').value=cleanBondName(db.campaign.bondSkillName);updateBondNameUI();updateBondModeUI();document.getElementById('customBondTypes').checked=!!db.campaign.customBondTypes;document.getElementById('bondTypeAName').value=db.campaign.bondTypeAName||'安定型';document.getElementById('bondTypeAFormula').value=db.campaign.bondTypeAFormula||'1d5+5';document.getElementById('bondTypeBName').value=db.campaign.bondTypeBName||'ギャンブル型';document.getElementById('bondTypeBFormula').value=db.campaign.bondTypeBFormula||'1d15';updateCustomBondTypeUI();document.getElementById('manageBonds').checked=db.campaign.manageBonds!==false;updateBondFeatureUI();document.getElementById('manageOverseasLimit').checked=db.campaign.manageOverseasLimit!==false;document.getElementById('overseasEntryLimit').value=Number(db.campaign.overseasEntryLimit)||2;document.getElementById('overseasEntryLimit').disabled=!document.getElementById('manageOverseasLimit').checked;document.getElementById('turnNamePattern').value=db.campaign.turnNamePattern||'manual';document.getElementById('turnNameDivisions').value=String(db.campaign.turnNameDivisions||2);document.getElementById('turnNameBaseMonth').value=String(db.campaign.turnNameBaseMonth||1);
 renderScheduleOnly();
 document.getElementById('noTurnDateList').innerHTML=noTurnDates().slice().sort().map(d=>`<div class="item">${d} <span class="pill">ターン進行なし</span> <button class="small danger" onclick="removeNoTurnDate('${d}')">解除</button></div>`).join('')||'<p class="muted">休止日は指定されていません。</p>';
 document.getElementById('newTargetRaceTurn').innerHTML=turns().map(t=>`<option value="${t.index}">${esc(t.name)}${t.date?`（${esc(t.date)}）`:''}</option>`).join('');
@@ -763,11 +801,11 @@ function currentEntryRows(){
  const inTurn=(a,b)=>typeRank(a)-typeRank(b)||raceCmp(a,b)||nm(a).localeCompare(nm(b),'ja');
  rows.sort((a,b)=>{if(sort==='turnDesc')return b.turn-a.turn||inTurn(a,b);if(sort==='charAsc')return nm(a).localeCompare(nm(b),'ja')||a.turn-b.turn;if(sort==='raceAsc')return String(a.race).localeCompare(String(b.race),'ja')||a.turn-b.turn;if(sort==='typeAsc')return typeRank(a)-typeRank(b)||a.turn-b.turn||raceCmp(a,b)||nm(a).localeCompare(nm(b),'ja');return a.turn-b.turn||inTurn(a,b)});return rows;
 }
-function currentBondRows(){
+function currentBondGroups(){
  const q=(document.getElementById('bondSearch')?.value||'').trim().toLocaleLowerCase(),sort=document.getElementById('bondSort')?.value||'nameAsc';
- const list=db.bonds.filter(b=>[bondTitle(b),b.relation,b.type,b.usedWhenA,b.usedWhenB,b.usedMemoA,b.usedMemoB,b.usedRaceA,b.usedRaceB,b.usedSourceUrlA,b.usedSourceUrlB].join(' ').toLocaleLowerCase().includes(q));
- const pairName=bondTitle;
- list.sort((a,b)=>{switch(sort){case'nameDesc':return pairName(b).localeCompare(pairName(a),'ja');case'relationAsc':return (a.relation||'').localeCompare(b.relation||'','ja');case'typeAsc':return (a.type||'').localeCompare(b.type||'','ja');case'unusedFirst':return Number(bondAllUsed(a))-Number(bondAllUsed(b))||pairName(a).localeCompare(pairName(b),'ja');case'usedFirst':return Number(bondAllUsed(b))-Number(bondAllUsed(a))||pairName(a).localeCompare(pairName(b),'ja');default:return pairName(a).localeCompare(pairName(b),'ja')}});return list;
+ const list=groupBonds(db.bonds).filter(g=>g.some(b=>[bondTitle(b),b.relation,b.type,b.usedWhenA,b.usedWhenB,b.usedMemoA,b.usedMemoB,b.usedRaceA,b.usedRaceB,b.usedSourceUrlA,b.usedSourceUrlB].join(' ').toLocaleLowerCase().includes(q)));
+ const pairName=g=>bondTitle(g[0]),byName=(a,b)=>pairName(a).localeCompare(pairName(b),'ja'),done=g=>Number(g.every(bondAllUsed)),relation=g=>bondGroupName(g)||'';
+ list.sort((a,b)=>{switch(sort){case'nameDesc':return byName(b,a);case'relationAsc':return relation(a).localeCompare(relation(b),'ja');case'typeAsc':return (a[0].type||'').localeCompare(b[0].type||'','ja');case'unusedFirst':return done(a)-done(b)||byName(a,b);case'usedFirst':return done(b)-done(a)||byName(a,b);default:return byName(a,b)}});return list;
 }
 function characterListText(){
  const rows=currentCharacterRows(),limit=Number(db.campaign.overseasEntryLimit)||2,withMemo=memoOutput().copy;
@@ -797,9 +835,11 @@ function entryListCompactText(){
  return [`【出走予定一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`表示対象：${filter?plainText(nameOf(filter)):'全キャラクター'}`,'',...body].join('\n').trim();
 }
 function bondListText(){
- const rows=currentBondRows(),limit=Math.max(1,Number(db.campaign.bondUseLimit)||1),sortLabel=document.getElementById('bondSort')?.selectedOptions?.[0]?.textContent||'',query=document.getElementById('bondSearch')?.value||'';
- const side=(b,s)=>{const id=b[s.toLowerCase()],name=nameOf(id),used=!!b['used'+s],count=countBondUses(id);return [`   ${plainText(name)}：${used?'使用済み':count>=limit?'使用上限到達':'未使用' }（${count}/${limit}回）`,...(used?[`      使用時期：${plainText(b['usedWhen'+s]||'未記録')}`,`      メモ：${plainText(b['usedMemo'+s]||b['usedRace'+s]||'なし')}`,...(b['usedSourceUrl'+s]?[`      使用時参考URL：${plainText(b['usedSourceUrl'+s])}`]:[])]:[])]};
- return [`【${bondName()}取得状況一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`検索条件：${plainText(query)||'なし'}`,`並び替え：${sortLabel}`,`表示件数：${rows.length}件`,`キャラクター1人あたりの使用上限：${limit}回`,'',...rows.flatMap((b,i)=>[`【${i+1}】${plainText(bondTitle(b))}`,`   ${bondRelationWord(b)}：${plainText(b.relation)}`,`   スキル型：${plainText(b.type)}`,...(b.sourceUrl?[`   参考URL：${plainText(b.sourceUrl)}`]:[]),...bondSides(b).flatMap(s=>side(b,s)),''])].join('\n').trim();
+ const groups=currentBondGroups(),limit=bondLimit(),sortLabel=document.getElementById('bondSort')?.selectedOptions?.[0]?.textContent||'',query=document.getElementById('bondSearch')?.value||'';
+ const use=(b,s)=>[`      使用時期：${plainText(b['usedWhen'+s]||'未記録')}`,`      メモ：${plainText(b['usedMemo'+s]||b['usedRace'+s]||'なし')}`,...(b['usedSourceUrl'+s]?[`      使用時参考URL：${plainText(b['usedSourceUrl'+s])}`]:[])];
+ const side=(b,s)=>{const id=b[s.toLowerCase()],used=!!b['used'+s],count=countBondUses(id);return [`   ${plainText(nameOf(id))}：${used?'使用済み':count>=limit?'使用上限到達':'未使用' }（${count}/${limit}回）`,...(used?use(b,s):[])]};
+ const many=g=>[`   ${plainText(nameOf(g[0].a))}：使用済み（${countBondUses(g[0].a)}/${limit}回）`,...bondGroupUses(g).flatMap((b,i)=>[`    ${i+1}回目`,...use(b,'A')])];
+ return [`【${bondName()}取得状況一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`検索条件：${plainText(query)||'なし'}`,`並び替え：${sortLabel}`,`表示件数：${groups.length}件`,...bondLimitLines(),'',...groups.flatMap((g,i)=>{const b=g[0],src=g.find(x=>x.sourceUrl);return [`【${i+1}】${plainText(bondTitle(b))}`,`   ${bondRelationWord(b)}：${plainText(bondGroupName(g))}`,`   スキル型：${plainText(b.type)}`,...(src?[`   参考URL：${plainText(src.sourceUrl)}`]:[]),...(bondGroupUses(g).length>1&&bondSolo(b)?many(g):bondSides(b).flatMap(s=>side(g.find(x=>x['used'+s])||b,s))),'']})].join('\n').trim();
 }
 // 出走区分ラベルの色分け用クラス（対象=青系／対象外=グレー系／海外=紫系）。区分名の文字ラベルはそのまま表示する
 function typeClass(t){return {'対象レース':'type-target','対象外レース':'type-nontarget','海外レース':'type-overseas'}[t]||''}
@@ -838,7 +878,7 @@ function exportCharacterImage(id){
 
  const c=db.characters.find(x=>x.id===id);if(!c)return alert('出力するキャラクターを選択してください');
  const entries=db.entries.filter(e=>e.charId===id).slice().sort((a,b)=>a.turn-b.turn);
- const bonds=db.bonds.filter(b=>b.a===id||b.b===id);
+ const bonds=groupBonds(db.bonds.filter(b=>b.a===id||b.b===id));
  const lines=[];
  lines.push({type:'title',text:db.campaign.name||'キャンペーン'});
  lines.push({type:'name',text:c.name});
@@ -850,7 +890,7 @@ function exportCharacterImage(id){
  entries.forEach(e=>{const t=turns()[e.turn-1];lines.push({type:'entry',text:`${t?.name||`ターン${e.turn}`}｜${t?.date||'日付未設定'}\n${e.type}：${e.race}${e.cancelled?'【取消済】':''}`});if(e.note)lines.push({type:'small',text:`備考：${e.note}`});if(charMemo(e)&&memoOutput().entryImage)lines.push({type:'small',text:`メモ：${charMemo(e)}`});if(e.cancelled&&e.cancelReason)lines.push({type:'small',text:`取消理由：${e.cancelReason}`})});
  lines.push({type:'section',text:`${bondName()}情報（${bonds.length}件）`});
  if(!bonds.length)lines.push({type:'normal',text:`登録された${bondName()}はありません。`});
- bonds.forEach(b=>{const side=b.a===id?'A':'B';const used=!!b['used'+side];lines.push({type:'bond',text:`${bondTitle(b)}｜${b.relation||bondRelationWord(b)+'なし'}\n${b.type}\n${c.name}：${used?'使用済み':'未使用'}`});if(used){lines.push({type:'small',text:`使用時期：${b['usedWhen'+side]||'未記録'}`});lines.push({type:'small',text:`使用メモ：${b['usedMemo'+side]||b['usedRace'+side]||'なし'}`});if(b['usedSourceUrl'+side])lines.push({type:'small',text:`参考URL：${b['usedSourceUrl'+side]}`})}});
+ bonds.forEach(g=>{const b=g[0],side=b.a===id?'A':'B',uses=bondSolo(b)?bondGroupUses(g):g.filter(x=>x['used'+side]);lines.push({type:'bond',text:`${bondTitle(b)}｜${bondGroupName(g)||bondRelationWord(b)+'なし'}\n${b.type}\n${c.name}：${uses.length>1?`${uses.length}回使用済み`:uses.length?'使用済み':'未使用'}`});uses.forEach((u,i)=>{lines.push({type:'small',text:`${uses.length>1?`${i+1}回目｜`:''}使用時期：${u['usedWhen'+side]||'未記録'}`});lines.push({type:'small',text:`使用メモ：${u['usedMemo'+side]||u['usedRace'+side]||'なし'}`});if(u['usedSourceUrl'+side])lines.push({type:'small',text:`参考URL：${u['usedSourceUrl'+side]}`})})});
  lines.push({type:'footer',text:`出力日：${new Date().toLocaleDateString('ja-JP')}｜オリウマ・シナリオマネージャー`});
  const width=1200,pad=64,lineHeight=34,contentWidth=width-pad*2;
  const measure=document.createElement('canvas').getContext('2d');let height=pad;
@@ -898,10 +938,14 @@ function exportStatusImage(kind){
   if(!rows.length)lines.push('出走予定はありません。');
   rows.forEach(e=>{const t=turns()[e.turn-1];lines.push(`${nameOf(e.charId)}｜${e.type}${e.cancelled?'【取消済】':''}`,`${t?.name||`ターン${e.turn}`}｜${t?.date||'日付未設定'}｜${e.race}`);if(e.note)lines.push(`備考：${e.note}`);if(charMemo(e)&&memoOutput().entryImage)lines.push(`メモ：${charMemo(e)}`);if(e.cancelled&&e.cancelReason)lines.push(`取消理由：${e.cancelReason}`);if(e.sourceUrl)lines.push(`参考URL：${e.sourceUrl}`);lines.push('');});
  }else{
-  const limit=Math.max(1,Number(db.campaign.bondUseLimit)||1);
-  lines.push(`キャラクター1人あたりの使用上限：${limit}回`,'');
+  const limit=bondLimit();
+  lines.push(...bondLimitLines(),'');
   if(!db.bonds.length)lines.push(`${bondName()}は登録されていません。`);
-  db.bonds.forEach(b=>{lines.push(`${bondTitle(b)}｜${b.relation||bondRelationWord(b)+'なし'}`,`${b.type}`);if(b.sourceUrl)lines.push(`参考URL：${b.sourceUrl}`);for(const side of bondSides(b)){const id=b[side.toLowerCase()],count=countBondUses(id),used=!!b['used'+side];lines.push(`・${nameOf(id)}：${count}/${limit}回｜${used?(bondSolo(b)?'使用済み':'この関係性で使用済み'):count>=limit?'使用上限到達':'使用可能'}`);if(used){lines.push(`  使用時期：${b['usedWhen'+side]||'未記録'}`,`  メモ：${b['usedMemo'+side]||b['usedRace'+side]||'なし'}`);if(b['usedSourceUrl'+side])lines.push(`  使用申請参考URL：${b['usedSourceUrl'+side]}`)}}lines.push('');});
+  const useLines=(b,side)=>[`  使用時期：${b['usedWhen'+side]||'未記録'}`,`  メモ：${b['usedMemo'+side]||b['usedRace'+side]||'なし'}`,...(b['usedSourceUrl'+side]?[`  使用申請参考URL：${b['usedSourceUrl'+side]}`]:[])];
+  groupBonds(db.bonds).forEach(g=>{const b=g[0],src=g.find(x=>x.sourceUrl),uses=bondSolo(b)?bondGroupUses(g):[];lines.push(`${bondTitle(b)}｜${bondGroupName(g)||bondRelationWord(b)+'なし'}`,`${b.type}`);if(src)lines.push(`参考URL：${src.sourceUrl}`);
+   if(uses.length>1){lines.push(`・${nameOf(b.a)}：${countBondUses(b.a)}/${limit}回｜使用済み`);uses.forEach((u,i)=>lines.push(` ${i+1}回目`,...useLines(u,'A')))}
+   else for(const side of bondSides(b)){const x=g.find(y=>y['used'+side])||b,id=b[side.toLowerCase()],count=countBondUses(id),used=!!x['used'+side];lines.push(`・${nameOf(id)}：${count}/${limit}回｜${used?(bondSolo(b)?'使用済み':'この関係性で使用済み'):count>=limit?'使用上限到達':'使用可能'}`);if(used)lines.push(...useLines(x,side))}
+   lines.push('');});
  }
  lines.push('オリウマ・シナリオマネージャー');
  const width=1400,pad=58,lineHeight=34,contentWidth=width-pad*2,canvas=document.createElement('canvas'),measure=canvas.getContext('2d');
@@ -1167,13 +1211,29 @@ function bondRequestOf(note){
  const kept=found.map(f=>({head:f.head,text:cleanRequestValue('power',f.text)})).filter(({text:t})=>t&&!/^(特に)?(なし|無し|無|ありません|不要|使用しない|使用しません|使いません|希望しない|希望しません|[-ー－―×✕])[。.]?$/.test(templateKey(t)));
  // 「絆スキル」と書かれた申請は基本2人用、それ以外の名前（アオハル魂など）は1人用として扱う（本人の決定）
  const forTwo=t=>templateKey(t).includes('絆スキル');
+ // 見出しの無い文では、力の名前が出てくる文と、お願い・使用の文だけから回数を読む（「前走は2回目の挑戦」などを拾わない）
+ const countIn=rest.split(/[。\n]/).filter(s=>has(s)||/(お願い|希望|使|燃)/.test(s)).join('\n');
  const label=t=>templateKey(t).includes('アオハル魂')?'アオハル魂':bondName(); // 申請に力の名前が無いときに使う呼び名
  // 1つのキャンペーンで使う力は基本1種類。例外で2種類が一緒に書かれていたら、片方を黙って落とさないよう、自動では選ばずに知らせる
  const all=kept.map(k=>k.head+k.text).join('\n')+'\n'+rest,mixed=forTwo(all)&&names.some(n=>!n.includes('絆スキル')&&templateKey(all).includes(n));
- if(kept.length){const text=kept.map(k=>k.text).join('\n');return {level:BOND_DOUBT.test(text)?'maybe':'yes',sentence:false,text,label:label(kept[0].head),pair:kept.some(k=>forTwo(k.head+k.text)),mixed}}
+ if(kept.length){const text=kept.map(k=>k.text).join('\n');return {level:BOND_DOUBT.test(text)?'maybe':'yes',sentence:false,text,count:requestCount(text),label:label(kept[0].head),pair:kept.some(k=>forTwo(k.head+k.text)),mixed}}
  if(!has(rest))return null;
  const sure=rest.split(/[。\n]/).some(t=>has(t)&&BOND_USE.test(templateKey(t)))&&!BOND_DOUBT.test(rest);
- return {level:sure?'yes':'maybe',sentence:true,text:rest.trim(),label:label(rest),pair:forTwo(rest),mixed};
+ return {level:sure?'yes':'maybe',sentence:true,text:rest.trim(),count:requestCount(countIn),label:label(rest),pair:forTwo(rest),mixed};
+}
+// 申請に書かれた使用回数を読む。書かれていなければ1、はっきり決められなければ0。
+// 「2回目」は何回目かを表すだけなので1回分（「1回目と2回目」なら2回分）。「残り3回」「5回まで」「3回のうち」は使う回数ではないので数えない
+function requestCount(text){
+ const k=templateKey(text).replace(/[一二三四五六七八九](?=[回度つ個])/g,c=>'一二三四五六七八九'.indexOf(c)+1),plain=new Set(),order=new Set();let unclear=false;
+ for(const [,before,n,after] of k.matchAll(/(残り|あと|通算|累計|これまでに?|今までに?)?(\d+)[回度つ個](目|まで|のうち|中|の(?!使用|燃焼|発動|申請))?/g)){
+  if(after==='目')order.add(n);
+  else if(after||before==='残り')continue;
+  else if(before)unclear=true;
+  else plain.add(Number(n));
+ }
+ for(const m of k.matchAll(/[×x*](\d+)(?![\dd])/gi))plain.add(Number(m[1]));
+ if(unclear||plain.size>1||plain.has(0))return 0;
+ return plain.size?[...plain][0]:Math.max(1,order.size);
 }
 // 1人用の力を申請から新しく登録するときの、力の名前と型を読む。名前は「…」の中、（名前／型）、【見出し】末脚 のように名前だけ、「絆スキルの末脚を使用」の順に探す。
 // 返り値：{name:申請に書かれた名前か '',types:[書かれていた型の名前]}
@@ -1182,43 +1242,81 @@ const bondTypeName=t=>templateKey(t).replace(/[（(].*$/,'');
 function soloPowerOf(req){
  const known=[bondTypeLabel('A'),bondTypeLabel('B')].map(bondTypeName),raw=String(req.text||'');
  const types=[...new Set(known)].filter(k=>k&&templateKey(raw).includes(k));
- const clean=v=>{const t=String(v||'').replace(/^[\s:：・]+|[\s。、.]+$/g,''),k=templateKey(t);
+ const clean=v=>{const t=String(v||'').replace(/^[\s:：・]+|[\s。、.]+$/g,'').replace(/\s*([×x＊*]\s*[\d０-９]+|[\d０-９一二三四五六七八九]+\s*[回度個](分)?)$/i,''),k=templateKey(t);
   return !k||t.length>20||/\n/.test(t)||known.includes(k)||/型$/.test(k)||/^[\d○◯〇はい]+$/.test(k)||/(希望|使用|使い|使う|発動|申請|お願い|よろしく|ます|です|する|したい|オート|燃焼|必要|回目|あり|有り)/.test(k)||k===bondTypeName(bondName())||k==='絆スキル'?'':t};
  const quoted=[...raw.matchAll(/[「『]([^」』]+)[」』]/g)].map(m=>m[1]),inParen=[...raw.matchAll(/[（(]([^）)]+)[）)]/g)].flatMap(m=>m[1].split(/[\/／・、,]/));
  const bare=req.sentence?[]:[raw.replace(/[（(][^）)]*[）)]/g,'').trim()],of=[...raw.matchAll(/(?:スキル|魂)の([^\n。、「『（(]{1,20}?)を(?:使|発動)/g)].map(m=>m[1]);
  return {name:[...quoted,...inParen,...bare,...of].map(clean).find(Boolean)||'',types};
 }
-// 登録できる行に、使用済みにする絆スキルの候補を付ける。uses は、同じ読み込みの上の行で使うことにした分（{charId,key}）。
-// 返り値：null か {level,options:[{key,label}],pick,auto,message}。key は「登録のid|A か B」。'new' は、1人用として新しく登録してから使用済みにする（isNew。fresh に力の名前と型）。pick が空なら使用済みにしない。
-function resolveBondRequest(note,charId,choice,uses,edit={}){
+// 相手が2人書かれた申請で、2人とも「AとBとの絆スキル」「Aとの絆スキルとBとの絆スキル」のように並べて書かれているか。
+// 「Aとの絆スキルを使用。Bさんよろしく」のように、名前が出てくるだけの人を相手と取り違えないために確かめる
+function partnersListed(text,partners,label){
+ const san='(?:さん|ちゃん|君|くん|様)?',esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),any=`(?:${partners.map(esc).join('|')})`,power=`(?:絆スキル|${esc(templateKey(label))})`;
+ const lines=String(text).normalize('NFKC').replace(/\([^)]*\)/g,'').split(/[。\n]/).map(templateKey);
+ return partners.every(p=>{const re=new RegExp(`${esc(p)}${san}(?:との?${power}|(?:と、?|や|、|,|・|&|及び|および)${any}|と?$)`);return lines.some(l=>re.test(l))});
+}
+// 登録できる行に、使用済みにする絆スキルの候補を付ける。uses は、同じ読み込みの上の行で使うことにした分（1回の使用につき1つ。{charId,key,newName,type}）。
+// extra={count:表で選んだ回数,more:[表で選んだ2つ目からの2人用]}
+// 返り値：null か {level,options:[{key,label}],pick,auto,message,max,count,plan,…}。key は「登録のid|A か B」。'new' は、1人用として新しく登録してから使用済みにする（isNew。fresh に力の名前と型。cont は、前に使った力の続き）。
+// plan が実際に使用済みにする分（1回の使用につき1つ。{key} か {name,type}）。pick が空なら plan も空で、使用済みにしない。max はこの行で使える回数。
+function resolveBondRequest(note,charId,choice,uses,edit={},turn=0,extra={}){
  if(db.campaign.manageBonds===false)return null;
  const req=bondRequestOf(note);if(!req)return null;
- const out={level:req.level,options:[],pick:'',auto:false,declined:choice==='none',message:'',hint:'',canNew:false,isNew:false,fresh:null},limit=Math.max(1,Number(db.campaign.bondUseLimit)||1);
- if(countBondUses(charId)+uses.filter(u=>u.charId===charId).length>=limit){out.message=`${bondName()}の使用上限（${limit}回）に達しています。使用済みにはしません`;return out}
+ const out={level:req.level,options:[],pick:'',auto:false,declined:choice==='none',message:'',hint:'',canNew:false,isNew:false,fresh:null,cont:'',max:0,count:0,solo:false,more:[],moreOptions:[],plan:[]};
+ const limit=bondLimit(),raceLimit=bondRaceLimit(),left=limit-countBondUses(charId)-uses.filter(u=>u.charId===charId).length,raceLeft=raceLimit-countBondRaceUses(charId,turn);
+ if(left<=0){out.message=`${bondName()}の使用上限（${limit}回）に達しています。使用済みにはしません`;return out}
+ if(raceLeft<=0){out.message=`${bondName()}の1レースの使用上限（${raceLimit}回）に達しています。使用済みにはしません`;return out}
+ out.max=Math.min(left,raceLeft);
+ const why=raceLeft<left?`1レースの使用上限は${raceLimit}回`:`キャンペーン全体の使用上限は${limit}回`;
  const owned=db.bonds.flatMap(b=>bondSides(b).filter(s=>b[s.toLowerCase()]===charId).map(s=>({b,s,key:`${b.id}|${s}`})));
- const free=owned.filter(o=>!o.b['used'+o.s]&&!uses.some(u=>u.key===o.key));
- out.options=free.map(o=>({key:o.key,label:`${o.b.relation||'名前なし'}${bondSolo(o.b)?'':`・相手 ${nameOf(o.s==='A'?o.b.b:o.b.a)}`}｜${o.b.type}`}));
+ const base=o=>plainText(bondBaseName(o.b.relation)),sameGroup=(o,x)=>bondSolo(o.b)&&bondSolo(x.b)&&base(o)===base(x)&&o.b.type===x.b.type;
+ const allFree=owned.filter(o=>!o.b['used'+o.s]&&!uses.some(u=>u.key===o.key));
+ const free=allFree.filter((o,i)=>allFree.findIndex(x=>x===o||sameGroup(o,x))===i); // 1つにまとめて見せる力は、候補も1つにする
+ out.options=free.map(o=>({key:o.key,label:`${(bondSolo(o.b)?bondGroupName(bondGroupOf(o.b)):o.b.relation)||'名前なし'}${bondSolo(o.b)?'':`・相手 ${nameOf(o.s==='A'?o.b.b:o.b.a)}`}｜${o.b.type}`}));
  // 申請の文にある相手の名前を探す。「ハル」と「ハルカゼ」のように、長い名前の一部として見つかっただけの名前は除く
  const text=templateKey(req.text),named=k=>!!k&&text.includes(k),self=templateKey(nameOf(charId));
  const hits=db.characters.map(c=>templateKey(c.name)).filter(n=>n!==self&&named(n));
- const others=hits.filter(n=>!hits.some(m=>m!==n&&m.includes(n)));
- const forPair=others.length>0||/との|と\s*$|×/m.test(req.text); // 相手が書かれている＝2人用の申請。1人用としては登録しない
+ const others=[...new Set(hits.filter(n=>!hits.some(m=>m!==n&&m.includes(n))))];
+ const forPair=others.length>0||/との|と\s*$|×(?!\s*[\d０-９])/m.test(req.text); // 相手が書かれている＝2人用の申請。1人用としては登録しない
  const power=soloPowerOf(req);
  out.canNew=!forPair;
  const both='2種類の力が書かれています。自動では1つも選びません。使うものを確かめてください';
  if(!free.length&&forPair&&req.mixed){out.message=both;return out}
  if(!free.length&&forPair){out.message=owned.length?`使える${bondName()}がありません（使用済み）。出走予定だけを登録します`:`2人用の${bondName()}の登録がありません。出走予定だけを登録します`;return out}
+ // この人が前に使った1人用の力（同じ読み込みの上の行で新しく登録する分も含む）。名前が合うもの、申請に名前が無ければ1つだけのものを、続きとして使う
+ const past=new Map();owned.filter(o=>bondSolo(o.b)).forEach(o=>{if(!past.has(base(o)))past.set(base(o),o.b.type)});
+ uses.filter(u=>u.charId===charId&&u.newName).forEach(u=>{const n=plainText(bondBaseName(u.newName));if(!past.has(n))past.set(n,u.type)});
+ const wish=plainText(power.name||req.label);
+ out.cont=past.has(wish)?wish:!power.name&&past.size===1?[...past.keys()][0]:'';
+ const unused=free.find(o=>bondSolo(o.b)&&base(o)===out.cont);if(unused)out.cont=''; // まだ使っていない登録があれば、続きを足さずにそれを使う
+ const clamp=n=>Math.min(out.max,Math.max(1,n)),count=clamp(Number(extra.count)||req.count||1);
+ // 1人用の力を count 回使う分をそろえる。残っている未使用の登録から使い、足りない分は「（2回目）」のように名前を付けて新しく登録する
+ const taken=n=>!!sameSoloBond(charId,n)||uses.some(u=>u.charId===charId&&u.newName===n)||out.plan.some(p=>p.name===n);
+ const fill=(name,type)=>{while(out.plan.length<count)out.plan.push({name:nextBondName(name,taken),type});out.count=count;out.solo=true};
  const startNew=()=>{
-  const taken=n=>!!sameSoloBond(charId,n)||uses.some(u=>u.charId===charId&&u.newName===n);
-  const base=power.name||req.label;let name=base;for(let i=2;taken(name);i++)name=`${base}（${i}回目）`;
-  out.isNew=true;out.fresh={name:edit.name!==undefined?String(edit.name).trim():name,type:edit.type||(power.types.length===1?[bondTypeLabel('A'),bondTypeLabel('B')].find(t=>bondTypeName(t)===power.types[0]):BOND_NO_TYPE)};
-  if(!out.fresh.name)out.hint='力の名前が空欄です';
-  else if(taken(out.fresh.name))out.hint='このキャラクターには、同じ名前の力が登録済みです';
-  else out.pick='new';
+  const writtenType=power.types.length===1?[bondTypeLabel('A'),bondTypeLabel('B')].find(t=>bondTypeName(t)===power.types[0]):BOND_NO_TYPE;
+  out.isNew=true;
+  if(out.cont){
+   out.fresh={name:nextBondName(out.cont,taken),type:past.get(out.cont)};
+  }else{
+   out.fresh={name:edit.name!==undefined?String(edit.name).trim():nextBondName(power.name||req.label,taken),type:edit.type||writtenType};
+   if(!out.fresh.name){out.hint='力の名前が空欄です';return}
+   if(taken(out.fresh.name)){out.hint='このキャラクターには、同じ名前の力が登録済みです';return}
+  }
+  out.pick='new';out.plan=[{...out.fresh}];fill(out.cont||out.fresh.name,out.fresh.type);
  };
- if(choice!==undefined){if(choice==='new'&&out.canNew)startNew();else out.pick=out.options.some(o=>o.key===choice)?choice:'';return out}
+ const usePairs=keys=>{out.pick=keys[0];out.plan=keys.map(key=>({key}));out.more=keys.slice(1);out.count=keys.length;
+  out.moreOptions=out.max>1?out.options.filter(o=>o.key!==out.pick&&!bondSolo(free.find(f=>f.key===o.key).b)):[]};
+ const chosenMore=first=>(extra.more||[]).filter((k,i,a)=>k&&k!==first&&a.indexOf(k)===i&&free.some(o=>o.key===k&&!bondSolo(o.b))).slice(0,out.max-1);
+ const take=key=>{const o=free.find(x=>x.key===key);if(!o)return;
+  if(!bondSolo(o.b))return usePairs([key,...chosenMore(key)]);
+  out.pick=key;out.plan=[o,...allFree.filter(x=>x!==o&&sameGroup(o,x))].slice(0,count).map(x=>({key:x.key}));fill(bondBaseName(o.b.relation),o.b.type)};
+ const over=`申請は${req.count}回分ですが、使えるのはあと${out.max}回です（${why}）。使うものと回数を確かめてください`;
+ if(choice!==undefined){if(choice==='new'&&out.canNew)startNew();else take(choice);if(out.pick&&req.count>out.max)out.hint=over;return out}
  if(req.mixed){out.hint=both;return out}
  if(req.level!=='yes')return out;
+ if(!req.count){out.hint='使用する回数がはっきり読み取れません。使うものと回数を選んでください';return out}
+ if(req.count>out.max){out.hint=over;return out}
  // 相手の名前、無ければ関係性名・力の名前で候補をしぼる。1つに決まるときだけ自動で選ぶ
  const partner=o=>bondSolo(o.b)?'':templateKey(nameOf(o.s==='A'?o.b.b:o.b.a));
  const renamed=templateKey(req.label)===templateKey(bondName());
@@ -1228,29 +1326,38 @@ function resolveBondRequest(note,charId,choice,uses,edit={}){
  else{
   // 1人用の申請で、2人用の登録を選ばない。ただし、設定で絆スキルの呼び名を変えていて、その名前で書かれているときは、2人用も候補に残す
   const cand=req.pair||renamed?free:free.filter(o=>bondSolo(o.b));
-  pool=free.filter(o=>named(templateKey(o.b.relation))); // 登録済みの名前がそのまま書かれていれば、それを使う
-  if(!pool.length)pool=cand.filter(o=>bondSolo(o.b)&&templateKey(o.b.relation)===templateKey(power.name||req.label));
+  pool=free.filter(o=>named(templateKey(bondSolo(o.b)?bondBaseName(o.b.relation):o.b.relation))); // 登録済みの名前がそのまま書かれていれば、それを使う
+  if(!pool.length)pool=cand.filter(o=>bondSolo(o.b)&&templateKey(bondBaseName(o.b.relation))===templateKey(power.name||req.label));
   if(!pool.length&&!req.sentence&&!power.name)pool=cand;
  }
  // 登録が見つからないとき。1人用の申請は新しく登録する。「絆スキル」と書かれた申請は2人用なので、相手の名前が抜けているかもしれないと知らせる
  if(!pool.length&&out.canNew){
-  if(req.pair)out.hint='相手の名前が書かれていないようです。申請した人に確かめてください';
+  if(req.pair&&!(out.cont&&named(templateKey(out.cont))))out.hint='相手の名前が書かれていないようです。申請した人に確かめてください';
   else if(renamed&&!power.name&&free.some(o=>!bondSolo(o.b)))out.hint='2人用の登録があります。どちらの申請か選んでください';
-  else{startNew();out.auto=true}
+  else if(out.cont&&power.types.length&&past.get(out.cont)!==BOND_NO_TYPE&&!power.types.includes(bondTypeName(past.get(out.cont))))out.hint='申請に書かれた型と、登録されている型が違います';
+  else{if(unused&&!power.types.length)take(unused.key);else startNew();out.auto=!!out.pick}
   return out;
  }
  // 申請に型の名前があれば、登録の型と合うことも確かめる（型なしの登録は、型を問わない）
  const types=[...new Set([bondTypeLabel('A'),bondTypeLabel('B'),...owned.map(o=>o.b.type)].map(bondTypeName))].filter(named);
- const fit=pool.filter(o=>!types.length||o.b.type===BOND_NO_TYPE||(types.length===1&&types[0]===bondTypeName(o.b.type)));
- if(fit.length===1&&others.length<2){out.pick=fit[0].key;out.auto=true}
+ const fit=pool.filter(o=>!types.length||o.b.type===BOND_NO_TYPE||((types.length===1||others.length>1)&&types.includes(bondTypeName(o.b.type))));
+ if(others.length>1){
+  // 相手が2人以上：全員の名前が並べて書かれ、それぞれ1つに決まり、上限にも収まるときだけ、まとめて自動で選ぶ
+  const each=others.map(n=>fit.filter(o=>partner(o)===n));
+  if(others.length>out.max)out.hint=`相手が${others.length}人書かれていますが、使えるのはあと${out.max}回です（${why}）。使うものを選んでください`;
+  else if((req.count===1||req.count===others.length)&&each.every(e=>e.length===1)&&partnersListed(req.text,others,req.label)){const keys=each.map(e=>e[0].key);usePairs(extra.more?[keys[0],...chosenMore(keys[0])]:keys);out.auto=true}
+  else out.hint='相手の名前が2人以上書かれています。使うものを確かめて選んでください';
+ }
+ else if(fit.length===1&&!bondSolo(fit[0].b)&&req.count>1)out.hint=`2人用は1つの関係性につき1人1回です。申請は${req.count}回分なので、使うものを確かめて選んでください`;
+ else if(fit.length===1){take(fit[0].key);out.auto=true}
  else if(pool.length&&!fit.length)out.hint='申請に書かれた型と、登録されている型が違います';
  else if(!pool.length)out.hint='申請に書かれた相手や名前と合う登録が見つかりません';
  return out;
 }
-// 読み取ったブロックを、登録できる行に照らし合わせる。choices={types:{行番号:'対象外レース'|'海外レース'},urls:{行番号:URL},turns:{行番号:ターン番号},bonds:{行番号:'登録のid|A か B'|'new'|'none'},bondNew:{行番号:{name,type}}}
+// 読み取ったブロックを、登録できる行に照らし合わせる。choices={types:{行番号:'対象外レース'|'海外レース'},urls:{行番号:URL},turns:{行番号:ターン番号},bonds:{行番号:'登録のid|A か B'|'new'|'none'},bondNew:{行番号:{name,type}},bondExtra:{行番号:{count,more}}}
 // 上の行から順に登録したものとして、読み込む行どうしの重なり（同じターン・連続出走上限など）も確かめる。
 function resolveEntryTemplateRows(blocks,choices={}){
- const types=choices.types||{},urls=choices.urls||{},turnPicks=choices.turns||{},bondPicks=choices.bonds||{},bondNew=choices.bondNew||{},bondUses=[];
+ const types=choices.types||{},urls=choices.urls||{},turnPicks=choices.turns||{},bondPicks=choices.bonds||{},bondNew=choices.bondNew||{},bondExtra=choices.bondExtra||{},bondUses=[];
  const turnList=turns(),accepted=[],upperChoices=new Map(),hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  return blocks.map(b=>{
   const row={line:b.line,name:b.name,period:b.period,race:b.race,note:b.note,sourceUrl:'',charId:'',turn:0,type:'',needsTurn:false,turnOptions:[],autoTurn:false,needsType:false,similarTargets:[],canAddCharacter:false,autoTypeSource:'',bond:null,problem:''};
@@ -1311,8 +1418,8 @@ function resolveEntryTemplateRows(blocks,choices={}){
   const p=entryRuleProblem(db.entries.concat(accepted),c,row.turn,row.type,row.race);
   if(p)return fail(p);
   row.sourceUrl=safeSourceUrl(row.sourceUrl);
-  row.bond=resolveBondRequest(row.note,c.id,bondPicks[b.line],bondUses,bondNew[b.line]);
-  if(row.bond&&row.bond.pick)bondUses.push({charId:c.id,key:row.bond.pick,newName:row.bond.isNew?row.bond.fresh.name:''});
+  row.bond=resolveBondRequest(row.note,c.id,bondPicks[b.line],bondUses,bondNew[b.line],row.turn,bondExtra[b.line]);
+  if(row.bond)row.bond.plan.forEach(p=>bondUses.push({charId:c.id,key:p.key||'new',newName:p.name||'',type:p.type}));
   accepted.push({charId:c.id,turn:row.turn,type:row.type,race:row.race,cancelled:false});
   return row;
  });
@@ -1327,7 +1434,7 @@ function pushEntryRecord(id,turn,type,race,note,sourceUrl,memo=''){
 }
 // 確認の表。読み取った内容と、表で選んだ区分・URLを覚えておき、変えるたびに照らし合わせ直す。
 let entryTemplateState=null;
-function entryTemplateChoices(){return {types:entryTemplateState.types,urls:entryTemplateState.urls,turns:entryTemplateState.turns,bonds:entryTemplateState.bonds,bondNew:entryTemplateState.bondNew}}
+function entryTemplateChoices(){return {types:entryTemplateState.types,urls:entryTemplateState.urls,turns:entryTemplateState.turns,bonds:entryTemplateState.bonds,bondNew:entryTemplateState.bondNew,bondExtra:entryTemplateState.bondExtra}}
 function drawEntryTemplatePreview(){
  const box=document.getElementById('entryTemplatePreview');
  if(!entryTemplateState){box.innerHTML='';return}
@@ -1345,11 +1452,17 @@ function drawEntryTemplatePreview(){
  // 備考の下に出す、絆スキルの使用申請の欄（申請が見つかった行だけ）
  // 1人用として新しく登録する行。相手を書き忘れた2人用の申請に気づけるよう、色の付いた枠で知らせ、力の名前と型を直せるようにする
  const newBondBox=r=>`<div class="notice" style="margin-top:4px"><b>1人用として新しく登録し、使用済みにします</b><div style="font-size:12px;margin-top:2px">2人用の申請なら、上の欄で選び直してください。</div><label style="margin-top:6px">力の名前</label><input data-template-bondname="${r.line}" maxlength="50" value="${esc(r.bond.fresh.name)}"><label style="margin-top:6px">スキル型</label><select data-template-bondtype="${r.line}">${[BOND_NO_TYPE,bondTypeLabel('A'),bondTypeLabel('B')].map(t=>`<option value="${esc(t)}"${r.bond.fresh.type===t?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
- const newCount=rows.filter(r=>!r.problem&&r.bond&&r.bond.pick==='new').length;
+ const newCount=rows.filter(r=>!r.problem&&r.bond&&r.bond.pick==='new'&&!r.bond.cont).length;
+ // 1人用は使用回数、2人用は2つ目からの相手を選ぶ欄（上限が1回なら出さない）
+ const bondCount=r=>{const q=r.bond;if(!q.pick||q.max<2)return '';
+  if(q.solo)return `<label style="margin-top:6px">このレースでの使用回数</label><select data-template-bondcount="${r.line}" style="width:auto">${Array.from({length:Math.max(q.count,Math.min(q.max,20))},(_,i)=>i+1).map(n=>`<option value="${n}"${n===q.count?' selected':''}>${n}回</option>`).join('')}</select>`;
+  const slots=Math.min(q.max-1,q.more.length+1,q.moreOptions.length);
+  return Array.from({length:slots},(_,i)=>`<label style="margin-top:6px">${i+2}つ目（使うときだけ）</label><select data-template-bondmore="${r.line}" data-slot="${i}"><option value="">使わない</option>${q.moreOptions.filter(o=>o.key===q.more[i]||!q.more.includes(o.key)).map(o=>`<option value="${esc(o.key)}"${o.key===q.more[i]?' selected':''}>${esc(o.label)}</option>`).join('')}</select>`).join('')};
+ const bondDone=q=>{const labels=[q.pick,...q.more].map(k=>k==='new'?q.cont:(q.options.find(o=>o.key===k)||{}).label);return `${q.auto?'自動：':''}${labels.map(l=>`「${l}」`).join('と')}を${q.count>1&&q.solo?`${q.count}回分、`:''}使用済みにします`};
  const bondCell=r=>{const q=r.bond;if(!q)return '';
   const lead=q.level==='yes'?`${bondName()}の使用申請`:`${bondName()}の申請かもしれません`;
   if(q.message)return `<div class="notice" style="margin-top:6px;white-space:normal">${esc(lead)}：${esc(q.message)}</div>`;
-  return `<div style="margin-top:6px;white-space:normal"><b style="font-size:12px">${esc(lead)}</b><select data-template-bond="${r.line}" aria-label="${esc(bondName())}の使用申請"><option value="">選んでください</option>${q.options.map(o=>`<option value="${esc(o.key)}"${q.pick===o.key?' selected':''}>${esc(o.label)}</option>`).join('')}${q.canNew?`<option value="new"${q.isNew?' selected':''}>1人用として新しく登録する</option>`:''}<option value="none"${q.declined?' selected':''}>使用済みにしない（備考だけ）</option></select>${q.isNew?newBondBox(r):q.pick?`<div class="muted" style="margin-top:2px;font-size:12px">${q.auto?'自動：':''}「${esc((q.options.find(o=>o.key===q.pick)||{}).label)}」を使用済みにします</div>`:''}${q.hint&&!q.pick?`<div class="notice" style="margin-top:4px">${esc(q.hint)}</div>`:''}</div>`};
+  return `<div style="margin-top:6px;white-space:normal"><b style="font-size:12px">${esc(lead)}</b><select data-template-bond="${r.line}" aria-label="${esc(bondName())}の使用申請"><option value="">選んでください</option>${q.options.map(o=>`<option value="${esc(o.key)}"${q.pick===o.key?' selected':''}>${esc(o.label)}</option>`).join('')}${q.canNew?`<option value="new"${q.isNew?' selected':''}>${q.cont?`${esc(q.cont)}（続けて使う）`:'1人用として新しく登録する'}</option>`:''}<option value="none"${q.declined?' selected':''}>使用済みにしない（備考だけ）</option></select>${q.isNew&&!q.cont?newBondBox(r):q.pick?`<div class="muted" style="margin-top:2px;font-size:12px">${esc(bondDone(q))}</div>`:''}${bondCount(r)}${q.hint?`<div class="notice" style="margin-top:4px">${esc(q.hint)}</div>`:''}</div>`};
  // 似た名前の対象レースがあるのに、対象レースとして選んでいない行への注意
  const similarNote=r=>r.similarTargets.length&&r.type!=='対象レース'?`<div class="notice" style="margin-top:4px;white-space:normal;min-width:220px">対象レース${r.similarTargets.map(n=>`「${esc(n)}」`).join('')}のことではありませんか？ 区分で「対象レース（…）として登録」を選べます。</div>`:'';
  box.innerHTML=`<p class="muted">登録できる ${okCount}件／登録しない ${rows.length-okCount}件（区分や時期を選ぶと、すぐに確かめ直します）</p>${newCount?`<p class="notice">${esc(bondName())}を1人用として新しく登録する行が${newCount}件あります。備考の下の欄で、力の名前と型を確かめてください。</p>`:''}<div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>行</th><th>出走者</th><th>時期</th><th style="white-space:nowrap">レース名</th><th>区分</th><th>申請元URL</th><th>備考</th><th>状態</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td style="white-space:nowrap">${esc(r.name)}</td><td style="white-space:nowrap">${periodCell(r)}</td><td style="white-space:nowrap">${esc(r.race)}</td><td style="white-space:nowrap">${typeCell(r)}${r.autoTypeSource?`<div class="muted" style="margin-top:2px;font-size:12px">自動：${esc(r.autoTypeSource)}</div>`:''}${similarNote(r)}</td><td><input type="url" data-template-url="${r.line}" value="${esc(entryTemplateState.urls[r.line]??r.sourceUrl)}" placeholder="https://..." style="min-width:160px"></td><td style="white-space:pre-wrap;min-width:${r.bond?230:150}px">${esc(r.note)}${bondCell(r)}</td><td class="${r.problem?'bad':'ok'}" style="min-width:160px">${esc(r.problem||'登録できます')}${addCharCell(r)}</td></tr>`).join('')}</tbody></table></div><div class="actions"><button type="button" class="primary" id="entryTemplateRegister">登録する</button><button type="button" id="entryTemplateCancel">やめる</button></div>`;
@@ -1364,7 +1477,7 @@ document.getElementById('overseasRaceNames').addEventListener('change',e=>{
 });
 document.getElementById('entryTemplateRead').onclick=()=>{
  const r=parseEntryTemplates(document.getElementById('entryTemplateText').value);
- entryTemplateState={blocks:r.blocks,errors:r.errors,types:{},urls:{},turns:{},bonds:{},bondNew:{}};
+ entryTemplateState={blocks:r.blocks,errors:r.errors,types:{},urls:{},turns:{},bonds:{},bondNew:{},bondExtra:{}};
  drawEntryTemplatePreview();
 };
 // 読み取ったあとに貼り付け欄を変えたら、古い確認の表で登録しないように表を消す（もう一度「読み取る」を押してもらう）
@@ -1373,7 +1486,10 @@ document.getElementById('entryTemplatePreview').addEventListener('change',e=>{
  const t=e.target;if(!entryTemplateState)return;
  if(t.dataset.templateType){entryTemplateState.types[t.dataset.templateType]=t.value;drawEntryTemplatePreview()}
  else if(t.dataset.templateTurn){entryTemplateState.turns[t.dataset.templateTurn]=t.value;drawEntryTemplatePreview()}
- else if(t.dataset.templateBond){entryTemplateState.bonds[t.dataset.templateBond]=t.value;drawEntryTemplatePreview()}
+ else if(t.dataset.templateBond){entryTemplateState.bonds[t.dataset.templateBond]=t.value;delete entryTemplateState.bondExtra[t.dataset.templateBond];drawEntryTemplatePreview()}
+ else if(t.dataset.templateBondcount){(entryTemplateState.bondExtra[t.dataset.templateBondcount]??={}).count=Number(t.value);drawEntryTemplatePreview()}
+ else if(t.dataset.templateBondmore){ // 出ている「2つ目」「3つ目」…の欄をまとめて読む
+  const line=t.dataset.templateBondmore;(entryTemplateState.bondExtra[line]??={}).more=[...document.querySelectorAll(`[data-template-bondmore="${line}"]`)].map(s=>s.value).filter(Boolean);drawEntryTemplatePreview()}
  else if(t.dataset.templateBondtype)(entryTemplateState.bondNew[t.dataset.templateBondtype]??={}).type=t.value;
  else if(t.dataset.templateUrl){entryTemplateState.urls[t.dataset.templateUrl]=t.value.trim();drawEntryTemplatePreview()}
 });
@@ -1409,7 +1525,7 @@ document.getElementById('entryTemplatePreview').addEventListener('click',e=>{
  if(notes.length&&!confirm(`${notes.join('\n\n')}\n\n問題の無い${okCount}件を登録しますか？`))return;
  const res=registerEntryTemplateRows(rows);
  clearEntryTemplateImport(false);
- alert(`${res.added}件の出走予定を登録しました。`+(res.bondsUsed?`\n${plainText(bondName())}を${res.bondsUsed}件、使用済みにしました${res.bondsNew?`（うち${res.bondsNew}件は、1人用として新しく登録しました）`:''}。`:'')+(res.skipped?`\n登録しなかった行が${res.skipped}件あります。`:'')+'\n間違えたときは、画面右上の「元に戻す」1回で、読み込んだ分をまとめて取り消せます。');
+ alert(`${res.added}件の出走予定を登録しました。`+(res.bondsUsed?`\n${plainText(bondName())}を${res.bondsUsed}回分、使用済みにしました${res.bondsNew?`（うち${res.bondsNew}件は、1人用として新しく登録しました）`:''}。`:'')+(res.skipped?`\n登録しなかった行が${res.skipped}件あります。`:'')+'\n間違えたときは、画面右上の「元に戻す」1回で、読み込んだ分をまとめて取り消せます。');
 });
 // ===== キャラクターのまとめて登録 =====
 // エントリーは決まった形の無い投稿なので、名前とプロフィールURL（Writeningなど）を1行に1人ずつ並べたメモを読む。URLは無くてもよい。
@@ -1503,15 +1619,18 @@ function registerEntryTemplateRows(rows){
  let bondsUsed=0,bondsNew=0;
  ok.forEach(r=>{
   pushEntryRecord(r.charId,r.turn,r.type,r.race,r.note,r.sourceUrl);
-  if(!r.bond||!r.bond.pick)return;
+  if(!r.bond)return;
   const turn=turns().find(t=>t.index===r.turn);
-  if(r.bond.isNew){
-   // 1人用の力は取得の申請が無く、使用の申請だけが届く。取得のログは付けず、使用のログだけを残す
-   const b={id:crypto.randomUUID(),a:r.charId,b:'',relation:r.bond.fresh.name,type:r.bond.fresh.type,sourceUrl:'',reqA:false,reqB:false,usedA:false,usedB:false};
-   db.bonds.push(b);recordBondUse(b,'A',turn,r.race,r.sourceUrl);bondsUsed++;bondsNew++;return;
-  }
-  const at=r.bond.pick.lastIndexOf('|'),b=db.bonds.find(x=>x.id===r.bond.pick.slice(0,at));
-  if(b&&turn&&recordBondUse(b,r.bond.pick.slice(at+1),turn,r.race,r.sourceUrl))bondsUsed++;
+  if(r.bond.isNew&&!r.bond.cont)bondsNew++;
+  r.bond.plan.forEach(p=>{
+   if(!p.key){
+    // 1人用の力は取得の申請が無く、使用の申請だけが届く。取得のログは付けず、使用のログだけを残す
+    const b=newSoloBond(r.charId,p.name,p.type);
+    db.bonds.push(b);recordBondUse(b,'A',turn,r.race,r.sourceUrl);bondsUsed++;return;
+   }
+   const at=p.key.lastIndexOf('|'),b=db.bonds.find(x=>x.id===p.key.slice(0,at));
+   if(b&&turn&&recordBondUse(b,p.key.slice(at+1),turn,r.race,r.sourceUrl))bondsUsed++;
+  });
  });
  if(ok.length)save();
  return {added:ok.length,skipped:rows.length-ok.length,bondsUsed,bondsNew};
@@ -1565,31 +1684,32 @@ document.getElementById('addBond').onclick=()=>{const solo=!!document.getElement
 
 
 window.editBond=async id=>{const b=db.bonds.find(x=>x.id===id);if(!b)return;
+ // 1枚にまとめて見せている分は、まとめて直す。「（2回目）」などの番号は残す
+ const group=bondGroupOf(b),renamed=(x,name)=>group.length>1?name+String(x.relation||'').slice(bondBaseName(x.relation).length):name;
  const typeA=bondTypeLabel('A'),typeB=bondTypeLabel('B'),cur=b.type===BOND_NO_TYPE?'N':b.type===typeA?'A':b.type===typeB?'B':String(b.type||'').includes('安定型')?'A':'B';
- const r=await openFormModal({title:bondName()+'を編集',subtitle:bondTitle(b),validate:v=>bondSolo(b)&&sameSoloBond(b.a,v.relation,b.id)?{relation:'このキャラクターには、同じ名前の力が登録済みです'}:null,fields:[
-  {key:'relation',label:bondSolo(b)?'力の名前':'関係性名',value:b.relation||'',required:true},
+ const r=await openFormModal({title:bondName()+'を編集',subtitle:bondTitle(b),validate:v=>bondSolo(b)&&group.some(x=>db.bonds.some(y=>!group.includes(y)&&bondSolo(y)&&y.a===b.a&&plainText(y.relation)===plainText(renamed(x,v.relation))))?{relation:'このキャラクターには、同じ名前の力が登録済みです'}:null,fields:[
+  {key:'relation',label:bondSolo(b)?'力の名前':'関係性名',value:bondGroupName(group)||'',required:true},
   {key:'type',label:'スキル型',type:'select',value:cur,required:true,options:[{value:'A',label:typeA},{value:'B',label:typeB},...(cur==='N'?[{value:'N',label:BOND_NO_TYPE}]:[])]},
-  {key:'sourceUrl',label:'参考URL',type:'url',value:b.sourceUrl||'',placeholder:'https://example.com/',hint:'任意。http:// または https:// から始まるURL'}]});
- if(!r)return;b.sourceUrl=safeSourceUrl(r.sourceUrl);b.relation=r.relation;b.type=r.type==='N'?BOND_NO_TYPE:r.type==='A'?typeA:typeB;save()};
-window.deleteBond=id=>{const target=db.bonds.find(x=>x.id===id);if(!confirm(target&&bondSolo(target)?'この登録と使用記録を削除しますか？':'この関係性と使用記録を削除しますか？'))return;db.bonds=db.bonds.filter(x=>x.id!==id);save()};
-window.resetBondUse=(id,side)=>{const b=db.bonds.find(x=>x.id===id);if(!b||!b['used'+side])return;if(!confirm(`${nameOf(b[side.toLowerCase()])}の${bondName()}使用記録を取り消しますか？使用権が戻ります。関連する自動ログも削除します。`))return;const who=b[side.toLowerCase()],when=b['usedWhen'+side]||'';const ix=bondUseLogIndex(who,b,when);if(ix>=0)db.logs.splice(ix,1);b['used'+side]=false;b['usedWhen'+side]='';b['usedMemo'+side]='';b['usedRace'+side]='';b['usedSourceUrl'+side]='';b['req'+side]=false;save()};
+  {key:'sourceUrl',label:'参考URL',type:'url',value:(group.find(x=>x.sourceUrl)||b).sourceUrl||'',placeholder:'https://example.com/',hint:'任意。http:// または https:// から始まるURL'}]});
+ if(!r)return;group.forEach(x=>{x.sourceUrl=safeSourceUrl(r.sourceUrl);x.relation=renamed(x,r.relation);x.type=r.type==='N'?BOND_NO_TYPE:r.type==='A'?typeA:typeB});save()};
+window.deleteBond=id=>{const target=db.bonds.find(x=>x.id===id);if(!target)return;const group=bondGroupOf(target),used=bondSolo(target)?bondGroupUses(group).length:0;if(!confirm(bondSolo(target)?`この登録と使用記録${used>1?`（${used}回分）`:''}を削除しますか？`:'この関係性と使用記録を削除しますか？'))return;db.bonds=db.bonds.filter(x=>!group.includes(x));save()};
+window.resetBondUse=(id,side)=>{const b=db.bonds.find(x=>x.id===id);if(!b||!b['used'+side])return;if(!confirm(`${nameOf(b[side.toLowerCase()])}の${bondName()}使用記録を取り消しますか？使用権が戻ります。関連する自動ログも削除します。`))return;const who=b[side.toLowerCase()],when=b['usedWhen'+side]||'';const ix=bondUseLogIndex(who,b,when);if(ix>=0)db.logs.splice(ix,1);b['used'+side]=false;b['usedWhen'+side]='';delete b['usedTurn'+side];b['usedMemo'+side]='';b['usedRace'+side]='';b['usedSourceUrl'+side]='';b['req'+side]=false;save()};
 
 window.editBondUse=async(id,side)=>{
  const b=db.bonds.find(x=>x.id===id);
  if(!b||!b['used'+side])return;
- const schedule=turns(),current=b['usedWhen'+side]||'',who=b[side.toLowerCase()];
- const whenLabel=t=>`${t.name}${t.date?`（${t.date}）`:''}`;
- const currentIndex=(()=>{const exact=schedule.findIndex(t=>whenLabel(t)===current);if(exact>=0)return exact;const name=current.replace(/（[^（）]*）$/,'');return schedule.findIndex(t=>t.name===name)})(); // 部分一致だと「11月前半」が「1月前半」に当たるため、完全一致で探す
- const options=schedule.map((t,i)=>({value:String(i),label:whenLabel(t)}));
+ const schedule=turns(),who=b[side.toLowerCase()];
+ const currentIndex=schedule.findIndex(t=>t.index===bondUseTurn(b,side,schedule));
+ const options=schedule.map((t,i)=>({value:String(i),label:bondWhenLabel(t)}));
  if(currentIndex<0)options.unshift({value:'',label:'選択してください'});
- const r=await openFormModal({title:bondName()+'使用記録を編集',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,fields:[
+ const r=await openFormModal({title:bondName()+'使用記録を編集',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,validate:v=>Number(v.when)===currentIndex?null:bondRaceProblem(who,schedule[Number(v.when)],{b,side}),fields:[
   {key:'when',label:'使用時期',type:'select',value:currentIndex>=0?String(currentIndex):'',required:true,options},
   {key:'memo',label:'メモ（使用したレース名や状況など）',value:b['usedMemo'+side]||b['usedRace'+side]||''},
   {key:'sourceUrl',label:'参考URL',type:'url',value:b['usedSourceUrl'+side]||'',placeholder:'https://example.com/',hint:'任意。http:// または https:// から始まるURL'}]});
  if(!r)return;
  const picked=schedule[Number(r.when)],memo=r.memo,sourceUrl=safeSourceUrl(r.sourceUrl);
  const oldWhen=b['usedWhen'+side]||'';
- b['usedWhen'+side]=whenLabel(picked);
+ b['usedWhen'+side]=bondWhenLabel(picked);b['usedTurn'+side]=picked.index;
  b['usedMemo'+side]=memo;
  b['usedSourceUrl'+side]=sourceUrl;
  // 対応する直近の自動ログが見つかれば内容も更新する
@@ -1602,7 +1722,7 @@ window.editBondUse=async(id,side)=>{
 function recordBondUse(b,side,turn,memo,sourceUrl){
  if(b['used'+side])return false;
  b['used'+side]=true;
- b['usedWhen'+side]=`${turn.name}${turn.date?`（${turn.date}）`:''}`;
+ b['usedWhen'+side]=bondWhenLabel(turn);b['usedTurn'+side]=turn.index;
  b['usedMemo'+side]=memo;
  b['usedSourceUrl'+side]=sourceUrl;
  b['req'+side]=false;
@@ -1613,29 +1733,35 @@ function recordBondUse(b,side,turn,memo,sourceUrl){
  });
  return true;
 }
-window.markBondUsed=async(id,side)=>{
- const b=db.bonds.find(x=>x.id===id);
- const usedKey='used'+side;
- if(!b||b[usedKey])return;
- const who=b[side.toLowerCase()];
- const limit=Math.max(1,Number(db.campaign.bondUseLimit)||1),usedCount=countBondUses(who);
- if(usedCount>=limit)return alert(`このキャラクターは${bondName()}の使用上限（${limit}回）に達しています。`);
+function newSoloBond(charId,relation,type){return {id:crypto.randomUUID(),a:charId,b:'',relation,type,sourceUrl:'',reqA:false,reqB:false,usedA:false,usedB:false}}
+// 1レースの使用上限の確認（openFormModal の validate 用。問題が無ければ null）
+function bondRaceProblem(charId,turn,except){return turn&&countBondRaceUses(charId,turn.index,except)>=bondRaceLimit()?{when:`「${turn.name}」のレースでは、もう${bondRaceLimit()}回使っています（1レースの使用上限）`}:null}
+// 使用時期などを聞いて、使用済みにする。b がまだ登録に無いとき（1人の力の2回目から）は、ここで登録に足す
+async function askBondUse(b,side){
+ const who=b[side.toLowerCase()],limit=bondLimit();
+ if(countBondUses(who)>=limit)return alert(`このキャラクターは${bondName()}の使用上限（${limit}回）に達しています。`);
  const schedule=turns();
- const whenLabel=t=>`${t.name}${t.date?`（${t.date}）`:''}`;
- const r=await openFormModal({title:bondName()+'を使用済みにする',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,submitLabel:'使用済みにする',fields:[
-  {key:'when',label:'使用した時期',type:'select',value:'',required:true,options:[{value:'',label:'選択してください'},...schedule.map((t,i)=>({value:String(i),label:whenLabel(t)}))]},
+ const r=await openFormModal({title:bondName()+'を使用済みにする',subtitle:`${nameOf(who)}：${b.relation}（${b.type}）`,submitLabel:'使用済みにする',validate:v=>bondRaceProblem(who,schedule[Number(v.when)]),fields:[
+  {key:'when',label:'使用した時期',type:'select',value:'',required:true,options:[{value:'',label:'選択してください'},...schedule.map((t,i)=>({value:String(i),label:bondWhenLabel(t)}))]},
   {key:'memo',label:'メモ（使用したレース名や状況など・任意）',value:''},
   {key:'sourceUrl',label:'参考URL',type:'url',value:'',placeholder:'https://example.com/',hint:'任意。http:// または https:// から始まるURL'}]});
  if(!r)return;
+ if(!db.bonds.includes(b))db.bonds.push(b);
  recordBondUse(b,side,schedule[Number(r.when)],r.memo,safeSourceUrl(r.sourceUrl));
  save();
+}
+window.markBondUsed=async(id,side)=>{const b=db.bonds.find(x=>x.id===id);if(b&&!b['used'+side])await askBondUse(b,side)};
+// 1人の力を使う。まとめた中に未使用の登録があればそれを使い、無ければ「（2回目）」のように名前を付けて足す
+window.useSoloBond=async id=>{
+ const b=db.bonds.find(x=>x.id===id);if(!b)return;
+ await askBondUse(bondGroupOf(b).find(x=>!x.usedA)||newSoloBond(b.a,nextBondName(bondBaseName(b.relation),n=>!!sameSoloBond(b.a,n)),b.type),'A');
 };
 
 window.editLog=async i=>{const l=db.logs[i];if(!l)return;const cats=[...document.getElementById('logCategory').options].map(o=>o.value);if(l.category&&!cats.includes(l.category))cats.push(l.category);const r=await openFormModal({title:'開催ログを編集',subtitle:'現在の登録内容を読み込んでいます',fields:[{key:'date',label:'日付',type:'date',value:l.date||'',required:true},{key:'category',label:'分類',type:'select',value:l.category||'',required:true,options:cats.map(v=>({value:v,label:v}))},{key:'body',label:'内容',type:'textarea',rows:6,value:l.body||'',required:true}]});if(!r)return;l.date=r.date;l.category=r.category;l.body=r.body;save()};
 window.deleteLog=i=>{if(!db.logs[i])return;if(!confirm('この開催ログを削除しますか？'))return;db.logs.splice(i,1);save()};
 
 document.getElementById('addLog').onclick=()=>{let body=document.getElementById('logBody').value.trim();if(!body)return;db.logs.push({date:document.getElementById('logDate').value||localToday(),category:document.getElementById('logCategory').value,body});document.getElementById('logBody').value='';save()};
-function projectCounts(data){return {characters:data.characters.length,entries:data.entries.length,activeEntries:data.entries.filter(x=>!x.cancelled).length,bonds:data.bonds.length,logs:data.logs.length,turns:Number(data.campaign?.turnCount)||0};}
+function projectCounts(data){return {characters:data.characters.length,entries:data.entries.length,activeEntries:data.entries.filter(x=>!x.cancelled).length,bonds:groupBonds(data.bonds).length,logs:data.logs.length,turns:Number(data.campaign?.turnCount)||0};}
 function validateProjectData(data){if(!data||typeof data!=='object'||!data.campaign||typeof data.campaign!=='object')throw new Error('キャンペーン設定がありません');for(const key of ['characters','entries','bonds','logs'])if(!Array.isArray(data[key]))throw new Error(`「${key}」のデータが配列ではありません`);const serialized=JSON.stringify(data);if(typeof serialized!=='string')throw new Error('JSONに変換できないデータが含まれています');const parsed=JSON.parse(serialized);if(!parsed.campaign||!Array.isArray(parsed.characters)||!Array.isArray(parsed.entries)||!Array.isArray(parsed.bonds)||!Array.isArray(parsed.logs))throw new Error('JSONの再検証に失敗しました');return {serialized,parsed};}
 function backupFileName(prefix='ori-uma-project-backup'){const d=new Date(),pad=n=>String(n).padStart(2,'0');return `${prefix}-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;}
 function updateBackupStatus(message=''){const el=document.getElementById('backupStatus');if(!el)return;const c=projectCounts(db);el.textContent=`現在のプロジェクト「${db.campaign.name||'名称未設定'}」｜キャラクター ${c.characters}件／出走記録 ${c.entries}件（有効 ${c.activeEntries}件）／${bondName()} ${c.bonds}件／開催ログ ${c.logs}件／通常ターン ${c.turns}件${message?'｜'+message:''}`;}
@@ -1649,7 +1775,8 @@ document.getElementById('redoAction').addEventListener('click',redo);
 document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.isContentEditable||(tg.matches&&tg.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select'))))return; // 入力欄の中では文字の取り消しを優先し、データの元に戻すは動かさない
 if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();redo()}});
 // 変更確定時にフォーム値を共通データへ反映し、他機能が古い設定を参照しないようにする。
-['campaignName','perTurn','streakLimit','startDate','preDays','turnCount','daysPerTurn','storyDaysPerTurn','bondUseLimit','manageOverseasLimit','overseasEntryLimit'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>commitCampaignDraft(id));});
+['campaignName','perTurn','streakLimit','startDate','preDays','turnCount','daysPerTurn','storyDaysPerTurn','bondUseLimit','bondRaceLimit','manageOverseasLimit','overseasEntryLimit'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>commitCampaignDraft(id));});
+document.getElementById('bondUseLimit').addEventListener('input',updateBondRaceLimitUI);
 document.getElementById('manageBonds').addEventListener('change',()=>{updateBondFeatureUI();commitCampaignDraft('manageBonds')});
 // 名称だけを直接保存する（ターン数などが未設定のうちでも、名称を先に決められるように）
 document.getElementById('bondSkillName').addEventListener('change',e=>{db.campaign.bondSkillName=cleanBondName(e.target.value);save()});

@@ -452,7 +452,7 @@ const SAMPLE=`【出走者】ソロステージ
   app.run("db.bonds[0].usedA=true;db.bonds[1].usedA=true");
   check('1人用：使用回数は2人の組と合わせて数える',app.ctx.countBondUses('c1')===2);
   $('bondSort').value='usedFirst';
-  check('1人用：使用済みの並び替えは1人分だけで判断する',app.ctx.currentBondRows()[0].relation==='最後の末脚');
+  check('1人用：使用済みの並び替えは1人分だけで判断する',app.ctx.currentBondGroups()[0][0].relation==='最後の末脚');
   $('bondSort').value='';
   app.ctx.delChar('c2');
   check('1人用：ほかのキャラクターを消しても1人用の登録は残る',data().bonds.length===2&&data().bonds.every(b=>b.b===''));
@@ -511,7 +511,7 @@ const SAMPLE=`【出走者】ソロステージ
     return {app,$,saved:()=>JSON.parse(app.store.get('ori-uma-manager-v2')||'{"campaign":{}}').campaign,
       text:()=>app.els.forEach(e=>{e.value=String(e.value)}), // 本物の入力欄の値はいつも文字
       change(id,v){this.text();const e=$(id);if(typeof v==='boolean')e.checked=v;else e.value=v;e._on.change({target:e})}}};
-  const changes=[['customBondTypes',true],['bondTypeAName','攻め型'],['bondTypeAFormula','2d6'],['bondTypeBName','守り型'],['bondTypeBFormula','1d20'],['bondUseLimit','3'],['manageBonds',false],['campaignName','大会'],['perTurn','2'],['streakLimit','3'],['startDate','2027-01-01'],['preDays','2'],['daysPerTurn','3'],['storyDaysPerTurn','7'],['manageOverseasLimit',true],['overseasEntryLimit','4'],['turnNamePattern','division'],['turnNameDivisions','4'],['turnNameBaseMonth','5']];
+  const changes=[['customBondTypes',true],['bondTypeAName','攻め型'],['bondTypeAFormula','2d6'],['bondTypeBName','守り型'],['bondTypeBFormula','1d20'],['bondUseLimit','3'],['bondRaceLimit','2'],['manageBonds',false],['campaignName','大会'],['perTurn','2'],['streakLimit','3'],['startDate','2027-01-01'],['preDays','2'],['daysPerTurn','3'],['storyDaysPerTurn','7'],['manageOverseasLimit',true],['overseasEntryLimit','4'],['turnNamePattern','division'],['turnNameDivisions','4'],['turnNameBaseMonth','5']];
   for(const [id,v] of changes){
     const x=start();x.change(id,v);
     check(`設定：ターン数が未定でも「${id}」が保存され、注意が出ない`,x.app.errors.length===0&&String(x.saved()[id==='campaignName'?'name':id])===String(v)&&x.saved().turnCount===0,short([x.app.errors,x.saved()]));
@@ -639,6 +639,67 @@ const SAMPLE=`【出走者】ソロステージ
   check('2種類が混ざった申請：自動で選ばず、知らせる',['【アオハル魂】希望\n【絆スキル申請】ミナミカゼと','ミナミカゼとの絆スキルを使用します\n【アオハル魂】希望','ミナミカゼとの絆スキルとアオハル魂を使用します'].every(t=>{const b=F(t);return b.pick===''&&!b.isNew&&(b.hint+b.message).includes('2種類')}));
   check('2種類が混ざった申請：空欄のアオハル魂は数えない',F('ミナミカゼとの絆スキルを使用します\n【アオハル魂】').pick==='b1|A'&&F('【アオハル魂】\n【絆スキル申請】ミナミカゼと').pick==='b1|A');
   check('2種類が混ざった申請：登録が無くても知らせる',F('ミナミカゼとの絆スキルとアオハル魂を使用します',make([])).message.includes('2種類'));
+  // 使用上限は、キャンペーン全体と1レースを別々に設定する。5回・1レース2回の例
+  const five={bondUseLimit:5,bondRaceLimit:2},A=(t,a,c)=>R(a,N('ソロステージ',t),c)[0].bond,names=b=>b.plan.map(p=>p.name||p.key).join();
+  const reg=(a,text,c={})=>a.ctx.registerEntryTemplateRows(rows(a,text,c));
+  check('使用回数：書かれた回数を読む',[['2回使用します',2],['２回',2],['使用（2回）',2],['二回お願いします',2],['アオハル魂×2',2],['1回目と2回目を使用',2],['3回のうち2回使用',2],['2回目を使用します',1],['1回使用',1],['希望',1],['残り3回、使用します',1],['スパートダイスの1つに使用',1]].every(([t,n])=>{const b=A(t,make([],five));return b.pick==='new'&&b.count===n&&b.plan.length===n&&b.fresh.name==='アオハル魂'}),short([['2回'],['使用（2回）'],['アオハル魂×2']].map(([t])=>A(t,make([],five)))));
+  check('使用回数：はっきり読めない回数は、自動で選ばずに知らせる',['1回か2回使用','通算3回使用します'].every(t=>{const b=A(t,make([],five));return b.pick===''&&!b.plan.length&&b.hint.includes('はっきり')}));
+  check('使用回数：文の申請では、関係のない文の回数を拾わない',F('前走は3回出遅れました。\nアオハル魂を2回使用します',make([],five)).level==='maybe'&&F('先週は3回転びかけた。\nアオハル魂を2回使用します',make([],five)).count===2);
+  app=make([],five);
+  q=A('3回使用します',app);
+  check('1レースの上限：超える回数は勝手に減らさず、知らせる',q.pick===''&&q.hint.includes('3回分')&&q.hint.includes('1レースの使用上限は2回'),short(q));
+  check('1レースの上限：手で選べば、使える回数まで選べる',(q=A('3回使用します',app,{bonds:{1:'new'}})).count===2&&q.plan.length===2&&q.hint.includes('3回分'));
+  q=A('2回使用します',app,{bondExtra:{1:{count:1}}});
+  check('使用回数：表で回数を変えられる',q.count===1&&q.plan.length===1);
+  q=reg(app,N('ソロステージ','2回使用します'));
+  check('使用回数：2回分が1回ずつ記録され、ログも2件付く',q.bondsUsed===2&&q.bondsNew===1&&app.run("db.bonds.map(b=>b.relation+b.usedA+b.usedMemoA+b.usedTurnA).join()")==='アオハル魂true大阪杯6,アオハル魂（2回目）true大阪杯6'&&app.run("db.logs.filter(l=>l.category==='絆スキル使用記録').length")===2);
+  check('1レースの上限：同じ時期だけを数える',app.ctx.countBondRaceUses('c1',6)===2&&app.ctx.countBondRaceUses('c1',2)===0);
+  q=R(app,N('ソロステージ','2回使用します','桜花賞'))[0].bond;
+  check('続きの使用：前に使った力の続きになり、別の力として登録しない',q.cont==='アオハル魂'&&names(q)==='アオハル魂（3回目）,アオハル魂（4回目）'&&q.auto,short(q));
+  reg(app,N('ソロステージ','2回使用します','桜花賞'));
+  q=R(app,`【氏名】ソロステージ\n【希望レース】東京新聞杯\n【アオハル魂】2回使用`,{turns:{1:'4'},types:{1:'対象外レース'}})[0].bond;
+  check('全体の上限：残りより多い回数は知らせる',q.pick===''&&q.max===1&&q.hint.includes('キャンペーン全体の使用上限は5回'),short(q));
+  check('まとめた表示：4回使っても1件で、回数と使った時期がそろう',app.ctx.currentBondGroups().length===1&&app.ctx.bondGroupUses(app.ctx.currentBondGroups()[0]).map(b=>b.usedMemoA).join()==='桜花賞,桜花賞,大阪杯,大阪杯'&&app.ctx.bondListText().includes('使用済み（4/5回）')&&app.ctx.bondListText().includes('    4回目')&&app.ctx.bondListText().includes('1レースの使用上限：2回')&&app.ctx.document.getElementById('bondCount').textContent==='表示：1件／登録：1件',app.ctx.bondListText());
+  app.run("resetBondUse(db.bonds[1].id,'A')");
+  check('まとめた表示：1回分を取り消すと、その回数とログだけが戻る',app.ctx.countBondUses('c1')===3&&app.ctx.countBondRaceUses('c1',6)===1&&app.ctx.currentBondGroups().length===1&&app.run("db.bonds[1].usedTurnA")===undefined&&app.run("db.logs.filter(l=>l.category==='絆スキル使用記録').length")===3);
+  check('まとめた表示：取り消した分は、次の使用で先に使う',names(R(app,`【氏名】ソロステージ\n【希望レース】東京新聞杯\n【アオハル魂】2回使用`,{turns:{1:'4'},types:{1:'対象外レース'}})[0].bond)===app.run("db.bonds[1].id+'|A'")+',アオハル魂（5回目）');
+  app.run("deleteBond(db.bonds[2].id)");
+  check('まとめた表示：削除すると、まとめて消える',app.run('db.bonds.length')===0);
+  // 使用のフォーム（画面の代わりに、選んだ値を返す）
+  app=make([bond('b1','c1','','末脚')],five);
+  const form=(v,seen=[])=>{app.ctx.__form=o=>{const e=o.validate?o.validate(v):null;seen.push(e);return Promise.resolve(e?null:v)};app.run('openFormModal=o=>__form(o)');return seen};
+  form({when:'5',memo:'大阪杯',sourceUrl:''});await app.ctx.useSoloBond('b1');await app.ctx.useSoloBond('b1');
+  check('もう1回使う：2回目が足される',app.run("db.bonds.map(b=>b.relation+b.usedA).join()")==='末脚true,末脚（2回目）true');
+  let seen=form({when:'5',memo:'',sourceUrl:''});await app.ctx.useSoloBond('b1');
+  check('もう1回使う：1レースの上限を超える時期は選べず、登録も増えない',seen[0]&&seen[0].when.includes('もう2回')&&app.run('db.bonds.length')===2);
+  form({when:'1',memo:'桜花賞',sourceUrl:''});await app.ctx.useSoloBond('b1');
+  seen=form({when:'5',memo:'',sourceUrl:''});await app.ctx.editBondUse(app.run('db.bonds[2].id'),'A');
+  check('使用内容の編集：1レースの上限を超える時期には変えられない',seen[0]&&seen[0].when&&app.run('db.bonds[2].usedTurnA')===2);
+  seen=form({when:'5',memo:'直した',sourceUrl:''});await app.ctx.editBondUse('b1','A');
+  check('使用内容の編集：時期を変えなければ、上限いっぱいでも直せる',seen[0]===null&&app.run('db.bonds[0].usedMemoA')==='直した');
+  form({relation:'豪脚',type:'B',sourceUrl:''});await app.ctx.editBond('b1');
+  check('登録内容の編集：まとめた分の名前と型が、番号を残してそろって変わる',app.run("db.bonds.map(b=>b.relation+b.type).join()")==='豪脚ギャンブル型（1d15）,豪脚（2回目）ギャンブル型（1d15）,豪脚（3回目）ギャンブル型（1d15）'&&app.ctx.currentBondGroups().length===1);
+  // 何も設定しなければ、どちらも1回。前の版の記録は、上限より多くても消さない
+  const old=n=>({...bond('o'+n,'c1','',n>1?`アオハル魂（${n}回目）`:'アオハル魂'),type:'型なし',usedA:true,usedWhenA:'3月後半',usedMemoA:'大阪杯'});
+  app=make([],{});
+  check('上限の初期値：設定しなければ、全体も1レースも1回',app.ctx.bondLimit()===1&&appWith({...sampleDb(),campaign:{...sampleDb().campaign,bondUseLimit:5}}).ctx.bondRaceLimit()===1&&loadApp().run('db.campaign.bondUseLimit+db.campaign.bondRaceLimit')===2);
+  check('全体が1回：1レースの上限は働かず、コピーにも出ない',app.ctx.bondRaceLimit()===Infinity&&!make([old(1)],{bondRaceLimit:2}).ctx.bondListText().includes('1レース')&&A('使用します',make([old(1)],{})).message.includes('使用上限（1回）')&&!A('使用します',make([old(1)],{})).message.includes('1レース'));
+  app=make([bond('b1','c1','','末脚')]);
+  check('未使用の登録があれば、続きを足さずにそれを使う',A('使用します',app).pick==='b1|A'&&F('アオハル魂を使用します',app).pick==='b1|A');
+  app=make([old(1),old(2)],{bondUseLimit:5});
+  check('古い記録：1レースに2回使った記録は、そのまま残り、時期の文字から数える',app.run('db.bonds.filter(b=>b.usedA).length')===2&&app.ctx.bondRaceLimit()===1&&app.ctx.countBondRaceUses('c1',6)===2&&app.ctx.bondListText().includes('使用済み（2/5回）'));
+  check('古い記録：1レースの上限に達した時期は、申請でも止まる',A('使用します',app).message.includes('1レースの使用上限（1回）')&&R(app,N('ソロステージ','使用します','桜花賞'))[0].bond.pick==='new');
+  // 2人用：相手が2人書かれた申請
+  const two=[bond('b1','c1','c2','友情'),bond('b2','x9','c1','好敵手')],T=(t,a=make(two,five),c)=>R(a,O('ソロステージ',t),c)[0].bond;
+  check('2人用：相手が2人並べて書かれていれば、両方を選ぶ',['ミナミカゼとヒガシノとの絆スキルを使用します','ミナミカゼとの絆スキル（友情/安定型）とヒガシノとの絆スキル（好敵手/安定型）を使用いたします','ミナミカゼ、ヒガシノとの絆スキルを2回使用します','【絆スキル申請】ミナミカゼと\nヒガシノと'].every(t=>names(T(t)).split(',').sort().join()==='b1|A,b2|B'),short(T('【絆スキル申請】ミナミカゼと\nヒガシノと')));
+  check('2人用：名前が出てくるだけの人は選ばず、知らせる',(q=T('ミナミカゼとの絆スキルを使用します。ヒガシノさんもよろしくお願いします')).pick===''&&q.hint.includes('2人以上'),short(q));
+  check('2人用：1レースの上限が1回なら、2人分は選ばない',(q=T('ミナミカゼとヒガシノとの絆スキルを使用します',make(two,{bondUseLimit:5}))).pick===''&&q.hint.includes('1レースの使用上限は1回'));
+  check('2人用：相手が1人で2回と書かれていれば、選ばずに知らせる',(q=T('ミナミカゼとの絆スキルを2回使用します')).pick===''&&q.hint.includes('1人1回'));
+  check('2人用：2つ目を表で選べる',names(T('ミナミカゼとの絆スキルを使用します',undefined,{bonds:{1:'b1|A'},bondExtra:{1:{more:['b2|B']}}}))==='b1|A,b2|B');
+  app=make(two,five);q=reg(app,O('ソロステージ','ミナミカゼとヒガシノとの絆スキルを使用します'));
+  check('2人用：両方が使用済みになり、相手の分は変わらない',q.bondsUsed===2&&q.bondsNew===0&&app.run('[db.bonds[0].usedA,db.bonds[0].usedB,db.bonds[1].usedA,db.bonds[1].usedB].join()')==='true,false,false,true');
+  app.run('undo()');
+  check('2人用：元に戻す1回で両方戻る',app.ctx.countBondUses('c1')===0&&app.run('db.entries.length')===0);
   app=make([bond('b1','c1','','末脚')],{manageBonds:false});
   check('使用申請：絆スキルを管理しない設定なら何も出さない',R(app,N('ソロステージ','希望'))[0].bond===null);
   app=make([bond('b1','c1','','末脚')],{bondSkillName:'固有の力'});
