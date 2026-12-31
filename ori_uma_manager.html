@@ -149,6 +149,13 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li>申請でよく使われる書き方で書いてください。全角・半角と空白の違いは同じとみなしますが、「ドバイシーマC」のような略し方は別の名前になります。</li>
 <li>空のままでも進行できます（そのときは、このキャンペーンで前に登録した区分が使われます）。</li>
 </ul></li>
+<li><b>出走回数に数えないレース（任意）</b>：同じ「オプション」の中にあります。チーム戦など、出走回数の制限から外したいレースの名前を、1行に1つずつ書きます。
+<ul>
+<li>書いたレースは、同じターンに別のレースとも登録でき、連続出走上限と海外レースの出走上限にも数えません。同じレースへの二重登録と、海外レースの事前申請の確認は、今まで通り働きます。</li>
+<li>レース名は、出走予定に登録する名前と同じに書いてください。「チーム戦 第1戦」「チーム戦 第2戦」のように名前が違うときは、それぞれ書きます。</li>
+<li>書いたレース名を消すと、登録済みの出走予定も数えるようになります。消したあとは「日程を点検する」で確認してください。</li>
+<li>絆スキルの「1レースで」の使用上限は、同じターンの分を合わせて数えます。</li>
+</ul></li>
 <li><b>区分の名称を変える（任意）</b>：同じ「オプション」の中にあります。「対象レース」「対象外レース」「海外レース」の呼び名を、キャンペーンごとに変えられます。何もしなければ、この3つの名称のままです。
 <ul>
 <li>名称を消した区分は、選択肢や設定に出なくなります。もう一度名称を入れるか、「3つとも元の名称に戻す」を押すと戻ります。3つとも消すことはできません。</li>
@@ -181,7 +188,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li><b>1件ずつ登録</b>：出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
 <li><b>出走予定一覧の折りたたみ</b>：13ターン以上のキャンペーンで11件以上あるときは、開催順の一覧が年ごと・ターンごとに折りたたまれ、今日のターン（日程が無ければ、いちばん後ろの出走予定）だけ開いています。閉じていても、テキストコピーや画像には全部入ります。</li>
 <li><b>備考（PL申請内容）と一言メモ</b>：備考は申請の内容を書く欄で、長い文章を入れると下に広がります。一言メモは「申請を確認済み」などの追記を100文字まで書ける欄です（任意）。あとから書くときは、出走予定一覧の「修正」を押します。<br>一言メモを、出走予定一覧のテキストコピーと画像（「出走状況を画像出力」とキャラクターの「情報を画像出力」）に入れるかどうかは、出走予定一覧の上のチェックで別々に選べます（はじめはテキストコピーだけに入ります）。</li>
-<li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります。連続出走上限に達するとメッセージで知らせます。</li>
+<li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります（「出走回数に数えないレース」に書いたレースは除きます）。連続出走上限に達するとメッセージで知らせます。</li>
 <li><b>テンプレートから読み込む</b>：掲示板の出走申請を貼り付けて、何人分でもまとめて登録できます。
 <ol>
 <li>「テンプレートから読み込む」を開き、申請を貼り付けます。1レースにつき1つのテンプレートです（同じ人が何レース申請しても、テンプレートを繰り返す形）。<br>例：<br><code>https://（そのレスのURL）<br>【出走者】サンプルA<br>【時期】3月後半<br>【出走レース名】大阪杯<br>【備考】</code></li>
@@ -291,7 +298,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <div data-race-show="対象レース"><p class="muted"><span data-race-text="targetRaceName">対象レース名</span>と開催ターンを編集できます。開催ターンを変更すると、表示日付も自動更新されます。</p>
 <div class="grid"><div><label for="targetRaceSort"><span data-race-text="target">対象レース</span>の並び替え</label><select id="targetRaceSort"><option value="turnAsc">開催順（早い順）</option><option value="registration">登録順</option><option value="turnDesc">開催順（遅い順）</option><option value="nameAsc">レース名順</option></select></div></div>
 <div class="grid"><div><label>レース名</label><input id="newTargetRaceName" placeholder="対象レース名"></div><div><label>開催ターン</label><select id="newTargetRaceTurn"></select></div></div>
-<div class="actions"><button id="addTargetRace"><span data-race-text="target">対象レース</span>を追加</button></div><div id="targetRaces"></div></div><details class="card" id="raceOptions" style="margin:12px 0"><summary>オプション<span class="muted" id="raceOptionsNow">（海外レース名の一覧／区分の名称）</span></summary><div data-race-show="海外レース" style="margin-top:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #dce1e8"><h4 style="margin:0 0 6px;font-size:15px"><span data-race-text="overseasRaceName">海外レース名</span>の一覧（任意）</h4><p class="muted">ここに書いたレース名は、「テンプレートから読み込む」で自動的に「<span data-race-text="overseas">海外レース</span>」になります。空のままでも進行できます（そのときは、このキャンペーンで前に登録した区分を使います）。1行に1レース名を、申請でよく使われる書き方で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="overseasRaceNames" data-race-text="overseasRaceName">海外レース名</label><textarea id="overseasRaceNames" rows="5" placeholder="サウジカップ&#10;ドバイシーマクラシック&#10;香港カップ"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div><div style="margin-top:12px"><h4 style="margin:0 0 6px;font-size:15px">区分の名称を変える（任意）</h4><p class="muted">出走区分の呼び名を、このキャンペーンだけ変えられます（それぞれ20文字まで）。名前を消した区分は、選択肢や設定に出なくなります。もう一度名前を入れると元に戻ります。</p><div class="grid"><div><label for="raceTypeTarget">対象レースの名称</label><input id="raceTypeTarget" data-race-type-input="対象レース" maxlength="20" value="対象レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOther">対象外レースの名称</label><input id="raceTypeOther" data-race-type-input="対象外レース" maxlength="20" value="対象外レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOverseas">海外レースの名称</label><input id="raceTypeOverseas" data-race-type-input="海外レース" maxlength="20" value="海外レース" placeholder="使わない（出しません）"></div></div><p class="muted">画面・テキストコピー・画像・CSV・これから付く開催ログに使われ、過去の開催ログの文字は変わりません。変わるのは呼び名だけで、「海外レース」の事前申請や出走上限の働きは同じです。</p><div class="actions"><button type="button" class="small" id="raceTypeNamesReset">3つとも元の名称に戻す</button></div></div></details></div>
+<div class="actions"><button id="addTargetRace"><span data-race-text="target">対象レース</span>を追加</button></div><div id="targetRaces"></div></div><details class="card" id="raceOptions" style="margin:12px 0"><summary>オプション<span class="muted" id="raceOptionsNow">（海外レース名の一覧／回数に数えないレース／区分の名称）</span></summary><div data-race-show="海外レース" style="margin-top:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #dce1e8"><h4 style="margin:0 0 6px;font-size:15px"><span data-race-text="overseasRaceName">海外レース名</span>の一覧（任意）</h4><p class="muted">ここに書いたレース名は、「テンプレートから読み込む」で自動的に「<span data-race-text="overseas">海外レース</span>」になります。空のままでも進行できます（そのときは、このキャンペーンで前に登録した区分を使います）。1行に1レース名を、申請でよく使われる書き方で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="overseasRaceNames" data-race-text="overseasRaceName">海外レース名</label><textarea id="overseasRaceNames" rows="5" placeholder="サウジカップ&#10;ドバイシーマクラシック&#10;香港カップ"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div><div style="margin-top:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #dce1e8"><h4 style="margin:0 0 6px;font-size:15px">出走回数に数えないレース（任意）</h4><p class="muted">チーム戦など、ここに書いたレースは、「同じターンに1レースまで」「連続出走上限」<span data-race-show="海外レース">「<span data-race-text="overseas">海外レース</span>の出走上限」</span>のどれにも数えません。どの区分のレースでも使えます。1行に1レース名を、出走予定に登録する名前で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="uncountedRaceNames">数えないレース名</label><textarea id="uncountedRaceNames" rows="3" placeholder="チーム戦 第1戦&#10;チーム戦 第2戦"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div><div style="margin-top:12px"><h4 style="margin:0 0 6px;font-size:15px">区分の名称を変える（任意）</h4><p class="muted">出走区分の呼び名を、このキャンペーンだけ変えられます（それぞれ20文字まで）。名前を消した区分は、選択肢や設定に出なくなります。もう一度名前を入れると元に戻ります。</p><div class="grid"><div><label for="raceTypeTarget">対象レースの名称</label><input id="raceTypeTarget" data-race-type-input="対象レース" maxlength="20" value="対象レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOther">対象外レースの名称</label><input id="raceTypeOther" data-race-type-input="対象外レース" maxlength="20" value="対象外レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOverseas">海外レースの名称</label><input id="raceTypeOverseas" data-race-type-input="海外レース" maxlength="20" value="海外レース" placeholder="使わない（出しません）"></div></div><p class="muted">画面・テキストコピー・画像・CSV・これから付く開催ログに使われ、過去の開催ログの文字は変わりません。変わるのは呼び名だけで、「海外レース」の事前申請や出走上限の働きは同じです。</p><div class="actions"><button type="button" class="small" id="raceTypeNamesReset">3つとも元の名称に戻す</button></div></div></details></div>
 </section>
 <section id="characters" class="panel hidden">
 <h2>キャラクター管理</h2>
@@ -471,7 +478,7 @@ function applyTemplate(t){
  const preview=scheduleConfirmation(c.startDate,Number(c.preDays),Number(c.turnCount),c.noTurnDates,Number(c.daysPerTurn)||1,c.turnNames||[]);
  if(!confirm(`「${t.name}」を呼び出します。キャンペーン設定と${raceTypeName('対象レース')}を置き換えます。キャラクター・出走予定・${bondName()}・開催ログは保持されます。\n\n${preview}\n\n呼び出しますか？`))return;
  db.campaign={...db.campaign,...c,bondUseLimit:Number(c.bondUseLimit)||1,bondRaceLimit:Number(c.bondRaceLimit)||1,manageBonds:c.manageBonds!==false,bondSkillName:cleanBondName(c.bondSkillName),targetRaces:c.targetRaces.map(x=>({...x})),noTurnDates:[...c.noTurnDates]};
- ['appRaceSchedule','appRaceStartClass','raceTypeNames'].forEach(k=>{if(!(k in c))delete db.campaign[k]}); // この設定が無いテンプレートは「使わない」。今のキャンペーンの設定を引き継がない
+ ['appRaceSchedule','appRaceStartClass','raceTypeNames','uncountedRaceNames'].forEach(k=>{if(!(k in c))delete db.campaign[k]}); // この設定が無いテンプレートは「使わない」。今のキャンペーンの設定を引き継がない
  delete db.campaign.finishedTurn; // 日程が入れ替わると同じ番号でも別のターンになるので、「日程から自動」に戻す
  refreshAutomaticTurnNames(false);syncTargetRaceDates();save();
  const issues=checkEntryScheduleIssues();
@@ -816,8 +823,8 @@ function updateRaceTypeUI(){
  document.querySelectorAll('[data-race-show]').forEach(el=>{el.style.display=el.dataset.raceShow.split(' ').some(raceTypeOn)?'':'none'});
  document.querySelectorAll('[data-race-type-input]').forEach(el=>{if(document.activeElement!==el)el.value=raceTypeOn(el.dataset.raceTypeInput)?raceTypeName(el.dataset.raceTypeInput):''});
  // 「オプション」を閉じたままでも、中にある設定と、使っている設定がわかるようにする
- const listed=overseasRaceNames().length;
- document.getElementById('raceOptionsNow').textContent=`（${[...(raceTypeOn('海外レース')?[text.overseasRaceName+'の一覧'+(listed?`：${listed}件`:'')]:[]),'区分の名称'+(plain?'':`：${activeRaceTypes().map(raceTypeName).join('・')}`)].join('／')}）`;
+ const listed=overseasRaceNames().length,uncounted=uncountedRaceNames().length;
+ document.getElementById('raceOptionsNow').textContent=`（${[...(raceTypeOn('海外レース')?[text.overseasRaceName+'の一覧'+(listed?`：${listed}件`:'')]:[]),'回数に数えないレース'+(uncounted?`：${uncounted}件`:''),'区分の名称'+(plain?'':`：${activeRaceTypes().map(raceTypeName).join('・')}`)].join('／')}）`;
  document.getElementById('newTargetRaceName').placeholder=raceNameWord('対象レース');
  document.getElementById('otherRace').placeholder=plain?'対象外・海外の場合に入力':free.map(raceTypeName).join('・')+'の場合に入力';
  // 選択肢は作り直す（iPhoneのSafariでは、選択肢だけを隠すことができないため）
@@ -870,7 +877,7 @@ function bondUseTurn(b,side,schedule=turns()){
  const when=String(b['usedWhen'+side]||''),name=when.replace(/（[^（）]*）$/,'');
  return (schedule.find(t=>bondWhenLabel(t)===when)||schedule.find(t=>t.name===name)||{index:0}).index;
 }
-// 1レースで使った回数。1人が同じターンに出られるのは1レースだけ（entryRuleProblem）なので、同じターンの使用を同じレースとして数える
+// 1レースで使った回数。1人が同じターンに出られるのは、回数に数えないレースを除いて1レースだけ（entryRuleProblem）なので、同じターンの使用を同じレースとして数える（数えないレースにも出るときは、合わせて数える）
 function countBondRaceUses(charId,turn,except){const schedule=turns();return db.bonds.reduce((n,b)=>n+bondSides(b).filter(s=>b[s.toLowerCase()]===charId&&b['used'+s]&&!(except&&except.b===b&&except.side===s)&&bondUseTurn(b,s,schedule)===turn).length,0)}
 // 1人で何回も使う力は、使うたびに1件ずつ「アオハル魂」「アオハル魂（2回目）」…と保存されている（保存の形は変えない）。画面とコピーでは、同じ人・同じ名前・同じ型のものを1つにまとめる
 function bondBaseName(relation){return String(relation||'').replace(/（\d+回目）$/,'')}
@@ -909,7 +916,7 @@ function bondTypeLabel(which){const c=db.campaign||{};const name=(c['bondType'+w
 function refreshBondTypeOptions(){const sel=document.getElementById('bondType');if(!sel)return;const old=sel.value;const a=bondTypeLabel('A'),b=bondTypeLabel('B');sel.innerHTML='<option value="'+esc(a)+'">'+esc(a)+'</option><option value="'+esc(b)+'">'+esc(b)+'</option>';if([...sel.options].some(o=>o.value===old))sel.value=old;}
 function updateBondFeatureUI(){const enabled=document.getElementById('manageBonds')?.checked!==false;const operations=document.getElementById('bondOperationalUI');if(operations)operations.style.display=enabled?'':'none';const limit=document.getElementById('bondLimitSettings');if(limit)limit.style.display=enabled?'':'none';}
 function render(){
-{const ta=document.getElementById('overseasRaceNames');if(ta&&document.activeElement!==ta)ta.value=overseasRaceNames().join('\n')}
+{const ta=document.getElementById('overseasRaceNames');if(ta&&document.activeElement!==ta)ta.value=overseasRaceNames().join('\n');const un=document.getElementById('uncountedRaceNames');if(un&&document.activeElement!==un)un.value=uncountedRaceNames().join('\n')}
 
 document.getElementById('campaignName').value=db.campaign.name;document.getElementById('perTurn').value=db.campaign.perTurn;
 document.getElementById('streakLimit').value=db.campaign.streakLimit;document.getElementById('startDate').value=db.campaign.startDate;
@@ -930,7 +937,7 @@ entryFilter.value=db.characters.some(c=>c.id===savedFilter&&!c.npc)?savedFilter:
 document.getElementById('entryTurn').innerHTML=turns().map(t=>`<option value="${t.index}">${esc(t.name)}${t.date?`（${esc(t.date)}）`:''}</option>`).join('');
 document.getElementById('targetRaceSelect').innerHTML=getTargets().map(t=>`<option value="${esc(t.name)}">${esc(t.name)}${turns()[t.turn-1]?.date?`（${turns()[t.turn-1].date}）`:''}</option>`).join('');
 syncEntryTypeFields();
-document.getElementById('charList').innerHTML=(currentCharacterRows().map(c=>{const overseasCount=db.entries.filter(e=>e.charId===c.id&&e.type==='海外レース'&&!e.cancelled).length;const overseasStatus=db.campaign.manageOverseasLimit===false?`${raceTypeName('海外レース')}出走：${overseasCount}回（回数制限なし）`:`${raceTypeName('海外レース')}出走：${overseasCount}／${Number(db.campaign.overseasEntryLimit)||2}回`;return `<div class="item char-row"><div class="char-info"><b>${esc(c.name)}</b> ${raceTypeOn('海外レース')?`<span class="pill">${esc(overseasApplyWord())}${c.overseas?'確認済':'未確認'}</span><div class="muted">${esc(overseasStatus)}</div>`:''}<div class="muted">${esc(c.url)}</div>${charMemoHtml(c)}<div class="actions"><button class="small" onclick="editChar('${c.id}')">編集</button><button class="small danger" onclick="delChar('${c.id}')">削除</button></div></div><button class="small primary char-export" onclick="exportCharacterImage('${c.id}')">情報を画像出力</button></div>`}).join('')||`<p class="muted">${db.characters.length?'レース出走キャラクターは登録されていません。':'登録キャラクターはありません。'}</p>`)+npcSectionHtml();
+document.getElementById('charList').innerHTML=(currentCharacterRows().map(c=>{const overseasCount=countedOverseas(c.id);const overseasStatus=db.campaign.manageOverseasLimit===false?`${raceTypeName('海外レース')}出走：${overseasCount}回（回数制限なし）`:`${raceTypeName('海外レース')}出走：${overseasCount}／${Number(db.campaign.overseasEntryLimit)||2}回`;return `<div class="item char-row"><div class="char-info"><b>${esc(c.name)}</b> ${raceTypeOn('海外レース')?`<span class="pill">${esc(overseasApplyWord())}${c.overseas?'確認済':'未確認'}</span><div class="muted">${esc(overseasStatus)}</div>`:''}<div class="muted">${esc(c.url)}</div>${charMemoHtml(c)}<div class="actions"><button class="small" onclick="editChar('${c.id}')">編集</button><button class="small danger" onclick="delChar('${c.id}')">削除</button></div></div><button class="small primary char-export" onclick="exportCharacterImage('${c.id}')">情報を画像出力</button></div>`}).join('')||`<p class="muted">${db.characters.length?'レース出走キャラクターは登録されていません。':'登録キャラクターはありません。'}</p>`)+npcSectionHtml();
 drawEntryList();
 drawBondList();
 document.getElementById('logList').innerHTML=db.logs.map((l,i)=>({l,i})).reverse().map(({l,i})=>`<div class="item"><b>${esc(l.category)}</b> <span class="pill">${esc(l.date)}</span><div>${esc(l.body)}</div><div class="actions"><button class="small" onclick="editLog(${i})">編集</button><button class="small danger" onclick="deleteLog(${i})">削除</button></div></div>`).join('')||'<p class="muted">ログはありません。</p>';
@@ -938,8 +945,19 @@ updateBackupStatus();
 }
 
 
-function streakStatus(charId,turn){
- const seq=db.entries.filter(e=>e.charId===charId&&!e.cancelled&&e.turn<=turn).map(e=>e.turn).sort((a,b)=>a-b);
+// ===== 出走回数に数えないレース（チーム戦など） =====
+// campaign.uncountedRaceNames（任意。レース名の一覧。無い・配列でないときは空）。同じターン・連続出走・海外レースの上限のどれにも数えない（本人の決定）。
+// 出走予定には印を付けず、名前で毎回見分ける。数えない出走のターンは、連続出走では「出ていないターン」として扱う
+function uncountedRaceNames(){const v=db.campaign&&db.campaign.uncountedRaceNames;return Array.isArray(v)?v.map(x=>String(x??'').trim()).filter(Boolean):[]}
+function isUncountedRace(race){const k=templateKey(race);return !!k&&uncountedRaceNames().some(n=>templateKey(n)===k)}
+// 同じターンに両方は登録できない組み合わせか。片方でも数えないレースなら両方出られるが、同じレースへの二重登録は止める
+function sameTurnClash(raceA,raceB){return templateKey(raceA)===templateKey(raceB)||(!isUncountedRace(raceA)&&!isUncountedRace(raceB))}
+function countedOverseas(charId,entries=db.entries){return entries.filter(e=>e.charId===charId&&e.type==='海外レース'&&!e.cancelled&&!isUncountedRace(e.race)).length}
+// 連続出走を数えるターン（取消・数えないレースを除き、重なりなし・小さい順）
+function countedTurns(entries){return [...new Set(entries.filter(e=>!e.cancelled&&!isUncountedRace(e.race)).map(e=>Number(e.turn)))].sort((a,b)=>a-b)}
+function streakStatus({charId,turn,race}){
+ if(isUncountedRace(race))return '出走回数に数えないレース';
+ const seq=countedTurns(db.entries.filter(e=>e.charId===charId&&e.turn<=turn));
  let count=0,last=-2;for(const t of seq){count=t===last+1?count+1:1;last=t}
  if(count>=db.campaign.streakLimit)return `連続出走 ${count}回：上限到達（次ターン出走不可）`;
  return `連続出走 ${count}回：次ターン出走可能`;
@@ -1008,7 +1026,7 @@ function npcSectionHtml(){
 }
 function currentCharacterRows(){
  const sort=document.getElementById('charListSort')?.value||'nameAsc';
- return db.characters.filter(c=>!c.npc).sort((a,b)=>{const ac=db.entries.filter(e=>e.charId===a.id&&e.type==='海外レース'&&!e.cancelled).length,bc=db.entries.filter(e=>e.charId===b.id&&e.type==='海外レース'&&!e.cancelled).length;switch(sort){case'nameDesc':return b.name.localeCompare(a.name,'ja');case'overseasAsc':return Number(a.overseas)-Number(b.overseas)||a.name.localeCompare(b.name,'ja');case'overseasDesc':return Number(b.overseas)-Number(a.overseas)||a.name.localeCompare(b.name,'ja');case'overseasCountDesc':return bc-ac||a.name.localeCompare(b.name,'ja');default:return a.name.localeCompare(b.name,'ja')}});
+ return db.characters.filter(c=>!c.npc).sort((a,b)=>{const ac=countedOverseas(a.id),bc=countedOverseas(b.id);switch(sort){case'nameDesc':return b.name.localeCompare(a.name,'ja');case'overseasAsc':return Number(a.overseas)-Number(b.overseas)||a.name.localeCompare(b.name,'ja');case'overseasDesc':return Number(b.overseas)-Number(a.overseas)||a.name.localeCompare(b.name,'ja');case'overseasCountDesc':return bc-ac||a.name.localeCompare(b.name,'ja');default:return a.name.localeCompare(b.name,'ja')}});
 }
 function currentEntryRows(){
  const filter=document.getElementById('entryFilterChar')?.value||'',sort=document.getElementById('entrySort')?.value||'turnAsc';
@@ -1027,7 +1045,7 @@ function currentBondGroups(){
 }
 function characterListText(){
  const rows=currentCharacterRows(),limit=Number(db.campaign.overseasEntryLimit)||2,withMemo=memoOutput().copy;
- return [`【出走者一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`表示件数：${rows.length}人`,'',...rows.flatMap((c,i)=>{const overseas=db.entries.filter(e=>e.charId===c.id&&e.type==='海外レース'&&!e.cancelled).length;return [`${i+1}. ${plainText(c.name)}`,...(raceTypeOn('海外レース')?[`   ${overseasApplyWord()}：${c.overseas?'確認済み':'未確認'}`,`   ${raceTypeName('海外レース')}出走：${db.campaign.manageOverseasLimit===false?`${overseas}回（回数制限なし）`:`${overseas}/${limit}回`}`]:[]),...(c.url?[`   プロフィール：${plainText(c.url)}`]:[]),...(withMemo&&charMemo(c)?[`   メモ：${plainText(charMemo(c))}`]:[])]})].join('\n');
+ return [`【出走者一覧】`,`キャンペーン：${plainText(db.campaign.name)||'名称未設定'}`,`表示件数：${rows.length}人`,'',...rows.flatMap((c,i)=>{const overseas=countedOverseas(c.id);return [`${i+1}. ${plainText(c.name)}`,...(raceTypeOn('海外レース')?[`   ${overseasApplyWord()}：${c.overseas?'確認済み':'未確認'}`,`   ${raceTypeName('海外レース')}出走：${db.campaign.manageOverseasLimit===false?`${overseas}回（回数制限なし）`:`${overseas}/${limit}回`}`]:[]),...(c.url?[`   プロフィール：${plainText(c.url)}`]:[]),...(withMemo&&charMemo(c)?[`   メモ：${plainText(charMemo(c))}`]:[])]})].join('\n');
 }
 const NO_UPCOMING='これから開催する出走予定はありません。';
 function entryListText(){
@@ -1074,7 +1092,7 @@ function entryGroupedHtml(rows){
   }
   if(e.type!==curType){html+=`<div class="entry-type"><span class="pill ${typeClass(e.type)}">${esc(raceTypeName(e.type))}</span></div>`;curType=e.type;curRace=null}
   if(e.race!==curRace){html+=`<div class="entry-race">${esc(e.race)}</div>`;curRace=e.race}
-  html+=`<div class="entry-row"><div class="entry-main"><b>${esc(nameOf(e.charId))}</b>${e.note?`<div>${esc(e.note)}</div>`:''}${charMemoHtml(e)}${sourceLink(e.sourceUrl)}<div class="muted">${streakStatus(e.charId,e.turn)}</div>${e.cancelReason?`<div class="muted">取消理由：${esc(e.cancelReason)}</div>`:''}</div><div class="actions">${e.cancelled?'<span class="bad">取消済</span>':`<button class="small" onclick="editEntry('${e.id}')">修正</button><button class="small" onclick="cancelEntry('${e.id}')">取消</button>`}<button class="small danger" onclick="delEntry('${e.id}')">削除</button></div></div>`;
+  html+=`<div class="entry-row"><div class="entry-main"><b>${esc(nameOf(e.charId))}</b>${e.note?`<div>${esc(e.note)}</div>`:''}${charMemoHtml(e)}${sourceLink(e.sourceUrl)}<div class="muted">${streakStatus(e)}</div>${e.cancelReason?`<div class="muted">取消理由：${esc(e.cancelReason)}</div>`:''}</div><div class="actions">${e.cancelled?'<span class="bad">取消済</span>':`<button class="small" onclick="editEntry('${e.id}')">修正</button><button class="small" onclick="cancelEntry('${e.id}')">取消</button>`}<button class="small danger" onclick="delEntry('${e.id}')">削除</button></div></div>`;
  });
  return html+(curTurn!==null?'</div>':'');
 }
@@ -1084,7 +1102,7 @@ function drawEntryList(){
  const active=rows.filter(e=>!e.cancelled).length;
  document.getElementById('entryCount').textContent=`表示：${rows.length}件（有効 ${active}件／取消済 ${rows.length-active}件）`;
  const grouped=['turnAsc','turnDesc'].includes(document.getElementById('entrySort')?.value||'turnAsc');
- document.getElementById('entryList').innerHTML=(grouped?(db.campaign.turnCount<FOLD_TURNS||rows.length<FOLD_ENTRIES?entryGroupedHtml(rows):entryFoldHtml(rows)):rows.map(e=>`<div class="item"><b>${esc(nameOf(e.charId))}</b> <span class="pill ${typeClass(e.type)}">${esc(raceTypeName(e.type))}</span> ${esc(e.race)}<div class="muted">${esc(turns()[e.turn-1]?.date||'')}｜${esc(turns()[e.turn-1]?.name||'')}</div><div>${esc(e.note)}</div>${charMemoHtml(e)}${sourceLink(e.sourceUrl)}<div class="muted">${streakStatus(e.charId,e.turn)}</div><div class="actions">${e.cancelled?'<span class="bad">取消済</span>':`<button class="small" onclick="editEntry('${e.id}')">修正</button><button class="small" onclick="cancelEntry('${e.id}')">取消</button>`}<button class="small danger" onclick="delEntry('${e.id}')">削除</button></div>${e.cancelReason?`<div class="muted">取消理由：${esc(e.cancelReason)}</div>`:''}</div>`).join(''))||'<p class="muted">該当する出走記録はありません。</p>';
+ document.getElementById('entryList').innerHTML=(grouped?(db.campaign.turnCount<FOLD_TURNS||rows.length<FOLD_ENTRIES?entryGroupedHtml(rows):entryFoldHtml(rows)):rows.map(e=>`<div class="item"><b>${esc(nameOf(e.charId))}</b> <span class="pill ${typeClass(e.type)}">${esc(raceTypeName(e.type))}</span> ${esc(e.race)}<div class="muted">${esc(turns()[e.turn-1]?.date||'')}｜${esc(turns()[e.turn-1]?.name||'')}</div><div>${esc(e.note)}</div>${charMemoHtml(e)}${sourceLink(e.sourceUrl)}<div class="muted">${streakStatus(e)}</div><div class="actions">${e.cancelled?'<span class="bad">取消済</span>':`<button class="small" onclick="editEntry('${e.id}')">修正</button><button class="small" onclick="cancelEntry('${e.id}')">取消</button>`}<button class="small danger" onclick="delEntry('${e.id}')">削除</button></div>${e.cancelReason?`<div class="muted">取消理由：${esc(e.cancelReason)}</div>`:''}</div>`).join(''))||'<p class="muted">該当する出走記録はありません。</p>';
 }
 document.getElementById('entryFilterChar').addEventListener('change',drawEntryList);
 document.getElementById('entrySort').addEventListener('change',drawEntryList);
@@ -1220,7 +1238,7 @@ function checkEntryScheduleIssues(){
   byCharTurn.get(key).push(e);
  }
  for(const list of byCharTurn.values()){
-  if(list.length>1){
+  if(list.some((x,i)=>list.slice(i+1).some(y=>sameTurnClash(x.race,y.race)))){
    const e=list[0];
    issues.push(`【同一ターンの重複】${nameOf(e.charId)}：ターン${e.turn}に${list.length}件（${list.map(x=>x.race).join('／')}）`);
   }
@@ -1235,7 +1253,7 @@ function checkEntryScheduleIssues(){
  }
  const charIds=[...new Set(active.map(e=>e.charId))];
  for(const charId of charIds){
-  const turnsForChar=[...new Set(active.filter(e=>e.charId===charId).map(e=>Number(e.turn)))].sort((a,b)=>a-b);
+  const turnsForChar=countedTurns(active.filter(e=>e.charId===charId));
   let streak=0,last=null,run=[];
   for(const turn of turnsForChar){
    if(last!==null&&turn===last+1){streak++;run.push(turn)}else{streak=1;run=[turn]}
@@ -1328,12 +1346,12 @@ window.editTargetRace=async i=>{const t=getTargets()[i];if(!t)return;
   {key:'name',label:raceNameWord('対象レース'),value:t.name,required:true,hint:`名前を変えると、この${raceTypeName('対象レース')}の登録済み出走予定（現在${linked.length}件、取消済みを含む）のレース名も一緒に更新されます。開催ターンを変えても出走予定のターンは更新されないため、その状態で「日程を点検する」を押すと、ターンが一致しなくなった${raceTypeName('対象レース')}の出走予定は削除されます。`},
   {key:'turn',label:'開催ターン',type:'select',value:String(t.turn),required:true,options:turnOptions}],
   validate:v=>{const n=Number(v.turn),errs={};if(getTargets().some(x=>x!==t&&x.name===v.name))errs.name=`同じ名前の${raceTypeName('対象レース')}が登録済みです`;if(!Number.isInteger(n)||n<1||n>db.campaign.turnCount)errs.turn='開催ターンが現在のスケジュールにありません。選び直してください';return errs}});
- if(!r)return;const oldName=t.name;t.name=r.name;t.turn=Number(r.turn);if(oldName!==t.name)linked.forEach(e=>{e.race=t.name});save()};
+ if(!r)return;const oldName=t.name;t.name=r.name;t.turn=Number(r.turn);if(oldName!==t.name){linked.forEach(e=>{e.race=t.name});if(isUncountedRace(oldName)&&!sharedName)db.campaign.uncountedRaceNames=parseOverseasRaceNames(uncountedRaceNames().map(n=>templateKey(n)===templateKey(oldName)?t.name:n).join('\n'))}save()};
 window.deleteTargetRace=i=>{const t=getTargets()[i];if(!t)return;if(!confirm(`「${t.name}」を${raceTypeName('対象レース')}一覧から削除しますか？既存の出走記録は残ります。`))return;db.campaign.targetRaces.splice(i,1);save()};
 
 function createStreakAchievementLog(charId,completedTurn){
  const limit=Math.max(1,Number(db.campaign.streakLimit)||1);
- const active=db.entries.filter(e=>e.charId===charId&&!e.cancelled).sort((a,b)=>a.turn-b.turn);
+ const active=db.entries.filter(e=>e.charId===charId&&!e.cancelled&&!isUncountedRace(e.race)).sort((a,b)=>a.turn-b.turn);
  const completed=active.find(e=>e.turn===completedTurn);if(!completed)return;
  let segment=[completed];let cursor=completedTurn-1;
  while(true){const prev=active.find(e=>e.turn===cursor);if(!prev)break;segment.unshift(prev);cursor--;}
@@ -1357,11 +1375,12 @@ function createStreakAchievementLog(charId,completedTurn){
 function entryRuleProblem(entries,c,turn,type,race){
  const id=c.id,active=entries.filter(e=>e.charId===id&&!e.cancelled);
  if(c.npc)return 'NPC及び関係者には出走予定を登録できません';
- if(active.some(e=>e.turn===turn))return '同じターンに登録済みです';
+ if(active.some(e=>e.turn===turn&&sameTurnClash(e.race,race)))return '同じターンに登録済みです';
  if(!race)return 'レース名を入力してください';
  if(type==='海外レース'&&!c.overseas)return raceTypeName('海外レース')+'事前申請の確認が必要です';
- if(type==='海外レース'&&db.campaign.manageOverseasLimit!==false&&active.filter(e=>e.type==='海外レース').length>=Number(db.campaign.overseasEntryLimit||2))return `${raceTypeName('海外レース')}は最大${Number(db.campaign.overseasEntryLimit||2)}つです`;
- const proposed=active.map(e=>e.turn).concat(turn).sort((a,b)=>a-b);let streak=0,last=-2;
+ if(isUncountedRace(race))return '';
+ if(type==='海外レース'&&db.campaign.manageOverseasLimit!==false&&countedOverseas(id,active)>=Number(db.campaign.overseasEntryLimit||2))return `${raceTypeName('海外レース')}は最大${Number(db.campaign.overseasEntryLimit||2)}つです`;
+ const proposed=countedTurns(active.concat({turn,race}));let streak=0,last=-2;
  for(const x of proposed){streak=x===last+1?streak+1:1;if(streak>db.campaign.streakLimit)return '連続出走上限を超えます';last=x}
  return '';
 }
@@ -1795,7 +1814,7 @@ function pushEntryRecord(id,turn,type,race,note,sourceUrl,memo=''){
  db.entries.push({id:crypto.randomUUID(),charId:id,turn,type,race,note,sourceUrl,cancelled:false,...(memo?{memo}:{})});
  const turnInfo=turns().find(t=>t.index===turn);
  db.logs.push({date:localToday(),category:'出走申請',body:`対象ウマ娘：${nameOf(id)}\n申請ターン：${turnInfo?.name||`ターン${turn}`}\n出走区分：${raceTypeName(type)}\nレース名：${race}${note?`\n申請内容：${note}`:''}`});
- createStreakAchievementLog(id,turn);
+ if(!isUncountedRace(race))createStreakAchievementLog(id,turn);
 }
 // 確認の表。読み取った内容と、表で選んだ区分・URLを覚えておき、変えるたびに照らし合わせ直す。
 let entryTemplateState=null;
@@ -1845,6 +1864,14 @@ document.getElementById('overseasRaceNames').addEventListener('change',e=>{
  if(JSON.stringify(list)===JSON.stringify(overseasRaceNames())){e.target.value=list.join('\n');return}
  db.campaign.overseasRaceNames=list;save();
  if(entryTemplateState)drawEntryTemplatePreview(); // 読み込みの確認の表が開いていれば、新しい一覧で確かめ直す
+});
+// 「出走回数に数えないレース」も同じ保存のしかた。空にしたら項目ごと消す
+document.getElementById('uncountedRaceNames').addEventListener('change',e=>{
+ const list=parseOverseasRaceNames(e.target.value);
+ if(JSON.stringify(list)===JSON.stringify(uncountedRaceNames())){e.target.value=list.join('\n');return}
+ if(list.length)db.campaign.uncountedRaceNames=list;else delete db.campaign.uncountedRaceNames;
+ save();
+ if(entryTemplateState)drawEntryTemplatePreview();
 });
 document.getElementById('entryTemplateRead').onclick=()=>{
  const r=parseEntryTemplates(document.getElementById('entryTemplateText').value);
@@ -2037,11 +2064,12 @@ window.editEntry=async id=>{
    else if(!Number.isInteger(turn)||turn<1||turn>db.campaign.turnCount)errs[v.type==='対象レース'?'target':'turn']=v.type==='対象レース'?`この${raceTypeName('対象レース')}の開催ターンが現在のスケジュールにありません`:'開催時期が現在のスケジュールにありません。選び直してください';
    if(Object.keys(errs).length)return errs;
    if(v.type==='海外レース'&&!c.overseas)errs.type=`このキャラクターは${raceTypeName('海外レース')}事前申請が未確認です`;
-   const turnKey=v.type==='対象レース'?'target':'turn';
-   if(db.entries.some(x=>x.id!==id&&!x.cancelled&&x.charId===c.id&&x.turn===turn))errs[turnKey]='同じターンにこのキャラクターの出走予定が既にあります';
-   const limit=Number(db.campaign.overseasEntryLimit||2),overseasCount=db.entries.filter(x=>x.id!==id&&!x.cancelled&&x.charId===c.id&&x.type==='海外レース').length+(v.type==='海外レース'?1:0);
+   const turnKey=v.type==='対象レース'?'target':'turn',race=v.type==='対象レース'?targets[Number(v.target)].name:v.race,others=db.entries.filter(x=>x.id!==id&&!x.cancelled&&x.charId===c.id);
+   if(others.some(x=>x.turn===turn&&sameTurnClash(x.race,race)))errs[turnKey]='同じターンにこのキャラクターの出走予定が既にあります';
+   if(isUncountedRace(race))return errs;
+   const limit=Number(db.campaign.overseasEntryLimit||2),overseasCount=countedOverseas(c.id,others)+(v.type==='海外レース'?1:0);
    if(db.campaign.manageOverseasLimit!==false&&overseasCount>limit&&!errs.type)errs.type=`${raceTypeName('海外レース')}は最大${limit}つです`;
-   const proposed=db.entries.filter(x=>x.id!==id&&!x.cancelled&&x.charId===c.id).map(x=>x.turn).concat(turn).sort((a,b)=>a-b);
+   const proposed=countedTurns(others.concat({turn,race}));
    let streak=0,last=-2;
    for(const t of proposed){streak=t===last+1?streak+1:1;if(streak>db.campaign.streakLimit){if(!errs[turnKey])errs[turnKey]='連続出走上限を超えます';break}last=t}
    return errs;

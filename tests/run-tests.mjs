@@ -828,7 +828,7 @@ const SAMPLE=`【出走者】ソロステージ
   check('3つとも空にはできない',a.run("setRaceTypeName('対象レース','')")===false&&a.ctx.activeRaceTypes().join()==='対象レース');
   check('壊れたデータ（3つとも空・文字でない）は元の3つ',make({'対象レース':'','対象外レース':'','海外レース':''}).ctx.activeRaceTypes().length===3&&make({'対象レース':5}).ctx.raceTypeName('対象レース')==='対象レース'&&make('x').ctx.activeRaceTypes().length===3);
   const opt=n=>make(n).els.get('raceOptionsNow').textContent;
-  check('オプション：閉じたままでも、件数と変えた名称が見出しに出る',opt()==='（海外レース名の一覧：1件／区分の名称）'&&opt({'海外レース':'遠征'})==='（遠征のレース名の一覧：1件／区分の名称：対象レース・対象外レース・遠征）'&&opt({'海外レース':''})==='（区分の名称：対象レース・対象外レース）',opt());
+  check('オプション：閉じたままでも、件数と変えた名称が見出しに出る',opt()==='（海外レース名の一覧：1件／回数に数えないレース／区分の名称）'&&opt({'海外レース':'遠征'})==='（遠征のレース名の一覧：1件／回数に数えないレース／区分の名称：対象レース・対象外レース・遠征）'&&opt({'海外レース':''})==='（回数に数えないレース／区分の名称：対象レース・対象外レース）',opt());
   a=make({'海外レース':'遠征'});a.ctx.applyTemplate({name:'古い',settings:{targetRaces:[],noTurnDates:[],turnCount:8,preDays:0}});
   check('テンプレート：名称の無い古いテンプレートは元の3つ',a.ctx.raceTypeName('海外レース')==='海外レース');
   a.ctx.applyTemplate({name:'新しい',settings:{targetRaces:[],noTurnDates:[],turnCount:8,preDays:0,raceTypeNames:{'対象レース':'重賞'}}});
@@ -933,6 +933,52 @@ const SAMPLE=`【出走者】ソロステージ
   check('開催済み：全部が開催済みなら、空のままにせず知らせる',[compact(),detail(),image()].every(t=>t.includes('これから開催する出走予定はありません。')&&t.includes('の1件')));
   const broken=loadApp({'ori-uma-manager-finished-output-v1':'{'});
   check('開催済み：保存した選択が壊れていても、オフとして動く',short(broken.run('finishedOutput()'))===short({copy:false,image:false}));
+}
+
+// ---- 出走回数に数えないレース ----
+{
+  const E=(id,turn,race,type='対象外レース')=>({id,charId:'c1',turn,type,race,cancelled:false});
+  const make=(names,entries,extra={})=>{const d=sampleDb();if(names)d.campaign.uncountedRaceNames=names;Object.assign(d.campaign,extra);d.entries=entries;return appWith(d)};
+  const P=(a,turn,race,type='対象外レース',char='c1')=>a.run(`entryRuleProblem(db.entries,db.characters.find(c=>c.id==='${char}'),${turn},'${type}','${race}')`);
+  const two=[E('1',1,'A'),E('2',2,'B')];
+  let a=make(null,two);
+  check('数えない：設定が無ければ今まで通り止まる',P(a,2,'チーム戦')==='同じターンに登録済みです'&&P(a,3,'チーム戦')==='連続出走上限を超えます'&&!('uncountedRaceNames' in a.run('db.campaign')));
+  check('数えない：配列でない設定は空として扱う',P(make('x',two),2,'チーム戦')==='同じターンに登録済みです');
+  a=make(['チーム戦　第1戦'],two);
+  check('数えない：同じターン・連続出走で止まらない（空白と全角半角の違いは同じ）',P(a,2,'チーム戦第１戦')===''&&P(a,3,'チーム戦 第1戦')==='');
+  check('数えない：名前が違うレースは数える',P(a,3,'チーム戦 第2戦')==='連続出走上限を超えます');
+  a=make(['チーム戦'],[E('1',1,'A'),E('2',2,'チーム戦'),E('3',3,'B')]);
+  check('数えない：登録済みのチーム戦と同じターンに個人のレースを足せる・同じレースは二重に登録できない',P(a,2,'チーム戦')==='同じターンに登録済みです'&&P(a,4,'C')==='');
+  check('数えない：間のチーム戦は連続出走をつながない（個人のレースで埋めると数える）',P(a,2,'C')==='連続出走上限を超えます');
+  check('数えない：一覧の表示',a.run('streakStatus(db.entries[1])')==='出走回数に数えないレース'&&a.run('streakStatus(db.entries[2])')==='連続出走 1回：次ターン出走可能');
+  a=make(['チーム戦'],[E('1',1,'A','海外レース'),E('2',3,'チーム戦','海外レース')],{overseasEntryLimit:2});
+  check('数えない：海外レースの上限と回数に入らない',P(a,5,'B','海外レース')===''&&a.run("countedOverseas('c1')")===1);
+  check('数えない：海外の事前申請の確認は残る',P(a,5,'チーム戦','海外レース','c2')==='海外レース事前申請の確認が必要です');
+  // 日程の点検
+  a=make(['チーム戦'],[...two,E('3',2,'チーム戦'),E('4',3,'チーム戦')]);
+  check('数えない：日程の点検で知らせない',a.run('checkEntryScheduleIssues().length')===0,short(a.run('checkEntryScheduleIssues()')));
+  a.run('delete db.campaign.uncountedRaceNames');
+  check('数えない：一覧から消すと、点検で知らせる',a.run('checkEntryScheduleIssues().length')===2);
+  // 開催ログ
+  a=make(['チーム戦'],[E('1',1,'A')]);
+  const reached=()=>a.run("db.logs.filter(l=>l.category==='連続出走上限到達').length");
+  a.run("pushEntryRecord('c1',2,'対象外レース','チーム戦','','')");
+  const n0=reached();a.run("pushEntryRecord('c1',2,'対象外レース','B','','')");
+  const n1=reached();a.run("pushEntryRecord('c1',2,'対象外レース','チーム戦2','','')");
+  check('数えない：チーム戦では上限到達の記録が付かず、個人のレースで1回だけ付く',n0===0&&n1===1);
+  a=make(['チーム戦'],two);a.run("pushEntryRecord('c1',2,'対象外レース','チーム戦','','')");
+  check('数えない：上限に届いているターンへチーム戦を足しても、記録は重ならない',reached()===0);
+  // 申請の読み込み
+  a=make(['チーム戦'],[]);a.ctx.__t=['A','チーム戦','B'].map((r,i)=>`【出走者】ソロステージ\n【時期】${['1月前半','1月前半','1月前半'][i]}\n【出走レース名】${r}\n【備考】`).join('\n');
+  const rows=a.run("(()=>{const b=parseEntryTemplates(__t).blocks;return resolveEntryTemplateRows(b,{types:Object.fromEntries(b.map(x=>[x.line,'対象外レース']))}).map(r=>r.problem)})()");
+  check('数えない：申請の読み込みでも、チーム戦だけ同じターンに入る',rows[0]===''&&rows[1]===''&&rows[2]==='同じターンに登録済みです',short(rows));
+  // 欄の保存
+  const box=a.els.get('uncountedRaceNames'),put=v=>{box.value=v;box._on.change({target:box})};
+  put(' チーム戦A \n\nチーム戦A\nチーム戦B');
+  check('数えない：欄は空行と重なりを除いて保存し、見出しに件数が出る',short(a.run('db.campaign.uncountedRaceNames'))===short(['チーム戦A','チーム戦B'])&&a.els.get('raceOptionsNow').textContent.includes('回数に数えないレース：2件'));
+  check('数えない：テンプレートにも入る',a.run('templateSettings().uncountedRaceNames.length')===2);
+  put('');
+  check('数えない：空にすると項目が消える',!('uncountedRaceNames' in a.run('db.campaign')));
 }
 
 // ---- 使い方の「まずはこの3つだけ」 ----
