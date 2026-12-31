@@ -981,6 +981,30 @@ const SAMPLE=`【出走者】ソロステージ
   check('数えない：空にすると項目が消える',!('uncountedRaceNames' in a.run('db.campaign')));
 }
 
+// ---- 1ターンあたりの出走上限 ----
+{
+  const E=(id,turn,race,type='対象外レース')=>({id,charId:'c1',turn,type,race,cancelled:false});
+  const make=(perTurn,entries,names)=>{const d=sampleDb();d.campaign.perTurn=perTurn;if(names)d.campaign.uncountedRaceNames=names;d.entries=entries;return appWith(d)};
+  const P=(a,turn,race)=>a.run(`entryRuleProblem(db.entries,db.characters.find(c=>c.id==='c1'),${turn},'対象外レース','${race}')`);
+  for(const v of [1,0,'x',null])check(`1ターンの上限：${v}は1レースまで（今まで通りの文）`,P(make(v,[E('1',1,'A')]),1,'B')==='同じターンに登録済みです');
+  let a=make(2,[E('1',1,'A')]);
+  check('1ターンの上限：2なら別のレースをもう1つ・同じレースは不可',P(a,1,'B')===''&&P(a,1,'A')==='同じターンに登録済みです');
+  a=make(2,[E('1',1,'A'),E('2',1,'B')],['チーム戦']);
+  check('1ターンの上限：3つ目は止まり、数えないレースは足せる',P(a,1,'C')==='1ターンあたりの出走上限（2レース）を超えます'&&P(a,1,'チーム戦')==='');
+  check('1ターンの上限：上限内なら点検で知らせない',a.run('checkEntryScheduleIssues().length')===0);
+  a.run('db.campaign.perTurn=1');
+  check('1ターンの上限：1に戻すと点検で知らせる',a.run('checkEntryScheduleIssues()[0]').endsWith('ターン1に2件（A／B）'));
+  // 連続出走はターンで数え、記録は1回だけ
+  a=make(2,[E('1',1,'A')]);
+  const add=(t,n)=>a.run(`pushEntryRecord('c1',${t},'対象外レース','${n}','','')`),logs=()=>a.run("db.logs.filter(l=>l.category==='連続出走上限到達').map(l=>l.body)");
+  add(1,'B');const n0=logs().length;add(2,'C');add(2,'D');
+  check('1ターンの上限：連続出走はターンで数え、到達の記録は1回だけで、両方のレース名が載る',n0===0&&logs().length===1&&logs()[0].includes('A・B → ')&&a.run('streakStatus(db.entries[3])').startsWith('連続出走 2回')&&P(a,3,'X')==='連続出走上限を超えます',short(logs()));
+  // 申請の読み込み
+  a=make(2,[]);a.ctx.__t=['A','B','C'].map(n=>`【出走者】ソロステージ\n【時期】1月前半\n【出走レース名】${n}\n【備考】`).join('\n');
+  const rows=a.run("(()=>{const b=parseEntryTemplates(__t).blocks;return resolveEntryTemplateRows(b,{types:Object.fromEntries(b.map(x=>[x.line,'対象外レース']))}).map(r=>r.problem)})()");
+  check('1ターンの上限：申請の読み込みも2つまで',rows[0]===''&&rows[1]===''&&rows[2].includes('（2レース）を超えます'),short(rows));
+}
+
 // ---- 使い方の「まずはこの3つだけ」 ----
 {
   const at=html.indexOf('id="quickStart"'),box=html.slice(at,html.indexOf('</ol>',at));
