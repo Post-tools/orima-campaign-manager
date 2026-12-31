@@ -540,7 +540,7 @@ const SAMPLE=`【出走者】ソロステージ
   x.change('bondUseLimit','0');
   check('設定：使用上限の0は、今までどおり注意が出て保存されない',x.app.errors.length===1&&x.saved().bondUseLimit===1);
   x=start(sampleDb());x.text();x.$('bondUseLimit').value='';x.$('bondRaceLimit').value='';await x.$('saveCampaign').onclick();
-  check('設定：空欄のまま「設定を保存」しても1回になる',!x.app.errors.some(e=>e.includes('使用上限'))&&x.saved().bondUseLimit===1&&x.saved().bondRaceLimit===1,short(x.app.errors));
+  check('設定：空欄のまま「日程を点検する」を押しても1回になる',!x.app.errors.some(e=>e.includes('使用上限'))&&x.saved().bondUseLimit===1&&x.saved().bondRaceLimit===1,short(x.app.errors));
   for(const id of ['saveCampaign','templateSaveNew']){
     x=start();x.text();await x.$(id).onclick();
     check(`設定：「${id}」ではターン数が未定なら注意が出て止まる`,x.app.errors.length===1&&x.app.errors[0].includes('通常ターン数')&&!x.app.store.has('ori-uma-manager-v2')&&!x.app.store.has('ori-uma-manager-campaign-templates-v1'),short(x.app.errors));
@@ -833,6 +833,12 @@ const SAMPLE=`【出走者】ソロステージ
   check('テンプレート：名称の無い古いテンプレートは元の3つ',a.ctx.raceTypeName('海外レース')==='海外レース');
   a.ctx.applyTemplate({name:'新しい',settings:{targetRaces:[],noTurnDates:[],turnCount:8,preDays:0,raceTypeNames:{'対象レース':'重賞'}}});
   check('テンプレート：名称もいっしょに呼び出される',a.ctx.raceTypeName('対象レース')==='重賞');
+}
+
+// ---- 保存ボタンの整理（点検のボタンは1つだけ。入力は自動保存） ----
+{
+  check('画面：「日程を点検する」は1つだけで、各設定の下に保存ボタンが無い',(html.match(/>日程を点検する<\/button>/g)||[]).length===1&&!html.includes('sectionSave'));
+  check('画面：無くなったボタンや前のタブの名前が残っていない',!/キャンペーン設定を保存」|「設定を保存」|スケジュールを保存|保存・復元|「JSONを書き出す」/.test(html));
 }
 
 // ---- 使い方の「まずはこの3つだけ」 ----
