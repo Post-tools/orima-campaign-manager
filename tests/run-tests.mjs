@@ -564,6 +564,43 @@ const SAMPLE=`【出走者】ソロステージ
   check('今の書式：時期が無ければ今まで通り知らせる',r[0].problem==='【時期】が書かれていません',short(r));
 }
 
+// ---- 申請の中の絆スキルの使用申請 ----
+{
+  const bond=(id,a,b,relation)=>({id,a,b,relation,type:'安定型（1d5+5）',sourceUrl:'',reqA:false,reqB:false,usedA:false,usedB:false});
+  const make=(bonds,campaign={})=>{const d=sampleDb();Object.assign(d.campaign,{targetRaces:[{name:'大阪杯',turn:6},{name:'桜花賞',turn:2}]},campaign);d.characters.push({id:'x9',name:'ヒガシノ',url:'',overseas:false,npc:false});d.bonds=bonds;return appWith(d)};
+  const N=(name,power,race='大阪杯')=>`【氏名】${name}\n【希望レース】${race}\n【希望ダイス】\n【アオハル魂】${power}`;
+  const O=(name,note)=>`【出走者】${name}\n【時期】3月後半\n【出走レース名】大阪杯\n【備考】${note}`;
+  const rows=(app,text,choices={})=>app.ctx.resolveEntryTemplateRows(app.ctx.parseEntryTemplates(text).blocks,choices);
+  const R=(app,text,choices)=>JSON.parse(JSON.stringify(rows(app,text,choices)));
+  let app=make([bond('b1','c1','','末脚')]);
+  let q=R(app,N('ソロステージ','希望'))[0];
+  check('使用申請：登録が1つなら自動で選ぶ',q.problem===''&&q.bond.pick==='b1|A'&&q.bond.auto,short(q));
+  check('使用申請：空欄・説明書きだけ・「なし」は申請なし',['','（オート燃焼が必要な場合のみ）　','なし','使用しません'].every(t=>R(app,N('ソロステージ',t))[0].bond===null));
+  check('使用申請：今の書式の備考の見出しも読む',R(app,O('ソロステージ','よろしく\n【絆スキル申請】使用します'))[0].bond.pick==='b1|A');
+  check('使用申請：今の書式の見出しが空欄なら申請なし',R(app,O('ソロステージ','【絆スキル申請】'))[0].bond===null&&R(app,O('ソロステージ','よろしく'))[0].bond===null);
+  check('使用申請：見出しの無い文・断りの言葉は自動で選ばない',['絆スキル使用します','絆スキルは使用しません','【絆スキル】今回は使いませんが次回使います'].every(t=>{const b=R(app,O('ソロステージ',t))[0].bond;return b.level==='maybe'&&b.pick===''&&b.options.length===1}));
+  q=R(app,N('ソロステージ','希望'),{bonds:{1:'none'}})[0];
+  check('使用申請：「使用済みにしない」を選べる',q.bond.pick===''&&q.bond.declined,short(q));
+  check('使用申請：登録が無い人は知らせて、出走予定は登録できる',(q=R(app,N('ミナミカゼ','希望'))[0]).problem===''&&q.bond.message.includes('登録がありません'),short(q));
+  const list=rows(app,N('ソロステージ','希望')+'\n【申請元】https://example.com/r/1');
+  const res=app.ctx.registerEntryTemplateRows(list),b1=JSON.parse(app.run('JSON.stringify(db.bonds[0])'));
+  check('使用申請：登録すると使用済みになり、時期・レース名・URL・ログが入る',res.added===1&&res.bondsUsed===1&&b1.usedA&&b1.usedWhenA.startsWith('3月後半')&&b1.usedMemoA==='大阪杯'&&b1.usedSourceUrlA==='https://example.com/r/1'&&!b1.usedB&&app.run("db.logs.filter(l=>l.category==='絆スキル使用記録').length")===1,short(b1));
+  check('使用申請：使用上限に達していれば使用済みにしない',R(app,N('ソロステージ','希望','桜花賞'))[0].bond.message.includes('使用上限'));
+  app.run('undo()');
+  check('使用申請：元に戻す1回で、出走予定と使用済みの両方が戻る',app.run('db.entries.length')===0&&app.run('db.bonds[0].usedA')===false&&app.run('db.logs.length')===0);
+  q=R(app,N('ソロステージ','希望')+'\n'+N('ソロステージ','希望','桜花賞'));
+  check('使用申請：同じ読み込みの中でも使用上限を数える',q[0].bond.pick==='b1|A'&&q[1].problem===''&&q[1].bond.pick===''&&q[1].bond.message.includes('使用上限'),short(q));
+  app=make([bond('b1','c1','c2','幼なじみ'),bond('b2','x9','c1','好敵手')]);
+  check('使用申請：複数あれば選んでもらう',(q=R(app,N('ソロステージ','希望'))[0]).bond.pick===''&&q.bond.options.length===2,short(q));
+  check('使用申請：相手の名前・関係性名で1つに決まれば選ぶ',R(app,N('ソロステージ','ミナミカゼと'))[0].bond.pick==='b1|A'&&R(app,N('ソロステージ','好敵手'))[0].bond.pick==='b2|B');
+  app=make([bond('b1','c1','c2','幼なじみ')]);
+  check('使用申請：登録と違う相手の名前なら自動で選ばない',R(app,N('ソロステージ','ヒガシノと'))[0].bond.pick==='');
+  app=make([bond('b1','c1','','末脚')],{manageBonds:false});
+  check('使用申請：絆スキルを管理しない設定なら何も出さない',R(app,N('ソロステージ','希望'))[0].bond===null);
+  app=make([bond('b1','c1','','末脚')],{bondSkillName:'固有の力'});
+  check('使用申請：変えた名称の見出しも読む',R(app,O('ソロステージ','【固有の力】使用'))[0].bond.pick==='b1|A');
+}
+
 // ---- 使い方の「まずはこの3つだけ」 ----
 {
   const at=html.indexOf('id="quickStart"'),box=html.slice(at,html.indexOf('</ol>',at));
