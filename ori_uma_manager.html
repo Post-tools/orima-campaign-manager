@@ -117,14 +117,14 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li><b>キャンペーン基本設定</b>：キャンペーン名、1ターンあたりの出走上限、連続出走上限、開催開始日、ターン数などを決めます。開催開始日は空欄でも進められます（その場合はターン番号で進行します）。</li>
 <li><b>スケジュール設定</b>：ターンを進めない休止日や、ターンの名称（1/1〜1/4分割、第5週の追加など）を設定します。</li>
 <li><b>対象レース設定</b>：対象レースの名前と開催ターンを登録します。</li>
-<li><b>海外レース名の一覧（任意）</b>：対象レース設定の下にあります。ここに書いたレース名は、出走管理の「テンプレートから読み込む」で自動的に「海外レース」になります。
+<li><b>海外レース名の一覧（任意）</b>：対象レース設定の下の「オプション」を開いた中にあります。ここに書いたレース名は、出走管理の「テンプレートから読み込む」で自動的に「海外レース」になります。
 <ul>
 <li>欄をクリックして、1行に1レース名を書きます。欄の外をクリックすると保存されます。</li>
 <li>欄に薄い灰色で出ている「サウジカップ」などは書き方の見本です。登録されていないので、使うレースは自分で入力してください。</li>
 <li>申請でよく使われる書き方で書いてください。全角・半角と空白の違いは同じとみなしますが、「ドバイシーマC」のような略し方は別の名前になります。</li>
 <li>空のままでも進行できます（そのときは、このキャンペーンで前に登録した区分が使われます）。</li>
 </ul></li>
-<li><b>区分の名称を変える（任意）</b>：対象レース設定の中にあります。「対象レース」「対象外レース」「海外レース」の呼び名を、キャンペーンごとに変えられます。何もしなければ、この3つの名称のままです。
+<li><b>区分の名称を変える（任意）</b>：同じ「オプション」の中にあります。「対象レース」「対象外レース」「海外レース」の呼び名を、キャンペーンごとに変えられます。何もしなければ、この3つの名称のままです。
 <ul>
 <li>名称を消した区分は、選択肢や設定に出なくなります。もう一度名称を入れるか、「3つとも元の名称に戻す」を押すと戻ります。3つとも消すことはできません。</li>
 <li>名称を消しても、登録済みの出走予定や対象レースの登録は消えません。出走予定は、元の名称で一覧に残ります。</li>
@@ -262,7 +262,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <div data-race-show="対象レース"><p class="muted"><span data-race-text="targetRaceName">対象レース名</span>と開催ターンを編集できます。開催ターンを変更すると、表示日付も自動更新されます。</p>
 <div class="grid"><div><label for="targetRaceSort"><span data-race-text="target">対象レース</span>の並び替え</label><select id="targetRaceSort"><option value="turnAsc">開催順（早い順）</option><option value="registration">登録順</option><option value="turnDesc">開催順（遅い順）</option><option value="nameAsc">レース名順</option></select></div></div>
 <div class="grid"><div><label>レース名</label><input id="newTargetRaceName" placeholder="対象レース名"></div><div><label>開催ターン</label><select id="newTargetRaceTurn"></select></div></div>
-<div class="actions"><button id="addTargetRace"><span data-race-text="target">対象レース</span>を追加</button></div><div id="targetRaces"></div></div><details class="card" id="overseasRaceNamesDetails" data-race-show="海外レース" style="margin:12px 0"><summary><span data-race-text="overseasRaceName">海外レース名</span>の一覧（任意）</summary><div style="padding-top:10px"><p class="muted">ここに書いたレース名は、「テンプレートから読み込む」で自動的に「<span data-race-text="overseas">海外レース</span>」になります。空のままでも進行できます（そのときは、このキャンペーンで前に登録した区分を使います）。1行に1レース名を、申請でよく使われる書き方で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="overseasRaceNames" data-race-text="overseasRaceName">海外レース名</label><textarea id="overseasRaceNames" rows="5" placeholder="サウジカップ&#10;ドバイシーマクラシック&#10;香港カップ"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div></details><details class="card" id="raceTypeNamesDetails" style="margin:12px 0"><summary>区分の名称を変える（任意）<span class="muted" id="raceTypeNamesNow"></span></summary><div style="padding-top:10px"><p class="muted">出走区分の呼び名を、このキャンペーンだけ変えられます（それぞれ20文字まで）。名前を消した区分は、選択肢や設定に出なくなります。もう一度名前を入れると元に戻ります。</p><div class="grid"><div><label for="raceTypeTarget">対象レースの名称</label><input id="raceTypeTarget" data-race-type-input="対象レース" maxlength="20" value="対象レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOther">対象外レースの名称</label><input id="raceTypeOther" data-race-type-input="対象外レース" maxlength="20" value="対象外レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOverseas">海外レースの名称</label><input id="raceTypeOverseas" data-race-type-input="海外レース" maxlength="20" value="海外レース" placeholder="使わない（出しません）"></div></div><p class="muted">画面・テキストコピー・画像・CSV・これから付く開催ログに使われ、過去の開催ログの文字は変わりません。変わるのは呼び名だけで、「海外レース」の事前申請や出走上限の働きは同じです。</p><div class="actions"><button type="button" class="small" id="raceTypeNamesReset">3つとも元の名称に戻す</button></div></div></details><div class="actions"><button type="button" class="primary sectionSave" data-section="targetRaceSection"><span data-race-text="targetSection">対象レース設定</span>を保存</button></div></div>
+<div class="actions"><button id="addTargetRace"><span data-race-text="target">対象レース</span>を追加</button></div><div id="targetRaces"></div></div><details class="card" id="raceOptions" style="margin:12px 0"><summary>オプション<span class="muted" id="raceOptionsNow">（海外レース名の一覧／区分の名称）</span></summary><div data-race-show="海外レース" style="margin-top:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #dce1e8"><h4 style="margin:0 0 6px;font-size:15px"><span data-race-text="overseasRaceName">海外レース名</span>の一覧（任意）</h4><p class="muted">ここに書いたレース名は、「テンプレートから読み込む」で自動的に「<span data-race-text="overseas">海外レース</span>」になります。空のままでも進行できます（そのときは、このキャンペーンで前に登録した区分を使います）。1行に1レース名を、申請でよく使われる書き方で書いてください（全角・半角と空白の違いは同じとみなします）。</p><label for="overseasRaceNames" data-race-text="overseasRaceName">海外レース名</label><textarea id="overseasRaceNames" rows="5" placeholder="サウジカップ&#10;ドバイシーマクラシック&#10;香港カップ"></textarea><p class="muted" style="margin:2px 0 0">入力欄から離れると保存されます。</p></div><div style="margin-top:12px"><h4 style="margin:0 0 6px;font-size:15px">区分の名称を変える（任意）</h4><p class="muted">出走区分の呼び名を、このキャンペーンだけ変えられます（それぞれ20文字まで）。名前を消した区分は、選択肢や設定に出なくなります。もう一度名前を入れると元に戻ります。</p><div class="grid"><div><label for="raceTypeTarget">対象レースの名称</label><input id="raceTypeTarget" data-race-type-input="対象レース" maxlength="20" value="対象レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOther">対象外レースの名称</label><input id="raceTypeOther" data-race-type-input="対象外レース" maxlength="20" value="対象外レース" placeholder="使わない（出しません）"></div><div><label for="raceTypeOverseas">海外レースの名称</label><input id="raceTypeOverseas" data-race-type-input="海外レース" maxlength="20" value="海外レース" placeholder="使わない（出しません）"></div></div><p class="muted">画面・テキストコピー・画像・CSV・これから付く開催ログに使われ、過去の開催ログの文字は変わりません。変わるのは呼び名だけで、「海外レース」の事前申請や出走上限の働きは同じです。</p><div class="actions"><button type="button" class="small" id="raceTypeNamesReset">3つとも元の名称に戻す</button></div></div></details><div class="actions"><button type="button" class="primary sectionSave" data-section="targetRaceSection"><span data-race-text="targetSection">対象レース設定</span>を保存</button></div></div>
 </section>
 <section id="characters" class="panel hidden">
 <h2>キャラクター管理</h2>
@@ -699,7 +699,9 @@ function updateRaceTypeUI(){
  document.querySelectorAll('[data-race-text]').forEach(el=>{el.textContent=text[el.dataset.raceText]});
  document.querySelectorAll('[data-race-show]').forEach(el=>{el.style.display=el.dataset.raceShow.split(' ').some(raceTypeOn)?'':'none'});
  document.querySelectorAll('[data-race-type-input]').forEach(el=>{if(document.activeElement!==el)el.value=raceTypeOn(el.dataset.raceTypeInput)?raceTypeName(el.dataset.raceTypeInput):''});
- document.getElementById('raceTypeNamesNow').textContent=plain?'':`（今は${activeRaceTypes().map(raceTypeName).join('・')}）`;
+ // 「オプション」を閉じたままでも、中にある設定と、使っている設定がわかるようにする
+ const listed=overseasRaceNames().length;
+ document.getElementById('raceOptionsNow').textContent=`（${[...(raceTypeOn('海外レース')?[text.overseasRaceName+'の一覧'+(listed?`：${listed}件`:'')]:[]),'区分の名称'+(plain?'':`：${activeRaceTypes().map(raceTypeName).join('・')}`)].join('／')}）`;
  document.getElementById('newTargetRaceName').placeholder=raceNameWord('対象レース');
  document.getElementById('otherRace').placeholder=plain?'対象外・海外の場合に入力':free.map(raceTypeName).join('・')+'の場合に入力';
  // 選択肢は作り直す（iPhoneのSafariでは、選択肢だけを隠すことができないため）

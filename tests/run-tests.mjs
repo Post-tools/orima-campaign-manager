@@ -827,6 +827,8 @@ const SAMPLE=`【出走者】ソロステージ
   check('対象レースだけを使う：登録に無いレースは登録しない行になる',r[0].problem===''&&r[0].type==='対象レース'&&r[1].problem==='対象レースに登録されていないレースです'&&r[1].typeOptional,short(r));
   check('3つとも空にはできない',a.run("setRaceTypeName('対象レース','')")===false&&a.ctx.activeRaceTypes().join()==='対象レース');
   check('壊れたデータ（3つとも空・文字でない）は元の3つ',make({'対象レース':'','対象外レース':'','海外レース':''}).ctx.activeRaceTypes().length===3&&make({'対象レース':5}).ctx.raceTypeName('対象レース')==='対象レース'&&make('x').ctx.activeRaceTypes().length===3);
+  const opt=n=>make(n).els.get('raceOptionsNow').textContent;
+  check('オプション：閉じたままでも、件数と変えた名称が見出しに出る',opt()==='（海外レース名の一覧：1件／区分の名称）'&&opt({'海外レース':'遠征'})==='（遠征のレース名の一覧：1件／区分の名称：対象レース・対象外レース・遠征）'&&opt({'海外レース':''})==='（区分の名称：対象レース・対象外レース）',opt());
   a=make({'海外レース':'遠征'});a.ctx.applyTemplate({name:'古い',settings:{targetRaces:[],noTurnDates:[],turnCount:8,preDays:0}});
   check('テンプレート：名称の無い古いテンプレートは元の3つ',a.ctx.raceTypeName('海外レース')==='海外レース');
   a.ctx.applyTemplate({name:'新しい',settings:{targetRaces:[],noTurnDates:[],turnCount:8,preDays:0,raceTypeNames:{'対象レース':'重賞'}}});
