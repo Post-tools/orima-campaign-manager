@@ -1141,6 +1141,10 @@ const SAMPLE=`【出走者】ソロステージ
   x=go(mk('覚醒の力',{manageBonds:false}),'【覚醒の力】末脚')[0];check('力の名称：管理しない設定なら、備考に残すだけ',x.bond===null&&x.note==='【覚醒の力】末脚',short(x));
   x=go(mk(''),'【意気込み】がんばります\n応援よろしく\n【メモ】\n【氏名】ミナミカゼ\n【希望レース】しらさぎステークス');
   check('知らない見出し：捨てずに備考へ残し、空欄は入れず、次の人に混ざらない',x.length===2&&x[0].note==='【意気込み】がんばります\n応援よろしく'&&x[0].bond===null&&x[1].note==='',short(x));
+  const go2=(a,rest)=>JSON.parse(JSON.stringify(a.ctx.resolveEntryTemplateRows(a.ctx.parseEntryTemplates('【出走者】ソロステージ\n【時期】3月前半\n【出走レース名】しらさぎステークス\n'+rest).blocks,{types:{},urls:{},turns:{}})));
+  x=go2(mk('覚醒の力'),'【覚醒の力】末脚')[0];check('【出走者】の書式：【備考】の行が無くても、力の名称の見出しを読む',x.note==='【覚醒の力】末脚'&&x.bond?.plan[0]?.name==='末脚'&&x.problem==='',short(x));
+  x=go2(mk('覚醒の力'),'【意気込み】がんばります\n【備考】よろしく\n【覚醒の力】末脚')[0];check('【出走者】の書式：知らない見出しと備考の両方が残る',x.note==='よろしく\n【覚醒の力】末脚\n【意気込み】がんばります'&&x.bond?.plan.length===1,short(x));
+  x=go2(mk(''),'【申請元】https://example.com/1\n【メモ】\n【備考】')[0];check('【出走者】の書式：空欄の見出しは備考に入れない',x.note===''&&x.sourceUrl==='https://example.com/1',short(x));
   check('説明：書式の見出しに、特定のキャンペーンの力の名前を書かない',!html.slice(0,html.indexOf('<script>')).includes('アオハル魂')&&/【希望ダイス】【<span data-bond-name>絆スキル<\/span>】の形/.test(html));
 }
 

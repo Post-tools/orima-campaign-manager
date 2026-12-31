@@ -1460,7 +1460,7 @@ function parseEntryTemplates(text){
    if(req&&(req==='name'||(cur&&(cur.request||key!=='note'))))k=req;
    if(!k&&cur&&key==='note'){cur.note+='\n'+raw;return} // 備考の中の「【絆スキル申請】…」のような行は、備考の続きとして残す
    if(k==='name'){cur={line:i+1,name:'',period:'',race:'',note:'',sourceUrl:postUrl,multipleRaces:false,request:req==='name',dice:'',power:'',extras:[],seen:{}};blocks.push(cur)}
-   if(!k&&cur&&cur.request){cur.extras.push({head:m[1].trim(),text:m[2].trim()});key='extra';return} // 知らない見出しも、黙って捨てない
+   if(!k&&cur){cur.extras.push({head:m[1].trim(),text:m[2].trim()});key='extra';return} // 知らない見出しも、黙って捨てない
    key=cur?k:null;
    if(cur&&k){
     // 申請は1レースにつき1テンプレート。【時期】【出走レース名】が2回出てきたら、上書きして黙ってレースを落とさず、あとで問題として知らせる
