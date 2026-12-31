@@ -841,6 +841,30 @@ const SAMPLE=`【出走者】ソロステージ
   check('画面：無くなったボタンや前のタブの名前が残っていない',!/キャンペーン設定を保存」|「設定を保存」|スケジュールを保存|保存・復元|「JSONを書き出す」/.test(html));
 }
 
+// ---- 縦長にしない折りたたみ（年ごと・ターンごと） ----
+{
+  const make=(n,c={},entries=[])=>{const d=sampleDb();Object.assign(d.campaign,{turnCount:n,turnNamePattern:'division',turnNameDivisions:2,turnNameBaseMonth:1,turnNames:[],turnNameManual:[],targetRaces:[]},c);d.entries=entries;const a=appWith(d);a.run('refreshAutomaticTurnNames(false);render()');return a};
+  const ent=n=>Array.from({length:n},(_,i)=>({id:'e'+i,charId:'c1',type:'対象外レース',race:'レース'+(i+1),turn:i+1,note:''}));
+  const count=(s,x)=>s.split(x).length-1,sched=a=>a.els.get('schedule').innerHTML,list=a=>a.els.get('entryList').innerHTML,titles=a=>a.run('turnGroups().map(g=>g.title+g.turns.length).join()');
+  let a=make(12,{},ent(12));
+  check('折りたたみ：12ターンまでは日程も出走予定も折りたたまない',!sched(a).includes('<details')&&!list(a).includes('<details')&&count(sched(a),'id="turnName_')===12);
+  a=make(72,{},ent(72));
+  check('折りたたみ：72ターンは3年分に分かれ、閉じていても72個の欄がある',titles(a)==='1年目24,2年目24,3年目24'&&count(sched(a),'<details')===3&&count(sched(a),'id="turnName_')===72&&!/<details[^>]* open/.test(sched(a)));
+  check('折りたたみ：出走予定は72件とも入り、いちばん後ろのターンと年だけ開く',count(list(a),'class="entry-row"')===72&&(list(a).match(/data-fold="[^"]+" open/g)||[]).join()==='data-fold="y2" open,data-fold="t72" open',(list(a).match(/data-fold="[^"]+" open/g)||[]).join());
+  a.run("foldOpen.y0=true;foldOpen.t72=false;render()");
+  check('折りたたみ：描き直しても、開け閉めした所がそのまま',/data-fold="y0" open/.test(list(a))&&!/data-fold="t72" open/.test(list(a)));
+  check('折りたたみ：テキストコピーには全部入る',count(a.ctx.entryListCompactText(),'レース')>=72);
+  a.run('db.campaign.turnCount=36;render()');
+  check('折りたたみ：ターン数を減らしたあとの出走予定も隠れない',count(list(a),'class="entry-row"')===72&&/今の日程に無いターン/.test(list(a)));
+  check('折りたたみ：10件までなら折りたたまない',!list(make(72,{},ent(10))).includes('<details')&&list(make(72,{},ent(11))).includes('<details'));
+  check('折りたたみ：4月始まりは1月で次の年になる',titles(make(48,{turnNameBaseMonth:4}))==='1年目18,2年目24,3年目6');
+  check('折りたたみ：ほかの分け方（週・第5週つき）でも年で分かれる',titles(make(98,{turnNameDivisions:4,turnNameFifthWeeks:[3]}))==='1年目49,2年目49'&&titles(make(24,{turnNameDivisions:1}))==='1年目12,2年目12');
+  check('折りたたみ：月の無い名称は12ターンごと',titles(make(30,{turnNamePattern:'manual'}))==='第1～12ターン12,第13～24ターン12,第25～30ターン6');
+  check('折りたたみ：アプリの日程を使うときは階級も出る',titles(make(48,{appRaceSchedule:true,appRaceStartClass:'junior'}))==='1年目（ジュニア級）24,2年目（クラシック級）24');
+  a=make(20,{},ent(20).map(e=>({...e,race:'<b>x</b>'})));
+  check('折りたたみ：見出しに記号がそのままの文字で出る',!list(a).includes('<b>x</b>')&&list(a).includes('&lt;b&gt;x'));
+}
+
 // ---- 使い方の「まずはこの3つだけ」 ----
 {
   const at=html.indexOf('id="quickStart"'),box=html.slice(at,html.indexOf('</ol>',at));

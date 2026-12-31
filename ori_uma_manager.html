@@ -80,6 +80,29 @@ header.compact .help-btn::after{inset:-10px -5px}
 .reg-box[open]{border-color:#315d91}
 .reg-box>summary .muted{font-weight:400}
 .reg-body{padding-top:6px}
+/* 年ごとの折りたたみ（ターンの日程・出走予定一覧） */
+.fold{border:1px solid #d9e0e9;border-radius:9px;margin:6px 0}
+.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:14px;user-select:none}
+.fold>summary::-webkit-details-marker,.turn-fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"＋";display:inline-grid;place-items:center;flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:#e4e8ef;color:#315d91;font-weight:800}
+.fold[open]>summary::before{content:"－"}
+.fold[open]{border-color:#315d91}
+.fold-body{padding:0 10px 8px}
+.turn-fold{border-top:1px solid #e8ebef}
+.turn-fold>summary{cursor:pointer;list-style:none;display:flex;gap:7px;align-items:baseline;padding:10px 2px;font-size:13px;user-select:none}
+.turn-fold>summary::before{content:"▶";flex:0 0 auto;font-size:10px;color:#315d91}
+.turn-fold[open]>summary::before{content:"▼"}
+.turn-fold>summary>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turn-fold[open]>summary>span{white-space:normal}
+.turn-fold .fold-body{padding:0}
+.turn-fold .entry-turn>h4{display:none}
+.turn-line{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:3px 0;border-top:1px solid #edf0f4;font-size:13px}
+.turn-line:first-child{border-top:0}
+.turn-line input{padding:6px 8px;font-size:16px}
+.turn-line>span:first-child{color:#687385;text-align:right}
+#targetRaces .item{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:6px 0}
+#targetRaces .item>b{font-size:14px;overflow-wrap:anywhere}
+#targetRaces .item .actions{margin:0 0 0 auto;gap:5px;flex-wrap:nowrap}
 </style></head>
 <body>
 <header><div><h1>オリウマ・シナリオマネージャー</h1><p>このブラウザ内に自動保存</p></div>
@@ -116,6 +139,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <details><summary>キャンペーン</summary><ul>
 <li><b>キャンペーン基本設定</b>：キャンペーン名、1ターンあたりの出走上限、連続出走上限、開催開始日、ターン数などを決めます。開催開始日は空欄でも進められます（その場合はターン番号で進行します）。</li>
 <li><b>スケジュール設定</b>：ターンを進めない休止日や、ターンの名称（1/1〜1/4分割、第5週の追加など）を設定します。</li>
+<li><b>ターンの日程と名称</b>：13ターン以上あるときは、年ごとに折りたたまれます（月の無い名称なら12ターンごと）。見出しを押すと開き、名称を変えられます。</li>
 <li><b>対象レース設定</b>：対象レースの名前と開催ターンを登録します。</li>
 <li><b>海外レース名の一覧（任意）</b>：対象レース設定の下の「オプション」を開いた中にあります。ここに書いたレース名は、出走管理の「テンプレートから読み込む」で自動的に「海外レース」になります。
 <ul>
@@ -154,6 +178,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <details><summary>出走管理</summary><ul>
 <li>登録のしかたは「1件ずつ登録」と「テンプレートから読み込む」の2つです。見出しを押したほうだけが開きます。</li>
 <li><b>1件ずつ登録</b>：出走者・出走区分（対象レース／対象外レース／海外レース）・開催ターン・備考を入れて「出走予定を登録」します。対象レースを選ぶと、開催ターンは自動で合わせられます。</li>
+<li><b>出走予定一覧の折りたたみ</b>：13ターン以上のキャンペーンで11件以上あるときは、開催順の一覧が年ごと・ターンごとに折りたたまれ、今日のターン（日程が無ければ、いちばん後ろの出走予定）だけ開いています。閉じていても、テキストコピーや画像には全部入ります。</li>
 <li><b>備考（PL申請内容）と一言メモ</b>：備考は申請の内容を書く欄で、長い文章を入れると下に広がります。一言メモは「申請を確認済み」などの追記を100文字まで書ける欄です（任意）。あとから書くときは、出走予定一覧の「修正」を押します。<br>一言メモを、出走予定一覧のテキストコピーと画像（「出走状況を画像出力」とキャラクターの「情報を画像出力」）に入れるかどうかは、出走予定一覧の上のチェックで別々に選べます（はじめはテキストコピーだけに入ります）。</li>
 <li>同じターンへの二重登録や、連続出走上限・海外レース上限を超える登録は、確認メッセージで止まります。連続出走上限に達するとメッセージで知らせます。</li>
 <li><b>テンプレートから読み込む</b>：掲示板の出走申請を貼り付けて、何人分でもまとめて登録できます。
@@ -670,7 +695,55 @@ window.applyTurnNamePattern=pattern=>{const settings=draftCampaignSettings('turn
 function renderFifthWeekControls(){const box=document.getElementById('fifthWeekControls');if(!box)return;const enabled=db.campaign.turnNamePattern==='division'&&Number(db.campaign.turnNameDivisions)===4;box.style.display=enabled?'block':'none';if(!enabled)return;const added=[...(db.campaign.turnNameFifthWeeks||[])].map(Number).filter(m=>Number.isInteger(m)&&m>=1&&m<=12).sort((a,b)=>a-b);const select=document.getElementById('fifthWeekMonth');if(select){const current=Number(select.value)||1;select.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}" ${added.includes(i+1)?'disabled':''}>${i+1}月${added.includes(i+1)?'（追加済み）':''}</option>`).join('');select.value=String(added.includes(current)?Array.from({length:12},(_,i)=>i+1).find(m=>!added.includes(m))||1:current)}document.getElementById('fifthWeekList').innerHTML=added.length?`<div class="muted">追加済み：${added.map(m=>`<span class="pill">${m}月第5週 <button type="button" class="small danger" onclick="removeFifthWeek(${m})">削除</button></span>`).join(' ')}</div>`:'<p class="muted">第5週は追加されていません。</p>'}
 window.addFifthWeek=()=>{if(db.campaign.turnNamePattern!=='division'||Number(db.campaign.turnNameDivisions)!==4)return;const month=Number(document.getElementById('fifthWeekMonth').value);if(!Number.isInteger(month)||month<1||month>12)return;if(!Array.isArray(db.campaign.turnNameFifthWeeks))db.campaign.turnNameFifthWeeks=[];if(db.campaign.turnNameFifthWeeks.includes(month))return alert(`${month}月には既に第5週が追加されています。`);if(!confirm(`${month}月に第5週を追加します。以降の自動生成ターン名称が順番に繰り下がります。よろしいですか？`))return;db.campaign.turnNameFifthWeeks.push(month);refreshAutomaticTurnNames(false);renderScheduleOnly();save()};
 window.removeFifthWeek=month=>{if(!confirm(`${month}月第5週を削除します。以降の自動生成ターン名称を詰めます。よろしいですか？`))return;db.campaign.turnNameFifthWeeks=(db.campaign.turnNameFifthWeeks||[]).filter(m=>Number(m)!==Number(month));refreshAutomaticTurnNames(false);renderScheduleOnly();save()};
-function renderScheduleOnly(){const pattern=document.getElementById('turnNamePattern');if(pattern)pattern.value=db.campaign.turnNamePattern||'manual';const autoOptions=document.getElementById('autoNamingOptions');if(autoOptions)autoOptions.style.display=(db.campaign.turnNamePattern==='division')?'block':'none';const divisions=document.getElementById('turnNameDivisions'),baseMonth=document.getElementById('turnNameBaseMonth');if(divisions)divisions.value=String(db.campaign.turnNameDivisions||2);if(baseMonth)baseMonth.value=String(db.campaign.turnNameBaseMonth||1);renderFifthWeekControls();renderAppScheduleControls();document.getElementById('schedule').innerHTML=turns().map(t=>`<div class="item"><div class="grid"><div><label>通常ターン ${t.index} の名称</label><input id="turnName_${t.index}" value="${esc(t.name)}" oninput="updateTurnName(${t.index},this.value)" ></div><div><label>開催日程</label><div style="padding:9px 0">${t.date?(t.date+(t.endDate!==t.date?` ～ ${t.endDate}`:'')):'未設定（開催日を入力すると自動計算）'}</div></div></div></div>`).join('')}
+function renderScheduleOnly(){const pattern=document.getElementById('turnNamePattern');if(pattern)pattern.value=db.campaign.turnNamePattern||'manual';const autoOptions=document.getElementById('autoNamingOptions');if(autoOptions)autoOptions.style.display=(db.campaign.turnNamePattern==='division')?'block':'none';const divisions=document.getElementById('turnNameDivisions'),baseMonth=document.getElementById('turnNameBaseMonth');if(divisions)divisions.value=String(db.campaign.turnNameDivisions||2);if(baseMonth)baseMonth.value=String(db.campaign.turnNameBaseMonth||1);renderFifthWeekControls();renderAppScheduleControls();drawSchedule()}
+// ---- 縦長にしないための折りたたみ ----
+// ターンが多いときだけ年ごとに折りたたむ。閉じていても欄は画面の中に残す（「日程を点検する」が turnName_番号 の欄を読むため）
+const FOLD_TURNS=13,FOLD_ENTRIES=11; // 12ターンまで、または表示する出走予定が10件までなら折りたたまない
+const foldOpen={}; // 利用者が開け閉めした所。一覧を描き直しても、そのままにする（保存はしない）
+document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.target.closest('summary'),d=s&&s.parentNode;if(d&&d.dataset&&d.dataset.fold)foldOpen[d.dataset.fold]=!d.open});
+function shortDate(d){return String(d||'').slice(5).replace('-','/')}
+// 各ターンが何年目か（0から）。自動生成の名称は元の月で、個別入力の名称は書かれた月で数え、月が前に戻ったら次の年にする。月の無い名称があれば null
+function turnYears(list){
+ const c=db.campaign,auto=c.turnNamePattern==='division';
+ const names=auto?generatedNames('division',list.length,c.turnNameDivisions,c.turnNameBaseMonth,c.turnNameFifthWeeks):list.map(t=>t.name);
+ const months=names.map(n=>Number((String(n).normalize('NFKC').match(/(?:^|\D)(1[0-2]|[1-9])月/)||[])[1])||0);
+ if(months.some(m=>!m))return null;
+ let year=0;return months.map((m,i)=>{if(i&&m<months[i-1])year++;return year});
+}
+// 年ごと（月が分からなければ12ターンごと）にまとめる
+function turnGroups(list=turns()){
+ const years=turnYears(list),groups=[];
+ list.forEach((t,i)=>{const key=years?years[i]:Math.floor(i/12);let g=groups[groups.length-1];if(!g||g.key!==key){g={key,turns:[]};groups.push(g)}g.turns.push(t)});
+ groups.forEach(g=>{
+  const a=g.turns[0],z=g.turns[g.turns.length-1],cls=years&&appScheduleOn()?appTurnClass(a.index):null;
+  g.title=years?`${g.key+1}年目${cls===null?'':`（${APP_CLASS_NAMES[cls]}）`}`:`第${a.index}～${z.index}ターン`;
+  g.range=[years?`${a.name}～${z.name}`:'',a.date?`${shortDate(a.date)}～${shortDate(z.endDate||z.date)}`:''].filter(Boolean).join('・')||`${g.turns.length}ターン`;
+ });
+ return groups;
+}
+function foldHtml(id,cls,title,sub,body,open){return `<details class="${cls}" data-fold="${id}"${(id in foldOpen?foldOpen[id]:open)?' open':''}><summary><span><b>${esc(title)}</b> <span class="muted">${esc(sub)}</span></span></summary><div class="fold-body">${body}</div></details>`}
+function drawSchedule(){
+ const list=turns(),line=t=>`<div class="turn-line"><span>${t.index}</span><input id="turnName_${t.index}" aria-label="通常ターン ${t.index} の名称" value="${esc(t.name)}" oninput="updateTurnName(${t.index},this.value)"><span>${t.date?t.date+(t.endDate!==t.date?` ～ ${t.endDate}`:''):'日程は未設定'}</span></div>`;
+ document.getElementById('schedule').innerHTML=list.length<FOLD_TURNS?list.map(line).join(''):turnGroups(list).map(g=>foldHtml('s'+g.key,'fold',g.title,g.range,g.turns.map(line).join(''),false)).join('');
+}
+// はじめに開いておくターン：今日の日付のターン。日程が無い・期間の外なら、出走予定のあるいちばん後ろのターン
+function currentTurnIndex(list,rows){
+ const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const now=list.find(t=>t.date&&t.date<=today&&today<=t.endDate&&rows.some(e=>Number(e.turn)===t.index));
+ return now?now.index:rows.reduce((m,e)=>e.turn<=list.length&&!e.cancelled?Math.max(m,Number(e.turn)):m,0);
+}
+// 出走予定一覧（開催順）を、年ごと・ターンごとに折りたたむ。行の順序は渡された rows のまま
+function entryFoldHtml(rows){
+ const list=turns(),now=currentTurnIndex(list,rows),groups=turnGroups(list),out=[];
+ rows.forEach(e=>{
+  const g=groups.find(x=>x.turns.some(t=>t.index===Number(e.turn)))||{key:'x',title:'今の日程に無いターン',turns:[]}; // ターン数を減らしたあとの予定も隠さない
+  let y=out[out.length-1];if(!y||y.g.key!==g.key){y={g,items:[]};out.push(y)}
+  let t=y.items[y.items.length-1];if(!t||t.turn!==e.turn){t={turn:e.turn,rows:[]};y.items.push(t)}
+  t.rows.push(e);
+ });
+ const count=r=>{const c=r.filter(e=>e.cancelled).length;return `${r.length}件${c?`（取消済 ${c}件）`:''}`};
+ return out.map(y=>foldHtml('y'+y.g.key,'fold',y.g.title,count(y.items.flatMap(t=>t.rows)),y.items.map(t=>{const s=list[t.turn-1];return foldHtml('t'+Number(t.turn),'turn-fold',(s?.name||`第${t.turn}ターン`)+(s?.date?`（${shortDate(s.date)}）`:''),`${count(t.rows)}｜${[...new Set(t.rows.map(e=>e.race))].join('、')}`,entryGroupedHtml(t.rows),Number(t.turn)===now)}).join(''),y.g.key==='x'||y.items.some(t=>Number(t.turn)===now))).join('');
+}
 
 function allDates(){if(!db.campaign.startDate)return [];let active=[];for(let i=0;i<db.campaign.preDays;i++)active.push({name:'プレ・オープニング',date:dateAt(i),index:0});active=active.concat(turns());const byDate=new Map(active.map(x=>[x.date,x]));const end=active.length?active[active.length-1].date:db.campaign.startDate;let rows=[],d=new Date(db.campaign.startDate+'T12:00:00'),last=new Date(end+'T12:00:00');for(;d<=last;d.setDate(d.getDate()+1)){const key=d.toISOString().slice(0,10);rows.push(byDate.get(key)||{name:'ターン進行なし',date:key,index:-1})}return rows}
 // 出走区分の名称。保存データの entries[].type は、名称を変えても「対象レース」「対象外レース」「海外レース」のまま（判定・並び順・ほかのツールの読み込みに使うため）。画面と出力に書くときだけ raceTypeName を通す。
@@ -785,7 +858,7 @@ function renderTargetRaceList(){
  if(targetRaceSort==='turnAsc')list.sort((a,b)=>(Number(a.race.turn)||0)-(Number(b.race.turn)||0)||a.index-b.index);
  else if(targetRaceSort==='turnDesc')list.sort((a,b)=>(Number(b.race.turn)||0)-(Number(a.race.turn)||0)||a.index-b.index);
  else if(targetRaceSort==='nameAsc')list.sort((a,b)=>String(a.race.name).localeCompare(String(b.race.name),'ja')||a.index-b.index);
- document.getElementById('targetRaces').innerHTML=list.map(({race:t,index:i})=>`<div class="item"><b>${esc(t.name)}</b> <span class="pill">${esc(turns()[t.turn-1]?.name||'未設定')}</span> <span class="muted">${esc(t.date||turns()[t.turn-1]?.date||'')}</span><div class="actions"><button class="small" onclick="editTargetRace(${i})">編集</button><button class="small danger" onclick="deleteTargetRace(${i})">削除</button></div></div>`).join('')||'<p class="muted">'+esc(raceTypeName('対象レース'))+'は登録されていません。</p>';
+ document.getElementById('targetRaces').innerHTML=list.map(({race:t,index:i})=>`<div class="item"><b>${esc(t.name)}</b> <span class="pill">${esc(turns()[t.turn-1]?.name||'未設定')}</span> <span class="muted">${esc(shortDate(t.date||turns()[t.turn-1]?.date))}</span><div class="actions"><button class="small" onclick="editTargetRace(${i})">編集</button><button class="small danger" onclick="deleteTargetRace(${i})">削除</button></div></div>`).join('')||'<p class="muted">'+esc(raceTypeName('対象レース'))+'は登録されていません。</p>';
 }
 
 // 前にあったチェック欄（customBondTypes）は、欄を選べるようにするだけで、型の名称や式には使っていなかったので無くした。保存データの項目は、値を変えずに残す
@@ -936,7 +1009,7 @@ function drawEntryList(){
  const active=rows.filter(e=>!e.cancelled).length;
  document.getElementById('entryCount').textContent=`表示：${rows.length}件（有効 ${active}件／取消済 ${rows.length-active}件）`;
  const grouped=['turnAsc','turnDesc'].includes(document.getElementById('entrySort')?.value||'turnAsc');
- document.getElementById('entryList').innerHTML=(grouped?entryGroupedHtml(rows):rows.map(e=>`<div class="item"><b>${esc(nameOf(e.charId))}</b> <span class="pill ${typeClass(e.type)}">${esc(raceTypeName(e.type))}</span> ${esc(e.race)}<div class="muted">${esc(turns()[e.turn-1]?.date||'')}｜${esc(turns()[e.turn-1]?.name||'')}</div><div>${esc(e.note)}</div>${charMemoHtml(e)}${sourceLink(e.sourceUrl)}<div class="muted">${streakStatus(e.charId,e.turn)}</div><div class="actions">${e.cancelled?'<span class="bad">取消済</span>':`<button class="small" onclick="editEntry('${e.id}')">修正</button><button class="small" onclick="cancelEntry('${e.id}')">取消</button>`}<button class="small danger" onclick="delEntry('${e.id}')">削除</button></div>${e.cancelReason?`<div class="muted">取消理由：${esc(e.cancelReason)}</div>`:''}</div>`).join(''))||'<p class="muted">該当する出走記録はありません。</p>';
+ document.getElementById('entryList').innerHTML=(grouped?(db.campaign.turnCount<FOLD_TURNS||rows.length<FOLD_ENTRIES?entryGroupedHtml(rows):entryFoldHtml(rows)):rows.map(e=>`<div class="item"><b>${esc(nameOf(e.charId))}</b> <span class="pill ${typeClass(e.type)}">${esc(raceTypeName(e.type))}</span> ${esc(e.race)}<div class="muted">${esc(turns()[e.turn-1]?.date||'')}｜${esc(turns()[e.turn-1]?.name||'')}</div><div>${esc(e.note)}</div>${charMemoHtml(e)}${sourceLink(e.sourceUrl)}<div class="muted">${streakStatus(e.charId,e.turn)}</div><div class="actions">${e.cancelled?'<span class="bad">取消済</span>':`<button class="small" onclick="editEntry('${e.id}')">修正</button><button class="small" onclick="cancelEntry('${e.id}')">取消</button>`}<button class="small danger" onclick="delEntry('${e.id}')">削除</button></div>${e.cancelReason?`<div class="muted">取消理由：${esc(e.cancelReason)}</div>`:''}</div>`).join(''))||'<p class="muted">該当する出走記録はありません。</p>';
 }
 document.getElementById('entryFilterChar').addEventListener('change',drawEntryList);
 document.getElementById('entrySort').addEventListener('change',drawEntryList);
