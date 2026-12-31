@@ -511,13 +511,18 @@ const SAMPLE=`【出走者】ソロステージ
     return {app,$,saved:()=>JSON.parse(app.store.get('ori-uma-manager-v2')||'{"campaign":{}}').campaign,
       text:()=>app.els.forEach(e=>{e.value=String(e.value)}), // 本物の入力欄の値はいつも文字
       change(id,v){this.text();const e=$(id);if(typeof v==='boolean')e.checked=v;else e.value=v;e._on.change({target:e})}}};
-  const changes=[['customBondTypes',true],['bondTypeAName','攻め型'],['bondTypeAFormula','2d6'],['bondTypeBName','守り型'],['bondTypeBFormula','1d20'],['bondUseLimit','3'],['bondRaceLimit','2'],['manageBonds',false],['campaignName','大会'],['perTurn','2'],['streakLimit','3'],['startDate','2027-01-01'],['preDays','2'],['daysPerTurn','3'],['storyDaysPerTurn','7'],['manageOverseasLimit',true],['overseasEntryLimit','4'],['turnNamePattern','division'],['turnNameDivisions','4'],['turnNameBaseMonth','5']];
+  const changes=[['bondTypeAName','攻め型'],['bondTypeAFormula','2d6'],['bondTypeBName','守り型'],['bondTypeBFormula','1d20'],['bondUseLimit','3'],['bondRaceLimit','2'],['manageBonds',false],['campaignName','大会'],['perTurn','2'],['streakLimit','3'],['startDate','2027-01-01'],['preDays','2'],['daysPerTurn','3'],['storyDaysPerTurn','7'],['manageOverseasLimit',true],['overseasEntryLimit','4'],['turnNamePattern','division'],['turnNameDivisions','4'],['turnNameBaseMonth','5']];
   for(const [id,v] of changes){
     const x=start();x.change(id,v);
     check(`設定：ターン数が未定でも「${id}」が保存され、注意が出ない`,x.app.errors.length===0&&String(x.saved()[id==='campaignName'?'name':id])===String(v)&&x.saved().turnCount===0,short([x.app.errors,x.saved()]));
   }
   let x=start();changes.forEach(([id,v])=>x.change(id,v));
   check('設定：続けて変えても、前に変えた欄が消えない',x.app.errors.length===0&&changes.every(([id,v])=>String(x.saved()[id==='campaignName'?'name':id])===String(v)),short(x.saved()));
+  check('設定：型の折りたたみの見出しに、今の型の名称が出る',x.$('bondTypesNow').textContent==='（今は攻め型・守り型）'&&!html.includes('id="customBondTypes"'),x.$('bondTypesNow').textContent);
+  x.change('bondTypeAName','');x.change('bondTypeAFormula','');
+  check('設定：型を空欄にすると、はじめの設定に戻る',x.saved().bondTypeAName==='安定型'&&x.saved().bondTypeAFormula==='1d5+5');
+  for(const flag of [true,false]){const d=sampleDb();Object.assign(d.campaign,{customBondTypes:flag,bondTypeAName:'攻め型',bondTypeAFormula:'2d6'});x=start(d);x.change('bondTypeBName','守り型');
+    check(`設定：チェック欄があったころのデータ（${flag}）は、型も項目もそのまま残る`,x.saved().customBondTypes===flag&&x.saved().bondTypeAName==='攻め型'&&x.app.run("bondTypeLabel('A')")==='攻め型（2d6）')}
   x=start();x.change('bondTypeAName','攻め型');
   check('設定：キャンペーン名が空のまま、勝手に名前を付けない',x.saved().name==='');
   x=start(sampleDb());x.change('perTurn','0');
