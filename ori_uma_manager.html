@@ -2153,7 +2153,8 @@ window.editEntry=async id=>{
  const charOptions=db.characters.filter(c=>!c.npc).map(c=>({value:c.id,label:c.name}));
  if(!db.characters.some(c=>c.id===e.charId&&!c.npc))charOptions.unshift({value:'',label:'選択してください'});
  const targetOptions=targets.length?targets.map((t,i)=>({value:String(i),label:`${t.name}（ターン${t.turn}）`})):[{value:'',label:raceTypeName('対象レース')+'が登録されていません'}];
- const ti=targets.findIndex(t=>t.name===e.race);
+ // 同じ名前の対象レースが2つ以上あるとき（古いデータなど）は、この出走予定と同じターンのほうを選んでおく（ずれたまま保存すると別のターンに移るため）
+ const ti=(i=>i>=0?i:targets.findIndex(t=>t.name===e.race))(targets.findIndex(t=>t.name===e.race&&Number(t.turn)===Number(e.turn)));
  // 対象レースは選んだレースの開催ターンで登録する（ずれると「日程を点検する」で削除されるため）
  const entryTurnOf=v=>v.type==='対象レース'?Number(targets[Number(v.target)]?.turn):Number(v.turn);
  const r=await openFormModal({title:'出走予定を編集',subtitle:`${nameOf(e.charId)}／現在の登録内容を読み込んでいます`,fields:[

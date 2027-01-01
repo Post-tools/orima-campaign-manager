@@ -1168,5 +1168,16 @@ const SAMPLE=`【出走者】ソロステージ
   check('説明：書式の見出しに、特定のキャンペーンの力の名前を書かない',!html.slice(0,html.indexOf('<script>')).includes('アオハル魂')&&/【希望ダイス】【<span data-bond-name>絆スキル<\/span>】の形/.test(html));
 }
 
+// ---- 2027-01-01 月次点検：同じ名前の対象レースが2つあるときの出走予定の編集 ----
+{
+  const d=sampleDb();d.campaign.targetRaces=[{name:'有マ記念',turn:2},{name:'有マ記念',turn:6}];
+  d.entries=[{id:'e1',charId:'c1',turn:6,type:'対象レース',race:'有マ記念',note:''}];
+  const app=appWith(d);
+  // 編集画面で何も変えずに「保存」したことにする（画面の代わりに、初めに入っている値をそのまま返す）
+  app.ctx.openFormModal=async o=>Object.fromEntries(o.fields.map(f=>[f.key,f.value]));
+  await app.run("editEntry('e1')");
+  check('点検：同じ名前の対象レースが2つあるとき、出走予定を編集しても別のターンに移らない',app.run('db.entries[0].turn')===6&&app.run('db.entries[0].race')==='有マ記念',short(app.run('db.entries')));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
