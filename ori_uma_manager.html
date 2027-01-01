@@ -1273,6 +1273,8 @@ function showStatusImagePreview(images,title,fileName){
 
 function nameOf(id){return db.characters.find(c=>c.id===id)?.name||'不明なキャラクター'}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+// 対象レースの出走予定が、登録した対象レースの開催ターンと合わないか。同じ名前の対象レースが2つ以上あるとき（古いデータなど）は、どれか1つのターンと合えばよい
+function targetTurnMismatch(e){return !getTargets().some(t=>t.name===e.race&&Number.isInteger(Number(t.turn))&&Number(t.turn)>=1&&Number(t.turn)<=db.campaign.turnCount&&Number(e.turn)===Number(t.turn))}
 function checkEntryScheduleIssues(){
  const active=db.entries.filter(e=>!e.cancelled);
  const issues=[];
@@ -1288,12 +1290,11 @@ function checkEntryScheduleIssues(){
    issues.push(`【同一ターンの重複】${nameOf(e.charId)}：ターン${e.turn}に${list.length}件（${list.map(x=>x.race).join('／')}${perTurnLimit()>1?`。1ターンあたりの上限は${perTurnLimit()}レース`:''}）`);
   }
  }
- const targetByName=new Map(getTargets().map(t=>[t.name,t]));
  for(const e of active){
   if(e.type!=='対象レース'||!raceTypeOn('対象レース'))continue;
-  const t=targetByName.get(e.race);
-  if(!t||!Number.isInteger(Number(t.turn))||Number(t.turn)<1||Number(t.turn)>db.campaign.turnCount||Number(e.turn)!==Number(t.turn)){
-   issues.push(`【${raceTypeName('対象レース')}日程との不一致】${nameOf(e.charId)}：${e.race}（出走予定ターン${e.turn}／設定ターン${t?.turn??raceTypeName('対象レース')+'未登録'}）`);
+  if(targetTurnMismatch(e)){
+   const same=getTargets().filter(t=>t.name===e.race);
+   issues.push(`【${raceTypeName('対象レース')}日程との不一致】${nameOf(e.charId)}：${e.race}（出走予定ターン${e.turn}／設定ターン${same.length?same.map(t=>t.turn).join('・'):raceTypeName('対象レース')+'未登録'}）`);
   }
  }
  const charIds=[...new Set(active.map(e=>e.charId))];
@@ -1318,11 +1319,9 @@ document.getElementById('saveCampaign').onclick=()=>{
  const settings=captureCampaignSettings();if(!settings)return;db.campaign={...db.campaign,...settings};refreshAutomaticTurnNames(false);save();
  // 保存した新しい対象レース日程を基準に、日程に合わなくなった対象レース出走予定だけを削除する。
  // 対象外レース・海外レース、およびキャンセル済みの履歴は削除しない。
- const targetByName=new Map(getTargets().map(t=>[t.name,t]));
  const removedTargetEntries=db.entries.filter(e=>{
   if(e.cancelled||e.type!=='対象レース'||!raceTypeOn('対象レース'))return false; // 使わない区分にしている間は、日程を直せないので消さない
-  const target=targetByName.get(e.race);
-  return !target||!Number.isInteger(Number(target.turn))||Number(target.turn)<1||Number(target.turn)>db.campaign.turnCount||Number(e.turn)!==Number(target.turn);
+  return targetTurnMismatch(e);
  });
  if(removedTargetEntries.length){
   const removedIds=new Set(removedTargetEntries.map(e=>e.id));
@@ -2153,7 +2152,8 @@ window.editEntry=async id=>{
  const charOptions=db.characters.filter(c=>!c.npc).map(c=>({value:c.id,label:c.name}));
  if(!db.characters.some(c=>c.id===e.charId&&!c.npc))charOptions.unshift({value:'',label:'選択してください'});
  const targetOptions=targets.length?targets.map((t,i)=>({value:String(i),label:`${t.name}（ターン${t.turn}）`})):[{value:'',label:raceTypeName('対象レース')+'が登録されていません'}];
- const ti=targets.findIndex(t=>t.name===e.race);
+ // 同じ名前の対象レースが2つ以上あるとき（古いデータなど）は、この出走予定と同じターンのほうを選んでおく（ずれたまま保存すると別のターンに移るため）
+ const ti=(i=>i>=0?i:targets.findIndex(t=>t.name===e.race))(targets.findIndex(t=>t.name===e.race&&Number(t.turn)===Number(e.turn)));
  // 対象レースは選んだレースの開催ターンで登録する（ずれると「日程を点検する」で削除されるため）
  const entryTurnOf=v=>v.type==='対象レース'?Number(targets[Number(v.target)]?.turn):Number(v.turn);
  const r=await openFormModal({title:'出走予定を編集',subtitle:`${nameOf(e.charId)}／現在の登録内容を読み込んでいます`,fields:[

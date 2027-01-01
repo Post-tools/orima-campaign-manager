@@ -1168,5 +1168,36 @@ const SAMPLE=`【出走者】ソロステージ
   check('説明：書式の見出しに、特定のキャンペーンの力の名前を書かない',!html.slice(0,html.indexOf('<script>')).includes('アオハル魂')&&/【希望ダイス】【<span data-bond-name>絆スキル<\/span>】の形/.test(html));
 }
 
+// ---- 2027-01-01 月次点検：同じ名前の対象レースが2つあるときの出走予定の編集 ----
+{
+  const d=sampleDb();d.campaign.targetRaces=[{name:'有マ記念',turn:2},{name:'有マ記念',turn:6}];
+  d.entries=[{id:'e1',charId:'c1',turn:6,type:'対象レース',race:'有マ記念',note:''}];
+  const app=appWith(d);
+  // 編集画面で何も変えずに「保存」したことにする（画面の代わりに、初めに入っている値をそのまま返す）
+  app.ctx.openFormModal=async o=>Object.fromEntries(o.fields.map(f=>[f.key,f.value]));
+  await app.run("editEntry('e1')");
+  check('点検：同じ名前の対象レースが2つあるとき、出走予定を編集しても別のターンに移らない',app.run('db.entries[0].turn')===6&&app.run('db.entries[0].race')==='有マ記念',short(app.run('db.entries')));
+}
+
+// ---- 2027-01-01 月次点検：同じ名前の対象レースが2つあるときの「日程を点検する」 ----
+{
+  const run=targetRaces=>{
+    const d=sampleDb();d.campaign.streakLimit=5;d.campaign.targetRaces=targetRaces;
+    d.entries=[{id:'e1',charId:'c1',turn:2,type:'対象レース',race:'有マ記念',note:''},{id:'e2',charId:'c2',turn:6,type:'対象レース',race:'有マ記念',note:''},{id:'e3',charId:'c2',turn:4,type:'対象レース',race:'有マ記念',note:''}];
+    const app=appWith(d);app.run('render()');
+    const issues=JSON.parse(app.run('JSON.stringify(checkEntryScheduleIssues())'));
+    for(const [,el] of app.els)if(typeof el.value==='number')el.value=String(el.value); // 本物の欄は文字で値を返す
+    app.ctx.document.getElementById('saveCampaign').onclick();
+    return {issues,left:app.run('db.entries.map(e=>e.id).join(",")')};
+  };
+  let r=run([{name:'有マ記念',turn:2},{name:'有マ記念',turn:6}]);
+  check('点検：同じ名前の対象レースが2つあるとき、どちらかのターンに合う出走予定は「日程を点検する」で消さない',r.left==='e1,e2',short(r));
+  check('点検：同じ名前の対象レースが2つあるとき、合わない出走予定の注意に両方のターンを書く',r.issues.length===1&&r.issues[0].includes('出走予定ターン4／設定ターン2・6'),short(r));
+  r=run([{name:'有マ記念',turn:6}]);
+  check('点検：対象レースが1つなら、今まで通りターンの合わない出走予定を消す',r.left==='e2'&&r.issues.length===2&&r.issues[0].includes('設定ターン6'),short(r));
+  r=run([]);
+  check('点検：対象レースに無いレースの出走予定は、今まで通り消す',r.left===''&&r.issues[0].includes('対象レース未登録'),short(r));
+}
+
 console.log(`\n合格 ${pass}件／失敗 ${fail}件`);
 process.exitCode=fail?1:0;
