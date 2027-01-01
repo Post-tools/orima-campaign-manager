@@ -341,6 +341,26 @@ const SAMPLE=`【出走者】ソロステージ
   check('レスのURL：URLだけの行が無ければ今までどおり空',b[0][2]==='',JSON.stringify(b));
 }
 
+// ---- 掲示板のログを変換したマークダウンの、レスの見出しで区切る ----
+{
+  const app=appWith(sampleDb());
+  const P=text=>JSON.parse(JSON.stringify(app.ctx.parseEntryTemplates(text).blocks));
+  const post=(no,body,heart=' ♥0')=>`---\n\n<div id="res${no}"></div>\n\n### ${no}\n**投稿者 ◆abc** \`99/07/07(火) 10:12:30\`${heart}\n\n${body}\n\n`;
+  const A='【出走者】ウマ娘A\n【時期】3月後半\n【出走レース名】大阪杯\n【備考】',B=A.replace('ウマ娘A','ウマ娘B')+'よろしくお願いします\n2行目です';
+  const C='【氏名】ウマ娘C\n【希望レース】大阪杯\n【希望ダイス】2個\n【アオハル魂】';
+  let b=P(post(2,A)+post(3,'>>2\n絆スキルの使い方を教えてください')+post(4,B)+post(5,'（この投稿は削除されました）','')+post(6,C)+post(7,A));
+  check('マークダウン：見出し・雑談・削除されたレスが備考に入らない',JSON.stringify(b.map(x=>[x.name,x.period,x.race,x.note]))===JSON.stringify([['ウマ娘A','3月後半','大阪杯',''],['ウマ娘B','3月後半','大阪杯','よろしくお願いします\n2行目です'],['ウマ娘C','','大阪杯','【希望ダイス】2個'],['ウマ娘A','3月後半','大阪杯','']]),short(b));
+  check('マークダウン：空欄の【アオハル魂】を使用申請と取り違えない',b.every(x=>app.ctx.bondRequestOf(x.note)===null),short(b));
+  b=P(post(2,A)+post(3,'【時期】4月前半\n【出走レース名】皐月賞\n【備考】告知です')+post(4,B));
+  check('マークダウン：ほかのレスの【時期】【備考】を、前の人の申請に入れない',b.length===2&&!b[0].multipleRaces&&b[0].race==='大阪杯'&&b[0].note==='',short(b));
+  b=P(`${C}\n\n---\n\n${A}\n\n---\n`);
+  check('マークダウン：本文と「---」だけをコピーしても備考に入らない',b.length===2&&b[0].note==='【希望ダイス】2個'&&b[1].note==='',short(b));
+  b=P(post(2,A+'メモ\n---\n### 2\n続き').replace(/\n/g,'  \r\n'));
+  check('マークダウン：備考の中の「---」「### 2」はそのまま残す',b[0].note.replace(/ +$/gm,'')==='メモ\n---\n### 2\n続き',short(b));
+  b=P('https://bbs.example/res/2\n'+post(2,A+'\n\n'+B)+post(3,'https://example.com/map')+post(4,A));
+  check('マークダウン：見出しの上のURLはそのレスの申請元にし、ほかのレスの本文のURLは使わない',b.map(x=>x.sourceUrl).join()==='https://bbs.example/res/2,https://bbs.example/res/2,',short(b));
+}
+
 // ---- 一言メモ ----
 {
   const app=appWith(sampleDb());

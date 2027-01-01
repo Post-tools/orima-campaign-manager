@@ -192,6 +192,7 @@ header.compact .help-btn::after{inset:-10px -5px}
 <li><b>テンプレートから読み込む</b>：掲示板の出走申請を貼り付けて、何人分でもまとめて登録できます。
 <ol>
 <li>「テンプレートから読み込む」を開き、申請を貼り付けます。1レースにつき1つのテンプレートです（同じ人が何レース申請しても、テンプレートを繰り返す形）。<br>例：<br><code>https://（そのレスのURL）<br>【出走者】サンプルA<br>【時期】3月後半<br>【出走レース名】大阪杯<br>【備考】</code></li>
+<li><b>掲示板のログを変換したマークダウン</b>（88ch_Converter で保存した形）から、申請のレスを何件分も続けて貼っても読めます。レス番号・投稿者名・日時と、次の申請までの間にあるほかのレスは、備考に入りません。記入例や告知まで申請として読むことがあるので、ログを丸ごとではなく、申請のレスだけを貼るのが確実です。</li>
 <li><b>【氏名】【希望レース】【希望ダイス】【<span data-bond-name>絆スキル</span>】の書式</b>も読めます。2つの書式を混ぜて貼っても大丈夫です。【<span data-bond-name>絆スキル</span>】の所は、「この力の名称」に付けた名前の見出しです。希望ダイスや、ほかの見出し（【意気込み】など）の内容は、見出しつきで備考に入ります（空欄なら入りません）。時期は、対象レースなら登録してある開催ターンが自動で入り、それ以外のレースは確認の表で選びます（下の「アプリの日程」を使うと、対象レース以外も自動で入ります）。</li>
 <li><b>アプリの日程から時期を入れる（任意）</b>：「キャンペーン」タブのスケジュール設定で、ターン名称を自動生成の「1/2（前半・後半）」にして「アプリ「ウマ娘」のレース日程を使う」にチェックを入れると、時期の書かれていない申請に、アプリの日程から時期が入ります（はじめはオフです）。
 <ul>
@@ -1448,10 +1449,29 @@ function cleanRequestValue(key,value){
 }
 // URLだけの行は「そのレス（掲示板の書き込み）のURL」として読み、その下のテンプレートに、次のURLだけの行が出てくるまで申請元として入れる（テンプレートに【申請元】があればそちらを使う）。
 // 1つのレスに何レース分あっても、レスのURLを1回貼れば済む。URLを貼った位置で区切るので、別のレスの人に入ることはない。
+// 掲示板のログを変換したマークダウン（88ch_Converter）の、レスの見出しの行を探す。1つのレスは「---」「<div id="res2"></div>」「### 2」「**名前** `99/07/07(火) 10:12:30` ♥0」の順に始まり、そのあとが本文。
+// 返り値：行ごとの印。'post'＝レスの見出し、'rule'＝レスや申請の切れ目にある「---」、''＝それ以外。備考の中の「### 2」や「---」だけでは見出しとみなさない。
+// 同じ見分け方が、ダイス集計ツールの src/participants/race-entry-import.js にもある。変えるときは両方直す。
+function markdownPostMarks(lines){
+ const own=lines.map(l=>l.trim()),next=i=>own.slice(i+1).find(Boolean)||'';
+ const nameLine=l=>/^\*\*.*\*\*\s*`\d{2,4}\/\d{1,2}\/\d{1,2}\([^)]*\)\s*\d{1,2}:\d{2}(?::\d{2})?`/.test(l),anchor=l=>/^<div id="res\d+"><\/div>$/.test(l);
+ const head=own.map((l,i)=>anchor(l)||nameLine(l)||(/^### \d+$/.test(l)&&nameLine(next(i))));
+ return own.map((l,i)=>{
+  if(head[i])return 'post';
+  if(l!=='---')return '';
+  const n=own.findIndex((x,j)=>j>i&&x);
+  return n<0||head[n]||/^【(出走者|氏名)】/.test(own[n])?'rule':'';
+ });
+}
 function parseEntryTemplates(text){
- const blocks=[];let cur=null,key=null,postUrl='';
- String(text??'').split(/\r?\n/).forEach((raw,i)=>{
+ const blocks=[];let cur=null,key=null,postUrl='',bodySeen=false;
+ const lines=String(text??'').split(/\r?\n/),marks=markdownPostMarks(lines);
+ lines.forEach((raw,i)=>{
   const u=raw.replace(/^[\s\u3000]+|[\s\u3000]+$/g,'');
+  if(marks[i]==='rule'){key=null;return}
+  // レスの見出し。次の【出走者】【氏名】までは、どの申請にも入れない。前のレスの本文にあったURLも引き継がない（見出しの上に貼られたURLは、そのレスのURLとして使う）
+  if(marks[i]==='post'){cur=null;key=null;if(bodySeen)postUrl='';bodySeen=false;return}
+  if(u&&marks.lastIndexOf('post',i)>=0)bodySeen=true;
   if(/^https?:\/\/\S+$/.test(u)){postUrl=u;key=null;return} // 備考の途中でも、URLだけの行はレスの区切りとして読む（備考には入れない）
   const m=raw.match(/^\s*【([^】]+)】(.*)$/);
   if(m){
